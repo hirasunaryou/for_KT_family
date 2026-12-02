@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{let pathname=decodeURIComponent(req.u
 // Both entry points must work without JavaScript and lead to the real catalogs.
 const entrances=await browser.newContext({javaScriptEnabled:false}),entry=await entrances.newPage();
 for(const width of [1440,768,390,320]){await entry.setViewportSize({width,height:1000});for(const route of ['','study/']){
-await entry.goto(base+route);await expect(entry.locator('.subject-card')).toHaveCount(2);assert.ok(await entry.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'entrance overflow '+route+' '+width);
+await entry.goto(base+route);await expect(entry.locator('.subject-card')).toHaveCount(route?2:3);assert.ok(await entry.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'entrance overflow '+route+' '+width);
 for(const [name,target] of [['数学の教材を選ぶ','study/math/index.html'],['プログラミングの教材を選ぶ','study/programming/index.html']]){await entry.getByRole('link',{name,exact:true}).click();assert.equal(new URL(entry.url()).pathname,'/'+target);await expect(entry.locator('.card')).not.toHaveCount(0);await entry.goBack();}
 await entry.goto(base+route);await entry.screenshot({path:path.join(out,`entrance-${route?'study':'home'}-${width}.png`),fullPage:true});
 }}
