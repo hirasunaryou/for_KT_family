@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{let pathname=decodeURIComponent(req.u
 // Both entry points must work without JavaScript and lead to the real catalogs.
 const entrances=await browser.newContext({javaScriptEnabled:false}),entry=await entrances.newPage();
 for(const width of [1440,768,390,320]){await entry.setViewportSize({width,height:1000});for(const route of ['','study/']){
-await entry.goto(base+route);await expect(entry.locator('.subject-card')).toHaveCount(2);assert.ok(await entry.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'entrance overflow '+route+' '+width);
+await entry.goto(base+route);await expect(entry.locator('.subject-card')).toHaveCount(route?2:3);assert.ok(await entry.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'entrance overflow '+route+' '+width);
 for(const [name,target] of [['数学の教材を選ぶ','study/math/index.html'],['プログラミングの教材を選ぶ','study/programming/index.html']]){await entry.getByRole('link',{name,exact:true}).click();assert.equal(new URL(entry.url()).pathname,'/'+target);await expect(entry.locator('.card')).not.toHaveCount(0);await entry.goBack();}
 await entry.goto(base+route);await entry.screenshot({path:path.join(out,`entrance-${route?'study':'home'}-${width}.png`),fullPage:true});
 }}
@@ -30,4 +30,11 @@ for(const pdf of ['guide','workbook','answers']){const r=await ctx.request.get(b
 await page.goto(base+'#practice/start');await expect(page).toHaveURL(/study\/math\/square-roots\/index.html#practice\/start$/);await expect(page.locator('.question-card')).toHaveCount(8);await page.getByRole('link',{name:'サイトのトップ',exact:true}).click();await expect(page.locator('h1')).toContainText('家族の');
 const blocked=await browser.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('denied');}}));const bp=await blocked.newPage();await bp.goto(base+'study/math/quadratic-functions/');await expect(bp.locator('#storage-notice')).toBeVisible();await bp.locator('#q1 [data-grade="own"]').click();await expect(bp.locator('#q1 .q-status')).toHaveText('自力でできた');await blocked.close();
 const offline=await browser.newContext(),op=await offline.newPage();await op.goto('file://'+path.join(root,'study/math/quadratic-functions/index.html'));await expect(op.locator('#shape-result')).toContainText('y = 4');await op.locator('[data-stage="graph"]').click();await expect(op.locator('#q14-plot')).toBeVisible();await offline.close();
+// Stationery catalog: simulate successful and blocked external photos without contacting third parties.
+const catalog=await browser.newContext({viewport:{width:390,height:844}}),cp=await catalog.newPage();
+await catalog.route('https://**/*',route=>route.request().url().includes('ohto-shop')?route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="green"/></svg>'}):route.abort());
+await cp.goto(base+'questions/stationery/');await expect(cp.locator('.item')).toHaveCount(23);await expect(cp.locator('.product-photo img')).toHaveCount(22);await expect(cp.locator('#item-3 .product-photo')).toBeVisible();await expect(cp.locator('#item-1 .product-photo')).toBeHidden();await expect(cp.locator('#item-1 .diagram')).toBeVisible();
+assert.ok(await cp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'stationery overflow');
+await cp.locator('#item-3 .save').click();await cp.locator('[data-filter="保存済み"]').click();await expect(cp.locator('.item:visible')).toHaveCount(1);await expect(cp.locator('#status')).toContainText('2,200');
+await cp.reload();await expect(cp.locator('#item-3 .save')).toHaveAttribute('aria-pressed','true');await catalog.close();
 assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(base)));console.log('PASS quadratic browser: family navigation, 3 explorers, boundaries, 44 questions, graph answers, grade reload, retry navigation, mobile, old links, PDFs, blocked storage and offline.');}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
