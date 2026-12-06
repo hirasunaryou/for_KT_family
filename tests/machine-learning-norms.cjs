@@ -260,7 +260,7 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   const side=desktop.locator('.norm-side-toc');
   assert(await side.isVisible(),'Desktop sidebar must appear on wide viewports');
   assert.equal(await side.locator('[data-norm-nav]').count(),7);
-  assert.equal(await side.locator('[data-norm-subnav]').count(),8);
+  assert.equal(await side.locator('[data-norm-subnav]').count(),7);
   const sidebarBox=await side.boundingBox(),contentBox=await desktop.locator('.norm-content-column').boundingBox();
   assert(sidebarBox.x+sidebarBox.width<contentBox.x,'Sidebar must be to the left of the content');
   assert(await desktop.locator('.norm-jumpbar').isHidden(),'Top sticky bar is replaced by the desktop sidebar');
