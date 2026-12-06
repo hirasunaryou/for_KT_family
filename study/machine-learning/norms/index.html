@@ -58,8 +58,20 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 .norm-data-table thead th:first-child{width:110px}
 .norm-data-table thead th:last-child{width:115px}
 .norm-data-table tbody th{font-weight:600;background:#fcfdfb;text-align:left}
-.norm-data-table tbody tr:last-child{background:#fff1e5}
-.norm-data-table tbody tr:last-child th{background:#fff0e0;color:#a34d2f}
+.norm-data-table tbody tr.norm-edited-row{background:#fff2e7}
+.norm-data-table tbody tr.norm-edited-row th{background:#fff2e7;color:#994c31}
+.norm-data-table .norm-observation-input{width:88px;max-width:100%;height:38px;padding:6px 7px;border:1px solid #b6c8bd;background:white;border-radius:7px;color:#213c34;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.norm-data-table .norm-observation-input:focus-visible{outline:3px solid #b6502f;outline-offset:1px}
+.norm-data-table .norm-observation-input[aria-invalid="true"]{border-color:#b6502f;background:#fff0e8}
+.norm-data-table td:nth-child(2){padding:5px 7px}
+.norm-scenarios{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 0}
+.norm-scenarios button{min-height:38px;padding:7px 10px;font-size:12px;background:#fff;border:1px solid #bdcec2;border-radius:7px;color:#285c50}
+.norm-scenarios button[aria-pressed="true"]{background:#e3f0ea;border-color:#5f9580;font-weight:700}
+.norm-scenarios .norm-reset{margin-left:auto;border-color:#d6aa9b;color:#8f462e;background:#fffaf6}
+.norm-input-hint{font-size:12px!important;line-height:1.7!important;margin:10px 0 2px!important;color:#546b61!important}
+.norm-out-insight{margin-top:14px}
+.norm-observation-status{font-size:12px!important;margin:6px 0 0!important;color:#8d5135!important;min-height:18px}
+
 .norm-data-table tfoot th,.norm-data-table tfoot td{background:#e7f1ed;font-weight:750}
 .norm-data-table tfoot th{text-align:left}
 .norm-observation-results{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:12px;color:#50675d;margin:11px 0 0}
@@ -125,27 +137,36 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <section class="norm-exp" id="experiment-3" aria-labelledby="exp3-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 03 / 05</span><span class="norm-tag">外れ値を動かす</span></div>
 <h2 id="exp3-title">外れ値に頑健なのは、どれ？</h2>
-<p>7回のゲームのクリア時間（分）から、代表的な時間を1つ予測することにします。6回はすべて10分、最後の1回だけ特別な値に変えられます。</p>
-<div class="question">まず予想：最後の1回が10分→60分になっても、「普段は10分」と答え続けるのは、どの損失でしょう？</div>
-<div class="norm-controls"><div class="norm-control"><label for="outlier">7回目のクリア時間（外れ値）<output id="outv">40 分</output></label><input id="outlier" type="range" min="0" max="60" value="40" step="1"></div></div>
+<p>7回のゲームのクリア時間（分）から、代表的な時間を1つ予測することにします。最初は6回が10分、7回目が40分という架空のデータです。<b>すべての実測値を自由に変更</b>し、最適な予測値がどう変わるか確かめましょう。</p>
+<div class="question">まず試す：7回目を60分にしたとき、最適な予測値は？ その後、6回目も40分、さらに1〜5回目の値も変えるとどうなるでしょう？</div>
+<div class="norm-controls"><div class="norm-control"><label for="outlier">7回目のクリア時間（表の7行目と連動）<output id="outv">40.0 分</output></label><input id="outlier" type="range" min="0" max="60" value="40" step="0.1"></div></div>
 <section class="norm-observations" aria-labelledby="observations-title">
 <h3 id="observations-title">計算に使っている7回分のデータ</h3>
-<p class="norm-observation-intro">1〜6回目は10分で固定。<b>7回目だけ上のスライダーで変わります。</b> 表の「誤差」は「実測 − あなたの予測値」です。予測値は下のスライダーと連動します。</p>
+<p class="norm-observation-intro"><b>「実測（分）」の数字を直接編集</b>できます。どの行でも 0〜60 分、小数第1位まで入力可能。7行目と上のスライダーは双方向に連動します。誤差は「実測 − あなたの予測値」です。</p>
+<div class="norm-scenarios" role="group" aria-label="試してみる7回分のデータ">
+<button type="button" data-observation-scenario="one" aria-pressed="false">外れ値1つ</button>
+<button type="button" data-observation-scenario="two" aria-pressed="false">外れ値2つ</button>
+<button type="button" data-observation-scenario="majority" aria-pressed="false">4回が大きい</button>
+<button type="button" data-observation-scenario="spread" aria-pressed="false">ばらばら</button>
+<button type="button" id="resetObservations" class="norm-reset">初期値に戻す</button>
+</div>
+<p id="observationStatus" class="norm-observation-status" aria-live="polite"></p>
 <div class="norm-table-wrap" tabindex="0" role="region" aria-label="7回分の観測データと誤差。横スクロール可能">
 <table class="norm-table norm-data-table">
 <caption id="dataCaption">現在の予測値 c = 10.0 分。表の誤差はこの予測値から計算しています。</caption>
 <thead><tr><th scope="col">回</th><th scope="col">実測（分）</th><th scope="col">誤差（分）</th><th scope="col">|誤差|（分）</th><th scope="col">誤差²（分²）</th></tr></thead>
 <tbody id="observationRows">
-<tr><th scope="row">1回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr><th scope="row">2回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr><th scope="row">3回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr><th scope="row">4回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr><th scope="row">5回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr><th scope="row">6回目</th><td>10.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
-<tr class="norm-variable-row"><th scope="row">7回目（可変）</th><td>40.0</td><td>30.0</td><td>30.0</td><td>900.0</td></tr>
+<tr><th scope="row">1回目</th><td><input class="norm-observation-input" data-observation="0" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="1回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">2回目</th><td><input class="norm-observation-input" data-observation="1" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="2回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">3回目</th><td><input class="norm-observation-input" data-observation="2" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="3回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">4回目</th><td><input class="norm-observation-input" data-observation="3" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="4回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">5回目</th><td><input class="norm-observation-input" data-observation="4" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="5回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">6回目</th><td><input class="norm-observation-input" data-observation="5" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="6回目のクリア時間（分）" value="10.0"></td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">7回目</th><td><input class="norm-observation-input" data-observation="6" type="number" min="0" max="60" step="0.1" inputmode="decimal" aria-label="7回目のクリア時間（分）" value="40.0"></td><td>30.0</td><td>30.0</td><td>900.0</td></tr>
 </tbody>
 <tfoot><tr><th scope="row">合計</th><td>―</td><td>―</td><td id="dataSumAbs">30.0</td><td id="dataSumSq">900.0</td></tr></tfoot>
 </table></div>
+<p class="norm-input-hint">表は左右にスクロールできます。オレンジ色は初期データから変更した行。入力欄を編集すると、予測値ごとの損失曲線も更新されます。</p>
 <div class="norm-observation-results" aria-live="polite">
 <span><b class="c-orange">L1</b> = <strong id="dataL1">30.0</strong> 分</span>
 <span><b class="c-blue">L2²</b> = <strong id="dataL2sq">900.0</strong> 分²</span>
@@ -153,12 +174,13 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <span class="small-note">L1は絶対誤差の合計、L2²は二乗誤差の合計、L∞は絶対誤差の最大値。小さな画面では表を横にスクロールできます。</span>
 </div></section>
 <div class="norm-three"><div class="norm-metric"><span class="lbl">L1を最小化</span><strong id="median" class="c-orange">10.00</strong><small>中央値</small></div><div class="norm-metric"><span class="lbl">L2²を最小化</span><strong id="mean" class="c-blue">14.29</strong><small>平均値</small></div><div class="norm-metric"><span class="lbl">L∞を最小化</span><strong id="midrange" class="c-purple">25.00</strong><small>最小と最大の中点</small></div></div>
+<div class="norm-result norm-out-insight" id="outInsight" aria-live="polite">小さい順：10, 10, 10, 10, 10, 10, 40。真ん中の4番目が中央値10分です。</div>
 <div class="norm-columns">
 <div><canvas id="outPlot" class="norm-canvas" width="580" height="350" aria-label="代表値を変えたときの誤差損失曲線と最適点"></canvas><p class="norm-caption">青点：選んだ損失が最小になる予測値。オレンジ点：今の予測値。曲線の縦軸スケールは損失の種類ごとに変わります。</p></div>
 <div><div class="norm-buttons" role="group" aria-label="損失の種類"><button type="button" class="selected" data-loss="1" aria-pressed="true">L1</button><button type="button" data-loss="2" aria-pressed="false">L2²</button><button type="button" data-loss="i" aria-pressed="false">L∞</button></div>
 <div class="norm-controls" style="margin-top:14px"><div class="norm-control"><label for="guess">あなたの予測値 <output id="guessv">10.0 分</output></label><input id="guess" type="range" min="0" max="60" step="0.5" value="10"></div></div>
 <div class="norm-result" id="outResult" aria-live="polite"></div></div></div>
-<div class="norm-explain"><h3>初級：L1最小化は「外れ値に比較的強い」</h3><p>6回も10分なので、1回だけ極端に長くなっても中央値は10分です。一方、L2²（平方和）を最小にする予測値は平均値なので、外れ値に引っ張られます。L∞最小化は最悪の誤差を小さくしようとして、最大と最小の中間へ動きます。つまり<b>「頑健」と言うときは、何を最小化してどんな値を推定するかが大切</b>です。</p></div>
+<div class="norm-explain"><h3>初級：L1最小化は「外れ値に比較的強い」</h3><p><b>最初の例では</b>6回も10分なので、1回だけ極端に長くなっても中央値は10分です。L2²（平方和）を最小にする予測値は平均値、L∞最小化では最小値と最大値の中点になります。表を自由に変えながら、<b>外れ値が複数になったら中央値はいつ動くか</b>、そして全部ばらばらになったらどうなるかを比べましょう。「頑健」とは、どんなデータでも変化しないという意味ではありません。</p></div>
 <details class="norm-advanced"><summary>上級：なぜ中央値・平均値・ミッドレンジになる？</summary><div><p>観測値 yᵢ に対して一定の予測値 c を選ぶ場合、Σ|yᵢ−c| の最小解は中央値。Σ(yᵢ−c)² の最小解は c=mean(yᵢ)。maxᵢ|yᵢ−c| の最小解は c=(min(yᵢ)+max(yᵢ))/2 です。</p><p>‖y−c1‖₂ を最小化しても、平方根は単調増加なので最小解は L2² と同じです。ここでは L2² のほうが曲線の意味を読み取りやすいため表示しています。</p><p>ただしL1が常に万能という意味ではなく、ノイズ分布や評価目的によって選びます。</p></div></details>
 </section>
 <section class="norm-exp" id="experiment-4" aria-labelledby="exp4-title">
@@ -235,17 +257,37 @@ $('shapeResult').textContent=info+' 現在のノルム = '+fmt(n2(x,y,um),3)+'�
 function pressButtons(selector,attr,value){document.querySelectorAll(selector).forEach(function(b){const on=b.dataset[attr]===value;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))})}
 document.querySelectorAll('[data-unit]').forEach(function(b){b.addEventListener('click',function(){um=b.dataset.unit;pressButtons('[data-unit]','unit',um);updateUnit()})});
 $('angle').addEventListener('input',updateUnit);
-let lm='1';function outLoss(guess,v,mode){const e=Math.abs(guess-10),f=Math.abs(guess-v);return mode==='1'?6*e+f:mode==='2'?6*e*e+f*f:Math.max(e,f)}
-function optimum(v,mode){return mode==='1'?10:mode==='2'?(60+v)/7:(Math.min(10,v)+Math.max(10,v))/2}
-function updateObservations(v,guess){
-const rows=$('observationRows').querySelectorAll('tr'),observations=[10,10,10,10,10,10,v];
+let lm='1';
+const initialObservations=[10,10,10,10,10,10,40];
+const observationScenarios={
+one:[10,10,10,10,10,10,60],
+two:[10,10,10,10,10,40,60],
+majority:[10,10,10,40,40,40,40],
+spread:[5,10,15,20,25,30,35]
+};
+let observations=initialObservations.slice();
+function observationStats(values){
+const sorted=values.slice().sort(function(a,b){return a-b});
+return {sorted:sorted,median:sorted[3],mean:values.reduce(function(a,b){return a+b},0)/values.length,midrange:(sorted[0]+sorted[sorted.length-1])/2};
+}
+function outLoss(guess,values,mode){
+const errors=values.map(function(v){return Math.abs(guess-v)});
+return mode==='1'?errors.reduce(function(a,b){return a+b},0):mode==='2'?errors.reduce(function(sum,e){return sum+e*e},0):Math.max.apply(null,errors);
+}
+function optimum(values,mode){
+const stats=observationStats(values);
+return mode==='1'?stats.median:mode==='2'?stats.mean:stats.midrange;
+}
+function updateObservations(guess,stats){
+const rows=$('observationRows').querySelectorAll('tr');
 let sumAbs=0,sumSq=0,maxAbs=0;
 rows.forEach(function(row,i){
-const y=observations[i],err=y-guess,a=Math.abs(err),sq=err*err;
-row.cells[1].textContent=fmt(y,1);
+const y=observations[i],err=y-guess,a=Math.abs(err),sq=err*err,input=row.querySelector('input[data-observation]');
+if(document.activeElement!==input){input.value=fmt(y,1);input.removeAttribute('aria-invalid')}
 row.cells[2].textContent=fmt(err,1);
 row.cells[3].textContent=fmt(a,1);
 row.cells[4].textContent=fmt(sq,1);
+row.classList.toggle('norm-edited-row',y!==initialObservations[i]);
 sumAbs+=a;sumSq+=sq;maxAbs=Math.max(maxAbs,a);
 });
 $('dataCaption').textContent='現在の予測値 c = '+fmt(guess,1)+' 分。表の誤差はこの予測値から計算しています。';
@@ -254,26 +296,103 @@ $('dataSumSq').textContent=fmt(sumSq,1);
 $('dataL1').textContent=fmt(sumAbs,1);
 $('dataL2sq').textContent=fmt(sumSq,1);
 $('dataLinf').textContent=fmt(maxAbs,1);
+$('outInsight').textContent='小さい順：'+stats.sorted.map(function(v){return fmt(v,1)}).join('、')+' 分。真ん中の4番目は '+fmt(stats.median,1)+' 分（中央値）。平均は '+fmt(stats.mean,2)+' 分、最小と最大の中点は '+fmt(stats.midrange,2)+' 分です。';
 }
-function updateOut(){const v=Number($('outlier').value),guess=Number($('guess').value),o=ctx('outPlot'),c=o.c;
-$('outv').textContent=v+' 分';$('guessv').textContent=fmt(guess,1)+' 分';$('median').textContent=fmt(10);$('mean').textContent=fmt((60+v)/7);$('midrange').textContent=fmt((10+v)/2);
-updateObservations(v,guess);
-const best=optimum(v,lm),value=outLoss(guess,v,lm),minValue=outLoss(best,v,lm),L=59,R=o.w-25,T=28,B=o.h-58;
-const maxY=Math.max(outLoss(0,v,lm),outLoss(60,v,lm),1)*1.08;
+function updateOut(){
+const guess=Number($('guess').value),o=ctx('outPlot'),c=o.c,stats=observationStats(observations);
+$('outlier').value=observations[6];
+$('outv').textContent=fmt(observations[6],1)+' 分';
+$('guessv').textContent=fmt(guess,1)+' 分';
+$('median').textContent=fmt(stats.median);
+$('mean').textContent=fmt(stats.mean);
+$('midrange').textContent=fmt(stats.midrange);
+updateObservations(guess,stats);
+const best=optimum(observations,lm),value=outLoss(guess,observations,lm),minValue=outLoss(best,observations,lm),L=59,R=o.w-25,T=28,B=o.h-58;
+const maxY=Math.max(outLoss(0,observations,lm),outLoss(60,observations,lm),1)*1.08;
 const X=function(x){return L+(x/60)*(R-L)},Y=function(y){return B-(y/maxY)*(B-T)};
 for(let i=0;i<=4;i++){const y=i*maxY/4;line(c,[[L,Y(y)],[R,Y(y)]],colors.grid,1);label(c,fmt(y,y>50?0:1),L-8,Y(y)+4,'#65796e',13,'right')}
 line(c,[[L,T],[L,B],[R,B]],'#81978a',1.5);
 for(let x=0;x<=60;x+=10){label(c,String(x),X(x),B+23,'#586d60',13,'center')}
 label(c,'予測値 c（分）',o.w/2,o.h-10,'#52665e',15,'center');
-line(c,Array.from({length:241},function(_,i){const x=i/4;return[X(x),Y(outLoss(x,v,lm))]}),colors.l2,3.5);
+line(c,Array.from({length:241},function(_,i){const x=i/4;return[X(x),Y(outLoss(x,observations,lm))]}),colors.l2,3.5);
 line(c,[[X(best),T],[X(best),B]],colors.l2,2,[5,5]);
 line(c,[[X(guess),T],[X(guess),B]],colors.l1,2,[5,5]);
 dot(c,X(best),Y(minValue),colors.l2,7);dot(c,X(guess),Y(value),colors.l1,7);
 const name=lm==='1'?'L1（絶対誤差の和）':lm==='2'?'L2²（二乗誤差の和）':'L∞（最大絶対誤差）';
 $('outResult').textContent=name+'：あなたの予測 '+fmt(guess,1)+' 分 → 損失 '+fmt(value,2)+'。 最小になるのは '+fmt(best,2)+' 分（損失 '+fmt(minValue,2)+'）。';
 }
-document.querySelectorAll('[data-loss]').forEach(function(b){b.addEventListener('click',function(){lm=b.dataset.loss;pressButtons('[data-loss]','loss',lm);updateOut()})});
-$('outlier').addEventListener('input',updateOut);$('guess').addEventListener('input',updateOut);
+function numericObservationValue(value){
+const raw=value.trim();
+if(!raw)return null;
+const v=Number(raw);
+if(!Number.isFinite(v)||v<0||v>60||Math.abs(v*10-Math.round(v*10))>1e-8)return null;
+return Math.round(v*10)/10;
+}
+function clearScenarioSelection(){
+document.querySelectorAll('[data-observation-scenario]').forEach(function(btn){btn.setAttribute('aria-pressed','false')});
+}
+document.querySelectorAll('input[data-observation]').forEach(function(input){
+const index=Number(input.dataset.observation);
+input.addEventListener('input',function(){
+const value=numericObservationValue(input.value);
+if(value===null){
+input.setAttribute('aria-invalid','true');
+$('observationStatus').textContent=(index+1)+'回目：0〜60分、小数第1位までの数値を入力してください。';
+return;
+}
+input.removeAttribute('aria-invalid');
+observations[index]=value;
+clearScenarioSelection();
+$('observationStatus').textContent='';
+updateOut();
+});
+input.addEventListener('change',function(){
+const value=numericObservationValue(input.value);
+if(value===null){
+$('observationStatus').textContent=(index+1)+'回目の入力が範囲外だったため、直前の正しい数値に戻しました。';
+input.value=fmt(observations[index],1);
+input.removeAttribute('aria-invalid');
+}else{
+observations[index]=value;
+input.value=fmt(value,1);
+$('observationStatus').textContent='';
+}
+updateOut();
+});
+input.addEventListener('blur',function(){
+if(numericObservationValue(input.value)===null){
+input.value=fmt(observations[index],1);
+input.removeAttribute('aria-invalid');
+updateOut();
+}
+});
+});
+document.querySelectorAll('[data-observation-scenario]').forEach(function(btn){
+btn.addEventListener('click',function(){
+observations=observationScenarios[btn.dataset.observationScenario].slice();
+clearScenarioSelection();
+btn.setAttribute('aria-pressed','true');
+$('observationStatus').textContent='サンプルの7つの値を切り替えました。';
+updateOut();
+});
+});
+$('resetObservations').addEventListener('click',function(){
+observations=initialObservations.slice();
+$('guess').value=10;
+clearScenarioSelection();
+$('observationStatus').textContent='初期データと予測値10分に戻しました。';
+updateOut();
+});
+document.querySelectorAll('[data-loss]').forEach(function(b){
+b.addEventListener('click',function(){lm=b.dataset.loss;pressButtons('[data-loss]','loss',lm);updateOut()});
+});
+$('outlier').addEventListener('input',function(){
+observations[6]=Number($('outlier').value);
+clearScenarioSelection();
+$('observationStatus').textContent='';
+updateOut();
+});
+$('guess').addEventListener('input',updateOut);
 function updateEnergy(){const a=Number($('signal1').value),b=Number($('signal2').value),aa=a*a,bb=b*b;
 $('sig1v').textContent=fmt(a,1);$('sig2v').textContent=fmt(b,1);
 $('eng1').textContent=fmt(Math.abs(a)+Math.abs(b));$('eng2').textContent=fmt(Math.hypot(a,b));$('engsq').textContent=fmt(aa+bb);
