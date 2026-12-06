@@ -527,22 +527,106 @@ label(c,'成分の二乗（0〜100）',o.w/2,292,'#52665e',15,'center');
 [[aa,'e₁²',colors.l1,72],[bb,'e₂²',colors.l2,157]].forEach(function(p){label(c,p[1],20,p[3]+27,p[2],20);c.fillStyle=p[2]+'20';c.fillRect(L,p[3],R-L,barH);c.fillStyle=p[2];c.fillRect(L,p[3],(R-L)*p[0]/max,barH);label(c,fmt(p[0],2),Math.min(R-8,L+10+(R-L)*p[0]/max),p[3]+28,colors.ink,16,'right')});
 }
 $('signal1').addEventListener('input',updateEnergy);$('signal2').addEventListener('input',updateEnergy);
-let cm='2';function updateConv(){const t=Number($('blend').value),A=[-3,2],B=[4,-1];
-const f=function(u){return n2(A[0]*(1-u)+B[0]*u,A[1]*(1-u)+B[1]*u,cm)};
-const actual=f(t),upper=(1-t)*f(0)+t*f(1);$('tv').textContent=fmt(t);
-const o=ctx('convPlot'),c=o.c,L=56,R=o.w-25,T=22,Bottom=o.h-52,max=7;const X=function(q){return L+(R-L)*q},Y=function(v){return Bottom-(Bottom-T)*v/max};
-for(let y=0;y<=6;y+=2){line(c,[[L,Y(y)],[R,Y(y)]],colors.grid,1);label(c,String(y),L-12,Y(y)+5,'#52665e',14,'right')}
+let cm='2';
+function proofVectors(){return {x:[Number($('proofX1').value),Number($('proofX2').value)],y:[Number($('proofY1').value),Number($('proofY2').value)]}}
+function pairText(v,d){return '('+fmt(v[0],d===undefined?1:d)+', '+fmt(v[1],d===undefined?1:d)+')'}
+function modeText(m){return m==='1'?'₁':m==='2'?'₂':'∞'}
+function normSteps(v,mode){
+const a=v[0],b=v[1],n=n2(a,b,mode),abs1=Math.abs(a),abs2=Math.abs(b);
+if(mode==='1')return '|'+fmt(a,1)+'| + |'+fmt(b,1)+'| = '+fmt(abs1,1)+' + '+fmt(abs2,1)+' = '+fmt(n,3);
+if(mode==='2')return '√(('+fmt(a,1)+')² + ('+fmt(b,1)+')²) = √'+fmt(a*a+b*b,2)+' = '+fmt(n,3);
+return 'max(|'+fmt(a,1)+'|, |'+fmt(b,1)+'|) = '+fmt(n,3);
+}
+function arrow(c,from,to,color,thickness,dashed){
+const dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy);
+if(len<1){dot(c,to[0],to[1],color,5);return}
+c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=thickness||3;c.setLineDash(dashed?[9,5]:[]);
+c.beginPath();c.moveTo(from[0],from[1]);c.lineTo(to[0],to[1]);c.stroke();c.setLineDash([]);
+const angle=Math.atan2(dy,dx),head=12;
+c.beginPath();c.moveTo(to[0],to[1]);c.lineTo(to[0]-head*Math.cos(angle-.47),to[1]-head*Math.sin(angle-.47));c.lineTo(to[0]-head*Math.cos(angle+.47),to[1]-head*Math.sin(angle+.47));c.closePath();c.fill();c.restore();
+}
+function makeMapper(o,points){
+const xs=points.map(function(p){return p[0]}),ys=points.map(function(p){return p[1]});
+const minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+const spanX=Math.max(2,maxX-minX+2),spanY=Math.max(2,maxY-minY+2);
+const scale=Math.min(37,(o.w-120)/spanX,(o.h-78)/spanY);
+const cx=o.w/2-(minX+maxX)*scale/2,cy=o.h/2+(minY+maxY)*scale/2;
+return function(p){return [cx+p[0]*scale,cy-p[1]*scale]}
+}
+function proofAxis(c,o,map){const a=map([0,0]);line(c,[[0,a[1]],[o.w,a[1]]],'#c4d3ca',1);line(c,[[a[0],0],[a[0],o.h]],'#c4d3ca',1);label(c,'O',Math.max(6,Math.min(o.w-25,a[0]+8)),Math.max(16,Math.min(o.h-10,a[1]+21)),'#5e766c',14)}
+function positionLabel(o,c,text,p,color){
+label(c,text,Math.max(12,Math.min(o.w-10,p[0]+9)),Math.max(20,Math.min(o.h-10,p[1]-13)),color,16,p[0]>o.w-125?'right':'left');
+}
+function drawTriangle(x,y){
+const sum=[x[0]+y[0],x[1]+y[1]],o=ctx('trianglePlot'),c=o.c,map=makeMapper(o,[[0,0],x,sum]);
+proofAxis(c,o,map);
+arrow(c,map([0,0]),map(x),colors.l2,3.5,false);
+arrow(c,map(x),map(sum),colors.l1,3.5,false);
+arrow(c,map([0,0]),map(sum),colors.linf,3.5,true);
+const xp=map(x),sp=map(sum);
+positionLabel(o,c,'x '+pairText(x,0),xp,colors.l2);
+positionLabel(o,c,'x+y '+pairText(sum,0),sp,colors.linf);
+const midpoint=[(xp[0]+sp[0])/2,(xp[1]+sp[1])/2];
+positionLabel(o,c,'y',midpoint,colors.l1);
+}
+function drawScale(x,alpha){
+const scaled=x.map(function(v){return alpha*v}),o=ctx('scalePlot'),c=o.c,map=makeMapper(o,[[0,0],x,scaled]);
+proofAxis(c,o,map);
+arrow(c,map([0,0]),map(x),colors.l2,3.5,false);
+arrow(c,map([0,0]),map(scaled),colors.linf,3.5,true);
+positionLabel(o,c,'x '+pairText(x,0),map(x),colors.l2);
+positionLabel(o,c,'αx '+pairText(scaled,1),map(scaled),colors.linf);
+}
+function updateProof(){
+const pts=proofVectors(),x=pts.x,y=pts.y,alpha=Number($('scaleFactor').value),sum=[x[0]+y[0],x[1]+y[1]];
+[['proofX1',x[0]],['proofX2',x[1]],['proofY1',y[0]],['proofY2',y[1]]].forEach(function(q){
+const value=q[1];$(q[0]+'v').textContent=value<0?'−'+Math.abs(value):String(value);
+});
+$('scaleFactorv').textContent=fmt(alpha,1).replace('-','−');
+const direct=n2(sum[0],sum[1],cm),xN=n2(x[0],x[1],cm),yN=n2(y[0],y[1],cm),via=xN+yN;
+const sign='‖x+y‖'+modeText(cm),tag='‖x‖'+modeText(cm)+' + ‖y‖'+modeText(cm);
+$('triangleMath').textContent='x+y = '+pairText(sum,1)+'\n'+sign+' = '+normSteps(sum,cm)+'\n'+tag+' = '+fmt(xN,3)+' + '+fmt(yN,3)+' = '+fmt(via,3)+'\n'+fmt(direct,3)+' ≤ '+fmt(via,3)+' ✓';
+$('triDirectBar').style.width=(via===0?0:Math.min(100,100*direct/via))+'%';
+$('triViaBar').style.width=(via===0?0:100)+'%';
+$('triDirectValue').textContent=fmt(direct,2);
+$('triViaValue').textContent=fmt(via,2);
+drawTriangle(x,y);
+const aX=x.map(function(v){return alpha*v}),scaledN=n2(aX[0],aX[1],cm),rhs=Math.abs(alpha)*xN;
+$('scaleMath').textContent='α = '+fmt(alpha,1)+'、x = '+pairText(x,1)+'\nαx = '+pairText(aX,1)+'\n‖αx‖'+modeText(cm)+' = '+normSteps(aX,cm)+'\n|α|×‖x‖'+modeText(cm)+' = '+fmt(Math.abs(alpha),1)+' × '+fmt(xN,3)+' = '+fmt(rhs,3)+' ✓';
+drawScale(x,alpha);
+updateConv();
+}
+function updateConv(){
+const t=Number($('blend').value),pts=proofVectors(),A=pts.x,B=pts.y;
+const z=function(u){return [A[0]*u+B[0]*(1-u),A[1]*u+B[1]*(1-u)]};
+const f=function(u){const v=z(u);return n2(v[0],v[1],cm)};
+const actual=f(t),nx=f(1),ny=f(0),upper=t*nx+(1-t)*ny,zNow=z(t);
+$('tv').textContent=fmt(t);
+const o=ctx('convPlot'),c=o.c,L=56,R=o.w-25,T=22,Bottom=o.h-52,max=Math.max(nx,ny,1)*1.22;
+const X=function(q){return L+(R-L)*q},Y=function(v){return Bottom-(Bottom-T)*v/max};
+for(let i=0;i<=4;i++){const y=max*i/4;line(c,[[L,Y(y)],[R,Y(y)]],colors.grid,1);label(c,fmt(y,y>6?1:2),L-10,Y(y)+4,'#52665e',13,'right')}
 line(c,[[L,T],[L,Bottom],[R,Bottom]],'#81978a',1.5);
 for(let u=0;u<=1.001;u+=.25)label(c,fmt(u,2),X(u),Bottom+22,'#52665e',13,'center');
-label(c,'A から B への割合 t',o.w/2,o.h-8,'#52665e',15,'center');
-line(c,[[X(0),Y(f(0))],[X(1),Y(f(1))]],colors.linf,2.7,[9,5]);
-line(c,Array.from({length:201},function(_,i){let q=i/200;return[X(q),Y(f(q))]}),colors.l2,4);
-line(c,[[X(t),Y(actual)],[X(t),Y(upper)]],colors.ink,1.6,[4,4]);dot(c,X(t),Y(actual),colors.l2,7);dot(c,X(t),Y(upper),colors.linf,5);
+label(c,'x の割合 t （0: y、1: x）',o.w/2,o.h-8,'#52665e',14,'center');
+line(c,[[X(0),Y(ny)],[X(1),Y(nx)]],colors.linf,2.7,[9,5]);
+line(c,Array.from({length:201},function(_,i){const q=i/200;return[X(q),Y(f(q))]}),colors.l2,4);
+line(c,[[X(t),Y(actual)],[X(t),Y(upper)]],colors.ink,1.6,[4,4]);
+dot(c,X(t),Y(actual),colors.l2,7);
+dot(c,X(t),Y(upper),colors.linf,5);
+$('convSteps').textContent='t = '+fmt(t)+'、(1−t) = '+fmt(1-t)+'\n混合ベクトル z = '+pairText(zNow,2)+'\n‖z‖'+modeText(cm)+' = '+fmt(actual,3)+'\n'+fmt(t)+'×'+fmt(nx,3)+' + '+fmt(1-t)+'×'+fmt(ny,3)+' = '+fmt(upper,3)+'\n'+fmt(actual,3)+' ≤ '+fmt(upper,3)+' ✓';
 $('convResult').textContent='実際のノルム '+fmt(actual,3)+' ≤ 端点の値の直線補間 '+fmt(upper,3)+'。 この大小関係が凸性です。';
 }
-document.querySelectorAll('[data-conv]').forEach(function(b){b.addEventListener('click',function(){cm=b.dataset.conv;pressButtons('[data-conv]','conv',cm);updateConv()})});
+document.querySelectorAll('[data-conv]').forEach(function(b){b.addEventListener('click',function(){cm=b.dataset.conv;pressButtons('[data-conv]','conv',cm);updateProof()})});
+document.querySelectorAll('#proofX1,#proofX2,#proofY1,#proofY2,#scaleFactor').forEach(function(x){x.addEventListener('input',updateProof)});
+document.querySelectorAll('[data-proof-preset]').forEach(function(btn){
+btn.addEventListener('click',function(){
+const v=btn.dataset.proofPreset.split(',').map(Number);
+['proofX1','proofX2','proofY1','proofY2'].forEach(function(id,i){$(id).value=v[i]});
+updateProof();
+});
+});
 $('blend').addEventListener('input',updateConv);
 let allOpen=false;$('toggleAdvanced').addEventListener('click',function(){allOpen=!allOpen;document.querySelectorAll('.norm-advanced').forEach(function(x){x.open=allOpen});$('toggleAdvanced').textContent=allOpen?'上級者向け解説をすべて閉じる':'上級者向け解説をすべて開く';$('toggleAdvanced').setAttribute('aria-expanded',String(allOpen))});
-updateVector();updateUnit();updateOut();updateEnergy();updateConv();
+updateVector();updateUnit();updateOut();updateEnergy();updateProof();
 })();
 </script></body></html>
