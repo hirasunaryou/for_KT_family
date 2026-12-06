@@ -178,6 +178,38 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media(max-width:375px){.norm-overview-grid{gap:7px}.norm-overview-card{padding:10px}.norm-overview-card strong{font-size:13px}.norm-fold-state{padding:5px 7px}}
 @media print{.norm-jumpbar,.norm-overview-actions{display:none}.norm-overview-card{break-inside:avoid}.norm-fold{break-inside:auto;overflow:visible}.norm-fold-summary{display:none}.norm-fold .norm-exp-inside{display:block!important}}
 
+
+.norm-shape-mobile-nav{display:none;gap:6px;margin:10px 0}
+.norm-shape-mobile-nav button{padding:8px 10px;min-height:40px;font-size:12px;border-radius:8px;border:1px solid #bdd0c3;background:white;color:#31584a}
+.norm-shape-mobile-nav button[aria-pressed="true"]{background:#285c50;color:white}
+@media(max-width:600px){.norm-shape-mobile-nav{display:flex;flex-wrap:wrap}}
+
+/* Experiment 01: all three level sets pass through the same live data point. */
+.norm-shape-teach{border:1px solid #bfdbce;border-left:4px solid #285c50;background:#edf5ee;border-radius:12px;padding:15px 18px;margin:18px 0}
+.norm-shape-teach strong{font-size:16px;color:#25493c}
+.norm-shape-teach p{margin:7px 0 0;font-size:13px;line-height:1.85}
+.norm-shape-teach .norm-shape-key{margin-top:7px}
+.norm-vector-dashboard{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.15fr);gap:12px;margin:16px 0}
+.norm-vector-sliders{margin:0}
+.norm-vector-sliders .norm-control{margin:0 0 9px}
+.norm-vector-results{min-width:0}
+.norm-vector-results .norm-three{margin:0 0 10px}
+.norm-vector-results .norm-metric{padding:12px 6px}
+.norm-vector-presets{margin:8px 0 15px}
+.norm-shape-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:start}
+.norm-shape-panel{margin:0;min-width:0;padding:12px 10px 10px;border:1px solid #d8e4db;border-radius:14px;background:#fcfefb}
+.norm-shape-panel-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px;padding:1px 3px 11px}
+.norm-shape-panel-header b{font-size:15px}
+.norm-shape-panel-header strong{font-size:26px;font-variant-numeric:tabular-nums}
+.norm-shape-canvas{cursor:crosshair;touch-action:none;aspect-ratio:360 / 340}
+.norm-shape-panel figcaption{display:grid;gap:4px;padding:8px 4px 0;line-height:1.65;font-size:12px;color:#52675f}
+.norm-shape-panel figcaption b{color:#2e5045;font-size:12px;overflow-wrap:anywhere}
+.norm-shape-panel figcaption span{font-variant-numeric:tabular-nums}
+.norm-shape-foot{margin:10px 0 22px!important}
+@media(max-width:860px){.norm-vector-dashboard{grid-template-columns:1fr}.norm-shape-triptych{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.norm-shape-triptych{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,86%);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;padding-bottom:8px}.norm-shape-panel{scroll-snap-align:start}.norm-vector-results .norm-three{gap:4px}.norm-shape-panel-header strong{font-size:23px}}
+@media print{.norm-shape-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.norm-shape-panel{break-inside:avoid}}
+
 </style></head>
 <body class="has-site-navigation">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -237,17 +269,56 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <h2 id="exp1-title">同じ2つの誤差なのに、答えが3つ</h2>
 <p>バスの到着予測のズレを2日ぶん記録しました。e₁とe₂を動かすと、3つの数値が同時に変わります。マイナスは「予想より早かった」を意味します。</p>
 <div class="question">まず予想： (3, 4) と (0, 5) は、どちらが「大きな誤差」でしょう？</div>
-<div class="norm-columns">
-<div><canvas id="vecPlot" class="norm-canvas" width="580" height="420" aria-label="誤差ベクトルと、L1・L2・L無限大がそれぞれ4になる境界の図"></canvas><p class="norm-caption">オレンジ：L1 = 4 ／ 青：L2 = 4 ／ 紫：L∞ = 4。白黒の点が現在の誤差です。図をドラッグしても動かせます。</p></div>
-<div>
-<div class="norm-controls">
+<div class="norm-shape-teach" role="note">
+<strong>図形と評価値の関係は「輪郭」に注目！</strong>
+<p>ひし形・円・正方形は、<b>同じノルム値になる点を結んだ線（等高線）</b>です。ここでは、現在の黒い点 <b id="vecPointLabel">P = (3.0, 4.0)</b> を通るように、各輪郭が自動で大きくなったり小さくなったりします。</p>
+<p class="norm-shape-key">各図の <b>右側の色付き点（x軸との交点）</b> に書かれた値こそ、そのノルムの評価値です。3つの図は<b>同じ座標目盛り</b>で描いています。</p>
+<p class="norm-shape-key"><b>なぜ交点の数字が評価値？</b> 横軸上では e₂ = 0。するとL1もL2もL∞も、(r, 0) に対して値が |r| になります。だから右側の交点 (r, 0) の <b>r = 輪郭のノルム値</b> なのです。</p>
+</div>
+<div class="norm-vector-dashboard">
+<div class="norm-controls norm-vector-sliders">
 <div class="norm-control"><label for="e1">1日目の予測誤差 e₁ <output id="e1v">3.0 分</output></label><input id="e1" type="range" min="-6" max="6" step="0.5" value="3"></div>
 <div class="norm-control"><label for="e2">2日目の予測誤差 e₂ <output id="e2v">4.0 分</output></label><input id="e2" type="range" min="-6" max="6" step="0.5" value="4"></div>
 </div>
-<div class="norm-three"><div class="norm-metric"><span class="lbl">L1 · 合計</span><strong class="c-orange" id="n1">7.00</strong><small>|e₁| + |e₂|</small></div><div class="norm-metric"><span class="lbl">L2 · 距離</span><strong class="c-blue" id="n2">5.00</strong><small>√(e₁²+e₂²)</small></div><div class="norm-metric"><span class="lbl">L∞ · 最大</span><strong class="c-purple" id="ni">4.00</strong><small>max(|e₁|, |e₂|)</small></div></div>
-<div class="norm-result" id="vecResult" aria-live="polite">L1 は合計7、L2は直線距離5、L∞は最大値4。</div>
-<div class="norm-buttons"><button type="button" data-preset="3,4">(3, 4) を試す</button><button type="button" data-preset="0,5">(0, 5) を試す</button><button type="button" data-preset="2.5,2.5">(2.5, 2.5)</button><button type="button" data-preset="-3,4">(-3, 4)</button></div>
-</div></div>
+<div class="norm-vector-results">
+<div class="norm-three">
+<div class="norm-metric"><span class="lbl">L1 · ひし形の大きさ</span><strong class="c-orange" id="n1">7.00</strong><small>|e₁| + |e₂|</small></div>
+<div class="norm-metric"><span class="lbl">L2 · 円の大きさ</span><strong class="c-blue" id="n2">5.00</strong><small>√(e₁²+e₂²)</small></div>
+<div class="norm-metric"><span class="lbl">L∞ · 正方形の大きさ</span><strong class="c-purple" id="ni">4.00</strong><small>max(|e₁|, |e₂|)</small></div>
+</div>
+<div class="norm-result" id="vecResult" aria-live="polite">現在の誤差 (3, 4)：L1 = 7、L2 = 5、L∞ = 4。</div>
+</div>
+</div>
+<div class="norm-buttons norm-vector-presets" aria-label="2つの誤差の組を試す">
+<button type="button" data-preset="3,4">(3, 4) を試す</button>
+<button type="button" data-preset="0,5">(0, 5) を試す</button>
+<button type="button" data-preset="2.5,2.5">(2.5, 2.5)</button>
+<button type="button" data-preset="-3,4">(−3, 4)</button>
+<button type="button" data-preset="0,0">(0, 0)</button>
+</div>
+<div class="norm-shape-mobile-nav" role="group" aria-label="図形を切り替える">
+<button type="button" data-shape-nav="0" aria-pressed="true">L1 ひし形</button>
+<button type="button" data-shape-nav="1" aria-pressed="false">L2 円</button>
+<button type="button" data-shape-nav="2" aria-pressed="false">L∞ 正方形</button>
+</div>
+<div class="norm-shape-triptych" aria-label="同じ誤差点を3種類のノルムの輪郭で比較">
+<figure class="norm-shape-panel">
+<div class="norm-shape-panel-header"><b class="c-orange">L1｜ひし形</b><strong id="vecShapeR1" class="c-orange">7.00</strong></div>
+<canvas class="norm-canvas norm-shape-canvas" id="vecPlot1" width="360" height="340" aria-label="L1ノルムが現在の評価値と等しい点のひし形。黒点Pは輪郭上。ドラッグで移動できます"></canvas>
+<figcaption><b id="vecShapeFormula1">|3| + |4| = 7.00</b><span id="vecShapeAxis1">x軸との交点：7.00</span></figcaption>
+</figure>
+<figure class="norm-shape-panel">
+<div class="norm-shape-panel-header"><b class="c-blue">L2｜円</b><strong id="vecShapeR2" class="c-blue">5.00</strong></div>
+<canvas class="norm-canvas norm-shape-canvas" id="vecPlot2" width="360" height="340" aria-label="L2ノルムが現在の評価値と等しい点の円。黒点Pは輪郭上。ドラッグで移動できます"></canvas>
+<figcaption><b id="vecShapeFormula2">√(3² + 4²) = 5.00</b><span id="vecShapeAxis2">x軸との交点：5.00</span></figcaption>
+</figure>
+<figure class="norm-shape-panel">
+<div class="norm-shape-panel-header"><b class="c-purple">L∞｜正方形</b><strong id="vecShapeRi" class="c-purple">4.00</strong></div>
+<canvas class="norm-canvas norm-shape-canvas" id="vecPloti" width="360" height="340" aria-label="L無限大ノルムが現在の評価値と等しい点の正方形。黒点Pは輪郭上。ドラッグで移動できます"></canvas>
+<figcaption><b id="vecShapeFormulai">max(3, 4) = 4.00</b><span id="vecShapeAxisi">x軸との交点：4.00</span></figcaption>
+</figure>
+</div>
+<p class="norm-caption norm-shape-foot">3つとも、輪郭が黒点Pを通ります。図をドラッグしても誤差を変更できます。<b>実験02</b>では逆に、輪郭を「ノルム=1」に固定して点を動かします。</p>
 <section class="norm-recap-table" aria-labelledby="vector-table-title">
 <h3 id="vector-table-title">2つの誤差を分解する表</h3>
 <p>スライダーでも「値」の欄でも変更できます。絶対値を合計すればL1、二乗和のルートがL2、絶対値の最大がL∞です。</p>
@@ -265,7 +336,7 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 </section>
 <section class="norm-worked" aria-labelledby="worked-title">
 <h3 id="worked-title">実際の数字を代入してみよう</h3>
-<p>3つの式は、<b>同じ誤差ベクトル (3, 4)</b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
+<p>3つの式は、<b>同じ現在の誤差ベクトル <span id="workedCurrentPoint">(3.0, 4.0)</span></b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
 <div class="norm-worked-grid">
 <article class="norm-worked-card"><h4 class="c-orange">L1｜絶対値を足す</h4><p id="workedL1" class="norm-math-steps">‖e‖₁ = |3| + |4|
 = 3 + 4 = 7.00</p></article>
@@ -520,10 +591,55 @@ function radius(t,m){return 1/n2(Math.cos(t),Math.sin(t),m)}
 function circleBoundary(cx,cy,scale,r,m){const pts=[];for(let i=0;i<=360;i++){const t=i*Math.PI/180,z=r*radius(t,m);pts.push([cx+scale*z*Math.cos(t),cy-scale*z*Math.sin(t)])}return pts}
 function fillPolygon(c,pts,color){c.beginPath();pts.forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1])});c.closePath();c.fillStyle=color;c.fill()}
 let vx=3,vy=4;
-function updateVector(){vx=Number($('e1').value);vy=Number($('e2').value);$('e1v').textContent=fmt(vx,1)+' 分';$('e2v').textContent=fmt(vy,1)+' 分';
-const a=n2(vx,vy,'1'),b=n2(vx,vy,'2'),d=n2(vx,vy,'i');$('n1').textContent=fmt(a);$('n2').textContent=fmt(b);$('ni').textContent=fmt(d);
-
-[['vecInput1',vx],['vecInput2',vy]].forEach(function(q){const input=$(q[0]);if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}});
+const vectorCanvasIds={'1':'vecPlot1','2':'vecPlot2','i':'vecPloti'};
+const vectorPlotUnit=11.25; // fixed pixels/unit, identical for all three plots, range about ±13.
+function shapeColor(mode){return mode==='1'?colors.l1:mode==='2'?colors.l2:colors.linf}
+function drawVectorContour(mode,r){
+const plot=$(vectorCanvasIds[mode]),o=ctx(vectorCanvasIds[mode]),c=o.c,cx=o.w/2,cy=166,scale=vectorPlotUnit,color=shapeColor(mode);
+const pointX=cx+vx*scale,pointY=cy-vy*scale;
+for(let k=-12;k<=12;k+=4){
+  line(c,[[cx+k*scale,8],[cx+k*scale,o.h-18]],'#e7eee7',1);
+  line(c,[[12,cy+k*scale],[o.w-12,cy+k*scale]],'#e7eee7',1);
+}
+line(c,[[12,cy],[o.w-12,cy]],'#91a69a',1.5);
+line(c,[[cx,10],[cx,o.h-16]],'#91a69a',1.5);
+label(c,'e₁',o.w-28,cy-8,'#597266',15);
+label(c,'e₂',cx+9,17,'#597266',15);
+label(c,'0',cx-17,cy+17,'#6b7e72',13);
+const boundary=circleBoundary(cx,cy,scale,r,mode);
+if(r>0.0001){
+  fillPolygon(c,boundary,color+'18');
+  line(c,boundary,color,3.5);
+}
+line(c,[[cx,cy],[pointX,pointY]],colors.ink,2.3,[5,3]);
+dot(c,pointX,pointY,colors.ink,7.5);
+const pxLabelX=Math.max(22,Math.min(o.w-22,pointX+(vx>0?-16:16)));
+const pxLabelY=Math.max(30,Math.min(o.h-18,pointY+(vy>0?22:-15)));
+label(c,'P',pxLabelX,pxLabelY,colors.ink,15,'center');
+const interceptX=cx+r*scale;
+dot(c,interceptX,cy,color,5.5);
+const interceptLabelX=Math.max(27,Math.min(o.w-27,interceptX));
+label(c,fmt(r,2),interceptLabelX,cy-11,color,14,'center');
+plot.dataset.level=fmt(r,6);
+plot.dataset.pointX=fmt(vx,3);
+plot.dataset.pointY=fmt(vy,3);
+plot.dataset.contourMode=mode;
+plot.dataset.scale=String(scale);
+}
+function updateVector(){
+vx=Number($('e1').value);vy=Number($('e2').value);
+$('e1v').textContent=fmt(vx,1)+' 分';
+$('e2v').textContent=fmt(vy,1)+' 分';
+const a=n2(vx,vy,'1'),b=n2(vx,vy,'2'),d=n2(vx,vy,'i');
+$('n1').textContent=fmt(a);
+$('n2').textContent=fmt(b);
+$('ni').textContent=fmt(d);
+$('vecPointLabel').textContent='P = ('+fmt(vx,1)+', '+fmt(vy,1)+')';
+$('workedCurrentPoint').textContent='('+fmt(vx,1)+', '+fmt(vy,1)+')';
+[['vecInput1',vx],['vecInput2',vy]].forEach(function(q){
+ const input=$(q[0]);
+ if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}
+});
 $('vecAbs1').textContent=fmt(Math.abs(vx),1);
 $('vecAbs2').textContent=fmt(Math.abs(vy),1);
 $('vecSq1').textContent=fmt(vx*vx);
@@ -531,24 +647,53 @@ $('vecSq2').textContent=fmt(vy*vy);
 $('vecTotalAbs').textContent=fmt(a,1);
 $('vecTotalSq').textContent=fmt(vx*vx+vy*vy);
 $('vecTableNote').textContent='L1 = '+fmt(a)+' ／ L2 = √'+fmt(vx*vx+vy*vy)+' = '+fmt(b)+' ／ L∞ = max('+fmt(Math.abs(vx),1)+', '+fmt(Math.abs(vy),1)+') = '+fmt(d);
-
 const ax=Math.abs(vx),ay=Math.abs(vy),q1=vx*vx,q2=vy*vy;
 $('workedL1').textContent='‖e‖₁ = |'+fmt(vx,1)+'| + |'+fmt(vy,1)+'|\n= '+fmt(ax,1)+' + '+fmt(ay,1)+' = '+fmt(a);
 $('workedL2').textContent='‖e‖₂ = √(('+fmt(vx,1)+')² + ('+fmt(vy,1)+')²)\n= √('+fmt(q1,2)+' + '+fmt(q2,2)+')\n= √'+fmt(q1+q2,2)+' = '+fmt(b);
 $('workedLinf').textContent='‖e‖∞ = max(|'+fmt(vx,1)+'|, |'+fmt(vy,1)+'|)\n= max('+fmt(ax,1)+', '+fmt(ay,1)+') = '+fmt(d);
-
-$('vecResult').textContent='現在の誤差 ('+fmt(vx,1)+', '+fmt(vy,1)+')：L1 = '+fmt(a)+', L2 = '+fmt(b)+', L∞ = '+fmt(d)+'。';
-const o=ctx('vecPlot'),c=o.c,cx=290,cy=210,scale=30;axes(c,o.w,o.h,cx,cy,scale);
-[['i',colors.linf],['2',colors.l2],['1',colors.l1]].forEach(function(v){line(c,circleBoundary(cx,cy,scale,4,v[0]),v[1],3)});
-line(c,[[cx,cy],[cx+vx*scale,cy-vy*scale]],colors.ink,3);dot(c,cx+vx*scale,cy-vy*scale,colors.ink,8);
-label(c,'('+fmt(vx,1)+', '+fmt(vy,1)+')',Math.min(o.w-105,Math.max(10,cx+vx*scale+11)),Math.max(24,Math.min(o.h-9,cy-vy*scale-12)),colors.ink,16)}
+$('vecResult').textContent='黒点 P = ('+fmt(vx,1)+', '+fmt(vy,1)+') を通る輪郭：ひし形 L1 = '+fmt(a)+'、円 L2 = '+fmt(b)+'、正方形 L∞ = '+fmt(d)+'。';
+[['1',a],['2',b],['i',d]].forEach(function(k){
+ const m=k[0],r=k[1],id=m==='i'?'i':m;
+ $('vecShapeR'+id).textContent=fmt(r);
+ const calc=m==='1'?'|'+fmt(vx,1)+'| + |'+fmt(vy,1)+'| = '+fmt(r):
+ m==='2'?'√('+fmt(q1,2)+' + '+fmt(q2,2)+') = '+fmt(r):
+ 'max('+fmt(ax,1)+', '+fmt(ay,1)+') = '+fmt(r);
+ $('vecShapeFormula'+id).textContent=calc;
+ $('vecShapeAxis'+id).textContent='x軸との交点：('+fmt(r,2)+', 0)';
+ drawVectorContour(m,r);
+});
+}
 function setVector(x,y){$('e1').value=x;$('e2').value=y;updateVector()}
 ['e1','e2'].forEach(function(k){$(k).addEventListener('input',updateVector)});
-document.querySelectorAll('[data-preset]').forEach(function(btn){btn.addEventListener('click',function(){const v=btn.dataset.preset.split(',').map(Number);setVector(v[0],v[1])})});
-const vc=$('vecPlot');let drag=false;function moveVector(e){const r=vc.getBoundingClientRect(),xx=(e.clientX-r.left)*vc.width/r.width,yy=(e.clientY-r.top)*vc.height/r.height;setVector(Math.max(-6,Math.min(6,Math.round(((xx-290)/30)*2)/2)),Math.max(-6,Math.min(6,Math.round(((210-yy)/30)*2)/2)))}
-vc.addEventListener('pointerdown',function(e){drag=true;vc.setPointerCapture(e.pointerId);moveVector(e)});
-vc.addEventListener('pointermove',function(e){if(drag)moveVector(e)});
-vc.addEventListener('pointerup',function(){drag=false});vc.addEventListener('pointercancel',function(){drag=false});
+document.querySelectorAll('[data-preset]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+ const v=btn.dataset.preset.split(',').map(Number);setVector(v[0],v[1]);
+ });
+});
+document.querySelectorAll('[data-shape-nav]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  const index=Number(btn.dataset.shapeNav),container=document.querySelector('.norm-shape-triptych'),item=container.children[index];
+  if(!item)return;
+  container.scrollTo({left:item.offsetLeft-container.offsetLeft,behavior:'smooth'});
+  document.querySelectorAll('[data-shape-nav]').forEach(function(b){b.setAttribute('aria-pressed',String(b===btn))});
+ });
+});
+Object.keys(vectorCanvasIds).forEach(function(mode){
+ const canvas=$(vectorCanvasIds[mode]);let dragging=false;
+ function move(e){
+   const rect=canvas.getBoundingClientRect();
+   const x=(e.clientX-rect.left)*canvas.width/rect.width;
+   const y=(e.clientY-rect.top)*canvas.height/rect.height;
+   const k=vectorPlotUnit,cx=canvas.width/2,cy=166;
+   const e1=Math.max(-6,Math.min(6,Math.round(((x-cx)/k)*2)/2));
+   const e2=Math.max(-6,Math.min(6,Math.round(((cy-y)/k)*2)/2));
+   setVector(e1,e2);
+ }
+ canvas.addEventListener('pointerdown',function(e){dragging=true;canvas.setPointerCapture(e.pointerId);move(e)});
+ canvas.addEventListener('pointermove',function(e){if(dragging)move(e)});
+ canvas.addEventListener('pointerup',function(){dragging=false});
+ canvas.addEventListener('pointercancel',function(){dragging=false});
+});
 let um='1';function updateUnit(){const o=ctx('unitPlot'),c=o.c,cx=290,cy=215,scale=165;axes(c,o.w,o.h,cx,cy,scale);
 const color=um==='1'?colors.l1:um==='2'?colors.l2:colors.linf,pts=circleBoundary(cx,cy,scale,1,um);fillPolygon(c,pts,color+'18');line(c,pts,color,4);
 const deg=Number($('angle').value),t=deg*Math.PI/180,r=radius(t,um),x=r*Math.cos(t),y=r*Math.sin(t);

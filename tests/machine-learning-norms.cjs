@@ -8,7 +8,7 @@ const file='study/machine-learning/norms/index.html';
 const full=path.join(root,file);
 const html=fs.readFileSync(full,'utf8');
 assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
-assert.equal((html.match(/<canvas\b/g)||[]).length,7,'Seven dynamic canvases in five experiments');
+assert.equal((html.match(/<canvas\b/g)||[]).length,9,'Three live contour canvases plus the other six experiment plots');
 assert.equal((html.match(/class="norm-exp"/g)||[]).length,1,'Standalone summary remains');
 assert.equal((html.match(/class="norm-exp norm-exp-inside"/g)||[]).length,5,'Five labs inside panels');
 assert.equal((html.match(/class="norm-fold"/g)||[]).length,5,'Five collapsible panels');
@@ -38,11 +38,29 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
     await page.locator('#normJump').selectOption('experiment-5');
     assert.equal(await page.locator('#experiment-5').evaluate(el=>el.open),true);
     await page.locator('#expandAllLabs').click();
+    await page.locator('[data-shape-nav="2"]').click();
+    assert.equal(await page.locator('[data-shape-nav="2"]').getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.querySelector('.norm-shape-triptych').scrollLeft>40);
+    await page.locator('[data-shape-nav="0"]').click();
+    assert.equal(await page.locator('[data-shape-nav="0"]').getAttribute('aria-pressed'),'true');
    }
    assert(await page.locator('h1').innerText().then(s=>s.includes('L1・L2・L∞')));
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'4.00');
+   assert.equal(await page.locator('#vecShapeR1').innerText(),'7.00');
+   assert.equal(await page.locator('#vecShapeR2').innerText(),'5.00');
+   assert.equal(await page.locator('#vecShapeRi').innerText(),'4.00');
+   assert.match(await page.locator('#vecShapeFormula1').innerText(),/3\.0.*4\.0.*7\.00/);
+   assert.match(await page.locator('#vecShapeAxis2').innerText(),/5\.00, 0/);
+   const contours=await page.locator('.norm-shape-canvas').evaluateAll(xs=>xs.map(el=>({
+     mode:el.dataset.contourMode,level:Number(el.dataset.level),
+     x:Number(el.dataset.pointX),y:Number(el.dataset.pointY),scale:el.dataset.scale
+   })));
+   assert.equal(contours.length,3);
+   const contourFns={1:(x,y)=>Math.abs(x)+Math.abs(y),2:(x,y)=>Math.hypot(x,y),i:(x,y)=>Math.max(Math.abs(x),Math.abs(y))};
+   for(const entry of contours)assert(Math.abs(contourFns[entry.mode](entry.x,entry.y)-entry.level)<1e-5,'Point should lie on '+entry.mode+' contour');
+   assert.equal(new Set(contours.map(entry=>entry.scale)).size,1,'All contours must use the same spatial scale');
    assert.equal(await page.locator('#vecTotalAbs').innerText(),'7.0');
    assert.equal(await page.locator('#vecTotalSq').innerText(),'25.00');
    assert.equal(await page.locator('#vecSq1').innerText(),'9.00');
@@ -62,13 +80,34 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#n1').innerText(),'5.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'5.00');
+   assert.equal(await page.locator('#vecShapeR1').innerText(),'5.00');
+   assert.equal(await page.locator('#vecShapeR2').innerText(),'5.00');
+   assert.equal(await page.locator('#vecShapeRi').innerText(),'5.00');
    await page.locator('[data-preset="-3,4"]').click();
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'4.00');
+   assert.equal(await page.locator('#vecShapeR1').innerText(),'7.00');
+   assert.equal(await page.locator('#vecShapeR2').innerText(),'5.00');
+   assert.equal(await page.locator('#vecShapeRi').innerText(),'4.00');
    assert.match(await page.locator('#workedL1').innerText(),/\|-3\.0\|/);
    assert.match(await page.locator('#workedL2').innerText(),/√25\.00 = 5\.00/);
    assert.match(await page.locator('#workedLinf').innerText(),/max\(3\.0, 4\.0\) = 4\.00/);
+   // The outlines are each the current norm value, NOT permanently set to level=4.
+   for(const [id,val] of [['e1',2],['e2',-5.5]]){
+     await page.locator('#'+id).evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}))},val);
+   }
+   assert.equal(await page.locator('#vecShapeR1').innerText(),'7.50');
+   assert.equal(await page.locator('#vecShapeR2').innerText(),'5.85');
+   assert.equal(await page.locator('#vecShapeRi').innerText(),'5.50');
+   assert.equal(await page.locator('#vecPlot1').getAttribute('data-level'),'7.500000');
+   assert.equal(await page.locator('#vecPlot2').getAttribute('data-level'),'5.852350');
+   assert.equal(await page.locator('#vecPloti').getAttribute('data-level'),'5.500000');
+   assert.match(await page.locator('#vecPointLabel').innerText(),/2\.0, -5\.5/);
+   assert.equal(await page.locator('#workedCurrentPoint').innerText(),'(2.0, -5.5)');
+   await page.locator('[data-preset="0,0"]').click();
+   for(const id of ['#vecShapeR1','#vecShapeR2','#vecShapeRi'])assert.equal(await page.locator(id).innerText(),'0.00');
+   await page.locator('[data-preset="3,4"]').click();
    await page.locator('[data-unit="2"]').click();
    assert.match(await page.locator('#shapeResult').innerText(),/x²\+y²=1/);
    await page.locator('[data-unit="i"]').click();
