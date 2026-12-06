@@ -9,7 +9,9 @@ const full=path.join(root,file);
 const html=fs.readFileSync(full,'utf8');
 assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
 assert.equal((html.match(/<canvas\b/g)||[]).length,7,'Seven dynamic canvases in five experiments');
-assert.equal((html.match(/class="norm-exp"/g)||[]).length,6,'Five labs plus summary');
+assert.equal((html.match(/class="norm-exp"/g)||[]).length,1,'Standalone summary remains');
+assert.equal((html.match(/class="norm-exp norm-exp-inside"/g)||[]).length,5,'Five labs inside panels');
+assert.equal((html.match(/class="norm-fold"/g)||[]).length,5,'Five collapsible panels');
 for(const p of ['index.html','study/index.html']){
   assert(fs.readFileSync(path.join(root,p),'utf8').includes('machine-learning'),'Missing navigation: '+p);
 }
@@ -22,6 +24,21 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   for(const width of [360,390,1024]){
    await page.setViewportSize({width,height:850});
    await page.goto(pathToFileURL(full).href);
+   assert.equal(await page.locator('.norm-overview-card').count(),5);
+   assert.equal(await page.locator('.norm-fold[open]').count(),1);
+   await page.locator('a.norm-overview-card[href="#experiment-3"]').click();
+   assert.equal(await page.locator('#experiment-3').evaluate(el=>el.open),true);
+   assert.equal(new URL(page.url()).hash,'#experiment-3');
+   await page.locator('#collapseAllLabs').click();
+   assert.equal(await page.locator('.norm-fold[open]').count(),0);
+   await page.locator('#expandAllLabs').click();
+   assert.equal(await page.locator('.norm-fold[open]').count(),5);
+   if(width===390){
+    await page.locator('#collapseAllLabs').click();
+    await page.locator('#normJump').selectOption('experiment-5');
+    assert.equal(await page.locator('#experiment-5').evaluate(el=>el.open),true);
+    await page.locator('#expandAllLabs').click();
+   }
    assert(await page.locator('h1').innerText().then(s=>s.includes('L1・L2・L∞')));
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
@@ -111,6 +128,11 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#eng2').innerText(),'10.00');
    assert.equal(await page.locator('#engsq').innerText(),'100.00');
    // The same x,y pair drives all three rules and the numeric proof.
+   assert.equal(await page.locator('#proofTable tbody tr').count(),5);
+   assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="x"] td[data-proof-mode="2"]').innerText(),'5.000');
+   assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="sum"] td[data-proof-mode="2"]').innerText(),'5.099');
+   assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="scaled"] td[data-proof-mode="2"]').innerText(),'10.000');
+   assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="mixed"] td[data-proof-mode="2"]').innerText(),'2.550');
    assert.match(await page.locator('#triangleMath').innerText(),/5\.099 ≤ 7\.236/);
    assert.match(await page.locator('#scaleMath').innerText(),/10\.000 ✓/);
    assert.match(await page.locator('#convSteps').innerText(),/2\.550 ≤ 3\.618/);
@@ -157,6 +179,10 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   assert(await nojs.locator('.site-return-nav').isVisible());
   assert.equal(await nojs.locator('#observationRows tr').count(),7);
   assert.equal(await nojs.locator('input[data-observation="6"]').inputValue(),'40.0');
+  assert.equal(await nojs.locator('.norm-fold[open]').count(),1);
+  await nojs.locator('#experiment-4 summary').click();
+  assert.equal(await nojs.locator('#experiment-4').evaluate(el=>el.open),true);
+  assert.equal(await nojs.locator('#energyTable tbody tr').count(),2);
   await nojs.close();
   assert.deepEqual(errors,[]);
   console.log('PASS machine-learning norms: general examples, 5 experiments, numerical checks, 3 screen widths, convexity, accessible links and no-JS content');
