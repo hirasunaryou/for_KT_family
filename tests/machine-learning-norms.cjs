@@ -12,6 +12,10 @@ assert.equal((html.match(/<canvas\b/g)||[]).length,9,'Three live contour canvase
 assert.equal((html.match(/class="norm-exp"/g)||[]).length,1,'Standalone summary remains');
 assert.equal((html.match(/class="norm-exp norm-exp-inside"/g)||[]).length,5,'Five labs inside panels');
 assert.equal((html.match(/class="norm-fold"/g)||[]).length,5,'Five collapsible panels');
+assert.match(html,/class="norm-side-toc"/,'Desktop left sidebar must exist');
+assert.match(html,/class="norm-flow-art"/,'Three-step geometric diagrams must exist');
+assert.equal((html.match(/class="norm-visual-note"/g)||[]).length,3,'Three visual explanation breaks');
+
 for(const p of ['index.html','study/index.html']){
   assert(fs.readFileSync(path.join(root,p),'utf8').includes('machine-learning'),'Missing navigation: '+p);
 }
@@ -249,6 +253,40 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('.norm-advanced[open]').count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width);
   }
+  // Wide desktop: a persistent left-hand table of contents with nested jump links.
+  const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  desktop.on('pageerror',e=>errors.push(e.message));
+  await desktop.goto(pathToFileURL(full).href);
+  const side=desktop.locator('.norm-side-toc');
+  assert(await side.isVisible(),'Desktop sidebar must appear on wide viewports');
+  assert.equal(await side.locator('[data-norm-nav]').count(),7);
+  assert.equal(await side.locator('[data-norm-subnav]').count(),8);
+  const sidebarBox=await side.boundingBox(),contentBox=await desktop.locator('.norm-content-column').boundingBox();
+  assert(sidebarBox.x+sidebarBox.width<contentBox.x,'Sidebar must be to the left of the content');
+  assert(await desktop.locator('.norm-jumpbar').isHidden(),'Top sticky bar is replaced by the desktop sidebar');
+  await side.locator('[href="#experiment-5"]').click();
+  assert.equal(await desktop.locator('#experiment-5').evaluate(el=>el.open),true);
+  await side.locator('[href="#conv-title"]').click();
+  assert.equal(new URL(desktop.url()).hash,'#conv-title');
+  assert.equal(await desktop.locator('#experiment-5').evaluate(el=>el.open),true);
+  assert.equal(await side.locator('[href="#conv-title"]').getAttribute('aria-current'),'location');
+  assert.match(await desktop.locator('#sideCurrentLabel').innerText(),/凸性/);
+  await side.locator('[href="#observations-title"]').click();
+  assert.equal(new URL(desktop.url()).hash,'#observations-title');
+  assert.equal(await desktop.locator('#experiment-3').evaluate(el=>el.open),true,'Nested link opens a closed chapter');
+  await side.locator('[href="#summary"]').click();
+  assert.equal(new URL(desktop.url()).hash,'#summary');
+  assert(await desktop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow with left sidebar');
+  const position=await side.evaluate(el=>el.getBoundingClientRect().top);
+  assert(position>=43&&position<=90,'Left contents should remain sticky: '+position);
+  await desktop.close();
+
+  // At phone/tablet widths, the existing top navigation remains available.
+  const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await mobile.goto(pathToFileURL(full).href);
+  assert(await mobile.locator('.norm-side-toc').isHidden(),'Mobile sidebar should not consume the screen');
+  assert(await mobile.locator('#normJump').isVisible(),'Mobile dropdown should remain reachable');
+  await mobile.close();
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(pathToFileURL(full).href);
   assert(await nojs.locator('#summary').isVisible());
