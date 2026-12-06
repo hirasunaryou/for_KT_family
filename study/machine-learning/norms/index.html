@@ -1169,40 +1169,79 @@ let allOpen=false;$('toggleAdvanced').addEventListener('click',function(){allOpe
 
 const labDetails=Array.from(document.querySelectorAll('details.norm-fold'));
 const navigationIds=['overview','experiment-1','experiment-2','experiment-3','experiment-4','experiment-5','summary'];
-function showTarget(id){
-if(!navigationIds.includes(id)){
-const child=$(id);if(child){const parent=child.closest('details.norm-fold');if(parent)parent.open=true}
-return;
+const navSectionNames={
+overview:'全体の見取り図',
+'experiment-1':'01 ノルムの大きさ',
+'experiment-2':'02 図形の違い',
+'experiment-3':'03 外れ値の影響',
+'experiment-4':'04 L2²とエネルギー',
+'experiment-5':'05 凸性',
+summary:'まとめ・確認問題'
+};
+function navChapter(id){
+if(navigationIds.includes(id))return id;
+const target=$(id),panel=target&&target.closest('details.norm-fold');
+return panel?panel.id:'overview';
 }
+function markCurrentNavigation(id){
+const chapter=navChapter(id);
+document.querySelectorAll('[data-norm-nav]').forEach(function(link){
+ const active=link.dataset.normNav===chapter;
+ link.classList.toggle('active',active);
+ if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+});
+document.querySelectorAll('[data-norm-subnav]').forEach(function(link){
+ const active=link.dataset.normSubnav===id;
+ link.classList.toggle('active',active);
+ if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+});
+$('normJump').value=chapter;
+$('sideCurrentLabel').textContent=navSectionNames[chapter]||'全体の見取り図';
+}
+function showTarget(id){
 const target=$(id);
 if(!target)return;
-if(target.classList.contains('norm-fold'))target.open=true;
-document.querySelectorAll('[data-norm-nav]').forEach(function(link){
-const active=link.dataset.normNav===id;
-link.classList.toggle('active',active);
-if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
-});
-$('normJump').value=id;
+const panel=target.classList.contains('norm-fold')?target:target.closest('details.norm-fold');
+if(panel)panel.open=true;
+markCurrentNavigation(id);
 }
 document.querySelectorAll('a[href^="#"]').forEach(function(anchor){
-const raw=anchor.getAttribute('href'),id=raw.slice(1);
-if(!navigationIds.includes(id))return;
-anchor.addEventListener('click',function(event){
-showTarget(id);
-if(location.hash===raw){event.preventDefault();$(id).scrollIntoView({block:'start',behavior:'smooth'})}
-});
+ const raw=anchor.getAttribute('href'),id=raw.slice(1),target=$(id);
+ if(!target||id==='main')return;
+ anchor.addEventListener('click',function(event){
+   showTarget(id);
+   if(location.hash===raw)event.preventDefault();
+   // Opening a folded chapter must precede scrolling to an inner heading.
+   requestAnimationFrame(function(){target.scrollIntoView({block:'start',behavior:'auto'})});
+ });
 });
 $('normJump').addEventListener('change',function(){
-const id=this.value;showTarget(id);
-if(location.hash==='#'+id)$(id).scrollIntoView({block:'start'});
-else location.hash=id;
+ const id=this.value;showTarget(id);
+ if(location.hash==='#'+id)$(id).scrollIntoView({block:'start',behavior:'auto'});
+ else location.hash=id;
 });
 $('expandAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=true})});
-$('collapseAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=false});});
-window.addEventListener('hashchange',function(){showTarget(location.hash.slice(1))});
-if(location.hash){
-showTarget(decodeURIComponent(location.hash.slice(1)));
-}
+$('collapseAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=false})});
+window.addEventListener('hashchange',function(){showTarget(decodeURIComponent(location.hash.slice(1)))});
+if(location.hash)showTarget(decodeURIComponent(location.hash.slice(1)));
+else markCurrentNavigation('overview');
+// Desktop sidebar also follows the section the reader has reached by scrolling.
+const trackedIds=['overview','experiment-1','worked-title','experiment-2','unit-table-title','experiment-3','observations-title','experiment-4','energy-table-title','experiment-5','tri-title','scale-title','conv-title','summary'];
+let navScrollScheduled=false;
+window.addEventListener('scroll',function(){
+ if(window.innerWidth<1200||navScrollScheduled)return;
+ navScrollScheduled=true;
+ requestAnimationFrame(function(){
+   navScrollScheduled=false;
+   let current='overview';
+   trackedIds.forEach(function(id){
+     const element=$(id);
+     if(!element||!element.getClientRects().length)return;
+     if(element.getBoundingClientRect().top<=175)current=id;
+   });
+   markCurrentNavigation(current);
+ });
+},{passive:true});
 
 updateVector();updateUnit();updateOut();updateEnergy();updateProof();
 })();
