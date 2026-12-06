@@ -572,13 +572,80 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <summary class="norm-fold-summary"><span class="norm-fold-index">04 / 05</span><span class="norm-fold-text"><strong>L2²とエネルギー</strong><small>二乗への寄与を成分別に比較</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
 <section class="norm-exp norm-exp-inside" aria-labelledby="exp4-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 04 / 05</span><span class="norm-tag">二乗の意味</span></div>
-<h2 id="exp4-title">「L2はエネルギー」の正体は、L2²</h2>
-<p>動画でいうエネルギーとのつながりは、通常は <b>成分を二乗して足す</b> ‖x‖₂² のことです。信号などで振幅の二乗がエネルギーに比例するとき、その合計がエネルギーの指標になります。</p>
-<div class="question">まず予想：一つの成分を2倍にすると、二乗和に対するその成分の寄与は何倍になりますか？</div>
+<h2 id="exp4-title">L2²とエネルギーは、なぜつながる？</h2>
+<p><b>「二乗だからエネルギー」ではありません。</b> 物を動かす・バネを伸ばす・電気を熱に変える、といった実際の現象で必要な<b>仕事やエネルギー</b>を物理法則から計算すると、二乗が現れるのです。</p>
+<div class="question">まず予想：動いている物体の速さが2倍になると、止めるために必要な仕事は2倍？ 4倍？</div>
 <div class="norm-columns"><div><canvas id="energyPlot" class="norm-canvas" width="580" height="300" aria-label="二つの信号成分の二乗がエネルギーに寄与する棒グラフ"></canvas><p class="norm-caption">同じ目盛りの2本の棒は、それぞれ e₁² と e₂² の寄与です。足し合わせた値が L2の二乗です。</p></div>
 <div><div class="norm-controls"><div class="norm-control"><label for="signal1">成分 e₁ <output id="sig1v">3.0</output></label><input id="signal1" type="range" min="-10" max="10" step="0.5" value="3"></div>
 <div class="norm-control"><label for="signal2">成分 e₂ <output id="sig2v">4.0</output></label><input id="signal2" type="range" min="-10" max="10" step="0.5" value="4"></div></div>
 <div class="norm-three"><div class="norm-metric"><span class="lbl">L1</span><strong id="eng1" class="c-orange">7.00</strong><small>|e₁|+|e₂|</small></div><div class="norm-metric"><span class="lbl">L2</span><strong id="eng2" class="c-blue">5.00</strong><small>√(e₁²+e₂²)</small></div><div class="norm-metric"><span class="lbl">L2²</span><strong id="engsq" class="c-purple">25.00</strong><small>e₁²+e₂²</small></div></div><p class="norm-formula" id="energyFormula">3² + 4² = 25</p></div></div>
+
+<section class="norm-energy-why" aria-labelledby="energy-why-title">
+<div class="norm-energy-why-head"><span class="eyebrow">WHY / なぜエネルギー？</span>
+<h3 id="energy-why-title">「二乗和」の前に、現実の物理現象がある</h3>
+<p>上で動かした2つの成分 <b id="physicalExampleValues">(3.0, 4.0)</b> を、運動・バネ・電気の量に読み替えます。<b>数値は同じでも、単位と物理法則によって意味が決まる</b>ことに注目してください。</p></div>
+<div class="norm-energy-idea-flow" aria-label="物理の現象と二乗和のつながり"><span>動き・変形・発熱</span><span aria-hidden="true">→</span><span>仕事・電力の法則</span><span aria-hidden="true">→</span><span>係数 × (e₁²＋e₂²)</span></div>
+<div class="norm-energy-case-controls" role="group" aria-label="物理例を切り替える">
+<button type="button" data-energy-case="motion" aria-pressed="true">● 動く物体</button>
+<button type="button" data-energy-case="spring" aria-pressed="false">≋ バネ</button>
+<button type="button" data-energy-case="electric" aria-pressed="false">⚡ 電気信号</button>
+</div>
+<div class="norm-energy-case-focus">
+<div class="norm-energy-case-figure">
+<figure data-energy-visual="motion"><svg viewBox="0 0 260 150" role="img" aria-label="動く質量2kgの球と、それを止めるために必要な仕事">
+<path d="M10 115H250" stroke="#cad8cd" stroke-width="4"/><circle cx="57" cy="96" r="19" fill="#dcebe3" stroke="#285c50" stroke-width="3"/>
+<path d="M64 49H148l-14-10m14 10-14 10" fill="none" stroke="#197d96" stroke-width="4"/>
+<path d="M225 78h-44l12-9m-12 9 12 9" fill="none" stroke="#b6502f" stroke-width="3"/>
+<text x="65" y="35" fill="#197d96" font-size="13">速さ v</text><text x="170" y="61" fill="#b6502f" font-size="12">止める仕事</text>
+<text x="15" y="140" fill="#546e5e" font-size="12">質量 m = 2 kg</text></svg>
+<figcaption>動きを止めるための仕事の量が、運動エネルギーに対応します。</figcaption></figure>
+<figure data-energy-visual="spring" hidden><svg viewBox="0 0 260 150" role="img" aria-label="伸ばしたバネの力と伸びのグラフ。その面積が仕事になる">
+<path d="M18 31H35L45 17L59 45L73 17L87 45L101 17L115 31H126" stroke="#285c50" stroke-width="3" fill="none"/>
+<path d="M139 28h40l-9-7m9 7-9 7" stroke="#b6502f" stroke-width="3" fill="none"/>
+<path d="M25 123V60M25 123H242" stroke="#789786" stroke-width="2" fill="none"/>
+<path d="M25 123L228 68V123Z" fill="#197d9628" stroke="#197d96" stroke-width="2"/>
+<text x="4" y="60" font-size="11" fill="#285c50">力 F</text><text x="205" y="141" font-size="11" fill="#285c50">伸び x</text>
+<text x="90" y="105" fill="#197d96" font-size="13">仕事 = 面積</text></svg>
+<figcaption>伸ばすほど必要な力が増える。力×距離の積み重ねがエネルギーです。</figcaption></figure>
+<figure data-energy-visual="electric" hidden><svg viewBox="0 0 260 150" role="img" aria-label="電圧を加えた抵抗器が熱を放出し、電力が電圧の二乗に比例する模式図">
+<path d="M15 70H47L58 55L70 85L82 55L94 85L106 55L118 70H148" stroke="#197d96" stroke-width="3" fill="none"/>
+<rect x="160" y="53" width="76" height="38" rx="6" fill="#fde8dc" stroke="#b6502f" stroke-width="2"/>
+<text x="169" y="77" fill="#b6502f" font-size="13">抵抗 R</text>
+<path d="M176 47q-9-12 4-25m20 25q-9-12 4-25m20 25q-9-12 4-25" stroke="#b6502f" stroke-width="2" fill="none"/>
+<text x="22" y="117" font-size="12" fill="#285c50">電圧 V₁、V₂</text><text x="160" y="117" font-size="12" fill="#b6502f">発熱</text>
+<text x="22" y="140" font-size="13" fill="#285c50">P = V² / R</text></svg>
+<figcaption>電圧から電力が決まる。電力×時間がエネルギーです。</figcaption></figure>
+</div>
+<div class="norm-energy-case-story">
+<span class="norm-energy-case-subtitle" id="energyCaseSubtitle">例①｜運動エネルギー</span>
+<h4 id="energyCaseTitle">動く物体を止めるには、仕事が必要</h4>
+<p id="energyCaseStory">速く動くほど、止めるために多くの仕事が必要。この動きのエネルギーを運動エネルギーと呼びます。</p>
+<div class="norm-energy-case-formula" id="energyCaseFormula">K = ½ × 2 × (3² + 4²) = 25.00 J</div>
+<div class="norm-energy-case-number"><span>物理の式から求めたエネルギー</span><strong id="energyCaseValue">25.00 J</strong></div>
+<p id="energyCaseWhy" class="norm-energy-case-why">F=ma と仕事 W=F×距離をつなぐと W=½mv²。二乗は、物体に与えた仕事から導かれます。</p>
+</div></div>
+<div class="norm-energy-double">
+<div><strong>成分を両方とも2倍にしたら？</strong><p>質量・バネの硬さ・抵抗・時間を変えなければ、各例のエネルギーは<b>4倍</b>です。</p></div>
+<div class="norm-energy-double-metrics"><div><span>現在</span><strong id="energyNow">25.00 J</strong></div><div><span>各成分が2倍</span><strong id="energyTwice">100.00 J</strong></div><div class="norm-energy-double-times">×4</div></div>
+<div class="norm-buttons norm-energy-presets"><button type="button" data-energy-preset="baseline">成分 (3, 4)</button><button type="button" data-energy-preset="double">成分 (6, 8) を試す</button></div>
+</div>
+<div class="norm-recap-table norm-energy-all-examples">
+<h4>同じ二乗和でも、エネルギーの値は違う</h4>
+<div class="norm-table-wrap"><table class="norm-table" id="energyPhysicalTable">
+<thead><tr><th scope="col">モデル・固定条件</th><th scope="col">成分の単位</th><th scope="col">エネルギー</th></tr></thead>
+<tbody><tr><th scope="row">運動 / m = 2 kg</th><td>速度（m/s）</td><td id="energyMotionValue">25.00 J</td></tr>
+<tr><th scope="row">独立なバネ2本 / k = 200 N/m</th><td>伸び（cm）</td><td id="energySpringValue">0.250 J</td></tr>
+<tr><th scope="row">抵抗 / R = 1 Ω、各1秒</th><td>電圧（V）</td><td id="energyElectricValue">25.00 J</td></tr></tbody></table></div>
+<p class="norm-recap-note">バネは2本とも同じ硬さ、電圧はそれぞれ1秒間一定と仮定。数値が同じでも、単位や係数によって結果は変わります。</p></div>
+<details class="norm-energy-explain-deep">
+<summary>詳しく｜どうして物理の式に二乗が現れる？</summary>
+<div class="norm-energy-deeper-steps">
+<div><b>動く物体</b><p>静止から一定の力で加速すると、仕事 W=F×距離、F=ma、v²=2a×距離 を組み合わせて W=½mv²。2方向なら v²=vₓ²+vᵧ²。</p></div>
+<div><b>バネ</b><p>バネの力は F=kx。0からxまでの仕事は、力と距離のグラフの三角形の面積 ½×x×kx=½kx²。独立な2本の仕事は加算できます。</p></div>
+<div><b>電気</b><p>抵抗での電力 P=VI、電流 I=V/R から P=V²/R。一定時間のエネルギーは E=P×時間。2区間なら二乗の和になります。</p></div></div>
+<p><b>注意：</b>‖x‖₂ は大きさ（速度なら速さ）で、<b>物理エネルギーは係数や単位を含む ‖x‖₂² に比例した式</b>です。任意のデータの二乗和がそのままジュールではありません。信号処理では ∑|x[n]|² を「信号エネルギー」と呼ぶ慣習もありますが、物理的な単位換算とは区別します。</p>
+<p class="norm-energy-source-links">物理の参考：<a href="https://openstax.org/books/university-physics-volume-1/pages/7-2-kinetic-energy" target="_blank" rel="noopener noreferrer">運動</a> · <a href="https://openstax.org/books/university-physics-volume-1/pages/8-1-potential-energy-of-a-system" target="_blank" rel="noopener noreferrer">バネ</a> · <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power" target="_blank" rel="noopener noreferrer">電気</a>（OpenStax）</p>
+</details></section>
 <section class="norm-recap-table" aria-labelledby="energy-table-title">
 <h3 id="energy-table-title">L2²ができるまで：成分ごとの寄与</h3>
 <p>数値を直接入力してもスライダーと連動します。二乗の合計がL2²で、寄与率は二乗値の割合です。</p>
