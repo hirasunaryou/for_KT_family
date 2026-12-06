@@ -336,7 +336,7 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 </section>
 <section class="norm-worked" aria-labelledby="worked-title">
 <h3 id="worked-title">実際の数字を代入してみよう</h3>
-<p>3つの式は、<b>同じ誤差ベクトル (3, 4)</b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
+<p>3つの式は、<b>同じ現在の誤差ベクトル <span id="workedCurrentPoint">(3.0, 4.0)</span></b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
 <div class="norm-worked-grid">
 <article class="norm-worked-card"><h4 class="c-orange">L1｜絶対値を足す</h4><p id="workedL1" class="norm-math-steps">‖e‖₁ = |3| + |4|
 = 3 + 4 = 7.00</p></article>
@@ -635,6 +635,7 @@ $('n1').textContent=fmt(a);
 $('n2').textContent=fmt(b);
 $('ni').textContent=fmt(d);
 $('vecPointLabel').textContent='P = ('+fmt(vx,1)+', '+fmt(vy,1)+')';
+$('workedCurrentPoint').textContent='('+fmt(vx,1)+', '+fmt(vy,1)+')';
 [['vecInput1',vx],['vecInput2',vy]].forEach(function(q){
  const input=$(q[0]);
  if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}
