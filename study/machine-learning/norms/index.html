@@ -119,6 +119,65 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media(max-width:440px){.norm-rule-sliders{grid-template-columns:1fr}.norm-math-steps,.norm-proof-formula{font-size:13px}}
 @media print{.norm-worked,.norm-proof-lab{break-inside:auto}.norm-rule-options,.norm-rule-sliders{display:none}}
 
+
+/* Navigation: large overview at the beginning, small sticky chapter switcher afterwards. */
+.norm-hero-guide{font-size:13px!important;color:#527265!important;margin-top:13px}
+.norm-jumpbar{position:sticky;top:44px;z-index:26;display:flex;align-items:center;gap:11px;min-height:49px;margin:0 0 17px;padding:7px 9px;background:#f7f6f0f5;border:1px solid #d7e2d8;border-radius:11px;box-shadow:0 4px 12px #29443b10;scroll-margin-top:100px}
+.norm-jump-label{white-space:nowrap;color:#647a6f;font-size:11px;font-weight:700;padding-left:4px}
+.norm-jump-links{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
+.norm-jump-links a{display:block;flex:0 0 auto;padding:8px 10px;text-decoration:none;color:#3e6559;font-size:12px;border-radius:8px;white-space:nowrap}
+.norm-jump-links a.active,.norm-jump-links a[aria-current="location"]{color:white;background:#285c50;font-weight:700}
+.norm-jump-links a:hover{background:#e6efe8;color:#285c50}
+.norm-jump-select-label{display:none}
+.norm-overview{scroll-margin-top:108px;margin:17px 0 27px}
+.norm-overview-top{display:flex;justify-content:space-between;align-items:end;gap:18px}
+.norm-overview-top h2{font-size:24px;line-height:1.4;margin:8px 0}
+.norm-overview-top p{font-size:13px;line-height:1.8;color:#67786f;margin:0 0 13px}
+.norm-overview-actions{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:13px}
+.norm-overview-actions button{border:1px solid #c2d3c6;background:#fff;border-radius:8px;padding:8px 11px;min-height:38px;font-size:12px;color:#285c50;white-space:nowrap}
+.norm-overview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.norm-overview-card{display:flex;flex-direction:column;gap:7px;min-height:160px;text-decoration:none;background:#fffefa;border:1px solid #d7e1d9;border-radius:12px;padding:13px;transition:border-color .12s}
+.norm-overview-card:hover{border-color:#7c9b84;background:#f4f8f1}
+.norm-overview-num{font:700 17px/1.2 Georgia,serif;color:#397664}
+.norm-overview-card strong{color:#26483c;font-size:14px;line-height:1.5}
+.norm-overview-card>span:not(.norm-overview-num){color:#65796f;font-size:11px;line-height:1.65}
+.norm-overview-card em{color:#397664;font-size:11px;font-style:normal;margin-top:auto}
+.norm-fold{border:1px solid #d4dfd6;border-radius:15px;background:#fffefa;margin:12px 0;scroll-margin-top:105px;overflow:clip}
+.norm-fold[open]{margin-bottom:23px}
+.norm-fold-summary{display:flex;align-items:center;gap:15px;padding:16px 19px;min-height:78px;list-style:none;cursor:pointer}
+.norm-fold-summary::-webkit-details-marker{display:none}
+.norm-fold[open]>.norm-fold-summary{border-bottom:1px solid #e3e9e2;background:#eef4ed}
+.norm-fold-index{flex:0 0 auto;min-width:51px;color:#285c50;font:bold 12px/1.4 ui-monospace,monospace}
+.norm-fold-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.norm-fold-text strong{font-size:clamp(16px,2.4vw,21px);line-height:1.45;color:#253f35}
+.norm-fold-text small{font-size:12px;color:#697b70;line-height:1.55}
+.norm-fold-state{margin-left:auto;white-space:nowrap;font-size:12px;color:#285c50;background:#fff;border:1px solid #d0dfd1;padding:6px 9px;border-radius:20px}
+.norm-fold-state:after{content:" ＋"}
+.norm-fold[open] .norm-fold-state{background:#285c50;color:white}
+.norm-fold[open] .norm-fold-state:after{content:" −"}
+.norm-fold[open] .norm-fold-state{font-size:0}
+.norm-fold[open] .norm-fold-state:before{content:"閉じる";font-size:12px}
+.norm-fold[open] .norm-fold-state:after{font-size:12px}
+.norm-fold .norm-exp-inside{margin:0;padding:20px;border:0;border-radius:0}
+.norm-fold .norm-exp-head{margin-bottom:6px}
+.norm-fold .norm-exp-head .step{font-size:11px}
+.norm-recap-table{margin:15px 0;border:1px solid #dbe5de;border-radius:12px;overflow:hidden;background:#f7faf6}
+.norm-recap-table h3{font-size:16px;line-height:1.5;margin:0;padding:13px 15px 4px}
+.norm-recap-table>p{color:#61786e;font-size:12px!important;margin:0!important;padding:0 15px 10px;line-height:1.8!important}
+.norm-recap-table .norm-table-wrap{max-width:100%;padding:0 12px 12px;overflow:auto}
+.norm-recap-table table{margin:0;min-width:450px;font-variant-numeric:tabular-nums}
+.norm-recap-table td,.norm-recap-table th{text-align:right;padding:8px 10px}
+.norm-recap-table th:first-child,.norm-recap-table td:first-child{text-align:left}
+.norm-recap-table table caption{padding-bottom:5px;color:#5f746a;font-size:12px}
+.norm-recap-table .norm-recap-note{font-size:12px!important;padding:0 15px 13px;margin:0!important;color:#556f62!important}
+.norm-recap-table .norm-recap-input{width:80px;padding:6px 7px;min-height:36px;border:1px solid #b7c8bc;border-radius:7px;background:white;color:#263e35;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.norm-recap-input[aria-invalid="true"]{border-color:#b6502f;background:#fff2e8}
+.norm-recap-table .norm-compare-strong{font-weight:750;color:#255d50;background:#e8f3ec}
+@media(max-width:1050px){.norm-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.norm-overview-card{min-height:133px}}
+@media(max-width:690px){.norm-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.norm-overview-top{align-items:start;display:block}.norm-overview-actions{padding-top:0}.norm-overview-card{min-height:130px}.norm-jump-links,.norm-jump-label{display:none}.norm-jump-select-label{display:flex;gap:12px;align-items:center;justify-content:space-between;flex:1;font-size:12px;font-weight:650;color:#285c50}.norm-jump-select-label select{width:min(78%,310px);font-size:14px;padding:8px;border:1px solid #bbcbbb;border-radius:7px;background:white;min-height:39px}.norm-fold-summary{gap:9px;padding:12px}.norm-fold-index{min-width:42px}.norm-fold-text small{font-size:11px}.norm-fold .norm-exp-inside{padding:12px}}
+@media(max-width:375px){.norm-overview-grid{gap:7px}.norm-overview-card{padding:10px}.norm-overview-card strong{font-size:13px}.norm-fold-state{padding:5px 7px}}
+@media print{.norm-jumpbar,.norm-overview-actions{display:none}.norm-overview-card{break-inside:avoid}.norm-fold{break-inside:auto;overflow:visible}.norm-fold-summary{display:none}.norm-fold .norm-exp-inside{display:block!important}}
+
 </style></head>
 <body class="has-site-navigation">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -130,10 +189,50 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <h1>L1・L2・L∞<br>「大きさ」の意味を動かしてつかむ。</h1>
 <p>機械学習の動画や本で繰り返し出てくる <b>Norm（ノルム）</b>。同じデータでも、測り方を変えると「大きさ」が変わります。5つの実験で、外れ値・エネルギー・凸性まで確かめましょう。</p>
 <span class="norm-tag">初級・上級の2段階</span><span class="norm-tag">5つの実験</span><span class="norm-tag">スマホで操作可能</span>
-<div class="norm-shortcuts" aria-label="実験へ移動"><a href="#experiment-1">01 誤差のものさし</a><a href="#experiment-2">02 図形の形</a><a href="#experiment-3">03 外れ値</a><a href="#experiment-4">04 エネルギー</a><a href="#experiment-5">05 凸性と連続性</a></div></header>
+<p class="norm-hero-guide">下の「5つの実験」から見たいところを選べます。各実験は開閉でき、どの位置からでも移動できます。</p></header>
+
+<nav class="norm-jumpbar" aria-label="実験のクイック移動">
+  <span class="norm-jump-label">実験へ移動</span>
+  <div class="norm-jump-links">
+    <a href="#overview" data-norm-nav="overview">全体</a>
+    <a href="#experiment-1" data-norm-nav="experiment-1">01 大きさ</a>
+    <a href="#experiment-2" data-norm-nav="experiment-2">02 図形</a>
+    <a href="#experiment-3" data-norm-nav="experiment-3">03 外れ値</a>
+    <a href="#experiment-4" data-norm-nav="experiment-4">04 二乗</a>
+    <a href="#experiment-5" data-norm-nav="experiment-5">05 凸性</a>
+    <a href="#summary" data-norm-nav="summary">まとめ</a>
+  </div>
+  <label class="norm-jump-select-label" for="normJump">移動先
+    <select id="normJump" aria-label="見たい実験へ移動">
+      <option value="overview">全体の見取り図</option>
+      <option value="experiment-1">01 大きさの比較</option>
+      <option value="experiment-2">02 図形の違い</option>
+      <option value="experiment-3">03 外れ値の影響</option>
+      <option value="experiment-4">04 L2² とエネルギー</option>
+      <option value="experiment-5">05 三角不等式と凸性</option>
+      <option value="summary">まとめ</option>
+    </select>
+  </label>
+</nav>
+<section class="norm-overview" id="overview" aria-labelledby="overview-title">
+  <div class="norm-overview-top">
+    <div><span class="eyebrow">OVERVIEW / 学習の地図</span><h2 id="overview-title">5つの実験で、何がわかる？</h2>
+      <p>知りたいテーマを選んでください。最初は実験01だけ開いています。複数開いて見比べても大丈夫です。</p></div>
+    <div class="norm-overview-actions"><button type="button" id="expandAllLabs">すべて開く</button><button type="button" id="collapseAllLabs">すべて閉じる</button></div>
+  </div>
+  <div class="norm-overview-grid">
+    <a href="#experiment-1" class="norm-overview-card"><span class="norm-overview-num">01</span><strong>何を「大きい」と呼ぶ？</strong><span>L1・L2・L∞の計算表／絶対値・二乗</span><em>2つの誤差を動かす</em></a>
+    <a href="#experiment-2" class="norm-overview-card"><span class="norm-overview-num">02</span><strong>ひし形・円・正方形</strong><span>単位球／各ノルムが1になる条件</span><em>点を回転させる</em></a>
+    <a href="#experiment-3" class="norm-overview-card"><span class="norm-overview-num">03</span><strong>外れ値に強いのは？</strong><span>7件の編集表／中央値・平均値</span><em>元データを自由に編集</em></a>
+    <a href="#experiment-4" class="norm-overview-card"><span class="norm-overview-num">04</span><strong>L2²とエネルギー</strong><span>成分ごとの二乗寄与／合計</span><em>振幅を動かす</em></a>
+    <a href="#experiment-5" class="norm-overview-card"><span class="norm-overview-num">05</span><strong>凸性はなぜ成立？</strong><span>三角不等式・倍率・凸性の数表</span><em>2本のベクトルを比較</em></a>
+  </div>
+</section>
 <div class="norm-intro"><strong>最初の一言：ノルムは「数の集まりを、1つの大きさにまとめる方法」</strong><p>例えば、バスの到着時刻を予想したとき、ある日の予測誤差が3分、別の日が4分だったとします。誤差の組 (3, 4) を、何分ぶんの「大きさ」と評価するか。L1・L2・L∞は、その考え方が違います。</p></div>
 <button type="button" class="norm-advanced-button" id="toggleAdvanced" aria-expanded="false">上級者向け解説をすべて開く</button>
-<section class="norm-exp" id="experiment-1" aria-labelledby="exp1-title">
+<details class="norm-fold" id="experiment-1" open>
+<summary class="norm-fold-summary"><span class="norm-fold-index">01 / 05</span><span class="norm-fold-text"><strong>2つの誤差を、3つの尺度で測る</strong><small>入力・絶対値・二乗・最大値</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
+<section class="norm-exp norm-exp-inside" aria-labelledby="exp1-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 01 / 05</span><span class="norm-tag">スライダー・図をドラッグ</span></div>
 <h2 id="exp1-title">同じ2つの誤差なのに、答えが3つ</h2>
 <p>バスの到着予測のズレを2日ぶん記録しました。e₁とe₂を動かすと、3つの数値が同時に変わります。マイナスは「予想より早かった」を意味します。</p>
@@ -164,7 +263,10 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-explain"><h3>初級：何を「大きい」と判断している？</h3><p><b class="c-orange">L1</b> はズレの合計、<b class="c-blue">L2</b> は座標上の直線距離、<b class="c-purple">L∞</b> は一番大きなズレに注目します。(3, 4)と(0, 5)は、L2では同じ5。でもL1は7と5、L∞は4と5になります。</p></div>
 <details class="norm-advanced"><summary>上級：一般のpノルムと、0や負の値の扱い</summary><div><p>p ≥ 1 に対して ‖x‖ₚ = (Σᵢ |xᵢ|ᵖ)^(1/p)。p → ∞ の極限が ‖x‖∞ = maxᵢ |xᵢ| です。L∞は必ず絶対値をとる点に注意してください。ゼロや負値があっても大きさは非負です。</p><p>必ず ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁。等しい値を出すことはありますが、違う計算であることは変わりません。</p></div></details>
 </section>
-<section class="norm-exp" id="experiment-2" aria-labelledby="exp2-title">
+</details>
+<details class="norm-fold" id="experiment-2">
+<summary class="norm-fold-summary"><span class="norm-fold-index">02 / 05</span><span class="norm-fold-text"><strong>ひし形・円・正方形の意味</strong><small>単位球と3種類の計算を比較</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
+<section class="norm-exp norm-exp-inside" aria-labelledby="exp2-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 02 / 05</span><span class="norm-tag">図形が変わる</span></div>
 <h2 id="exp2-title">ひし形・円・正方形は、どうして出てくる？</h2>
 <p>ノルムが「ちょうど1」になる点をすべて集めると、形が現れます。輪郭の内側はノルムが1以下の領域です。</p>
@@ -179,7 +281,10 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <g fill="#b6502f" fill-opacity=".10" stroke="#b6502f" stroke-width="2.6"><path d="M55 55L112 26L177 55L112 80Z M55 55L112 145L177 55 M112 26L112 145 M112 80L112 145"/></g><g fill="#197d96" fill-opacity=".10" stroke="#197d96" stroke-width="2.6"><ellipse cx="345" cy="54" rx="67" ry="26"/><path d="M278 54L345 145L412 54"/></g><g fill="#8654aa" fill-opacity=".10" stroke="#8654aa" stroke-width="2.6"><path d="M508 30L624 30L655 71L539 71Z M508 30L579 145L624 30 M655 71L579 145 M539 71L579 145"/></g><g font-size="15" fill="#52665e" text-anchor="middle"><text x="112" y="166">L1</text><text x="345" y="166">L2</text><text x="580" y="166">L∞</text></g></svg><p class="norm-caption">立体は「高さがノルムの値」の模式図です。立体の輪郭は2次元の単位球と1対1に対応します。</p></div>
 <details class="norm-advanced"><summary>上級：単位球とレベル集合</summary><div><p>単位球は {x : ‖x‖ ≤ 1}、境界（単位球面）は {x : ‖x‖ = 1}。L1は |x|+|y|=1、L2は x²+y²=1、L∞は max(|x|,|y|)=1。これらの集合の形は、等高線の形とも言えます。</p><p>上の3D図は理解用の模式図であり、線形縮尺の厳密な透視図ではありません。</p></div></details>
 </section>
-<section class="norm-exp" id="experiment-3" aria-labelledby="exp3-title">
+</details>
+<details class="norm-fold" id="experiment-3">
+<summary class="norm-fold-summary"><span class="norm-fold-index">03 / 05</span><span class="norm-fold-text"><strong>外れ値で変わる最適な予測</strong><small>7件の実測値を直接編集</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
+<section class="norm-exp norm-exp-inside" aria-labelledby="exp3-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 03 / 05</span><span class="norm-tag">外れ値を動かす</span></div>
 <h2 id="exp3-title">外れ値に頑健なのは、どれ？</h2>
 <p>7回のゲームのクリア時間（分）から、代表的な時間を1つ予測することにします。最初は6回が10分、7回目が40分という架空のデータです。<b>すべての実測値を自由に変更</b>し、最適な予測値がどう変わるか確かめましょう。</p>
@@ -228,7 +333,10 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-explain"><h3>初級：L1最小化は「外れ値に比較的強い」</h3><p><b>最初の例では</b>6回も10分なので、1回だけ極端に長くなっても中央値は10分です。L2²（平方和）を最小にする予測値は平均値、L∞最小化では最小値と最大値の中点になります。表を自由に変えながら、<b>外れ値が複数になったら中央値はいつ動くか</b>、そして全部ばらばらになったらどうなるかを比べましょう。「頑健」とは、どんなデータでも変化しないという意味ではありません。</p></div>
 <details class="norm-advanced"><summary>上級：なぜ中央値・平均値・ミッドレンジになる？</summary><div><p>観測値 yᵢ に対して一定の予測値 c を選ぶ場合、Σ|yᵢ−c| の最小解は中央値。Σ(yᵢ−c)² の最小解は c=mean(yᵢ)。maxᵢ|yᵢ−c| の最小解は c=(min(yᵢ)+max(yᵢ))/2 です。</p><p>‖y−c1‖₂ を最小化しても、平方根は単調増加なので最小解は L2² と同じです。ここでは L2² のほうが曲線の意味を読み取りやすいため表示しています。</p><p>ただしL1が常に万能という意味ではなく、ノイズ分布や評価目的によって選びます。</p></div></details>
 </section>
-<section class="norm-exp" id="experiment-4" aria-labelledby="exp4-title">
+</details>
+<details class="norm-fold" id="experiment-4">
+<summary class="norm-fold-summary"><span class="norm-fold-index">04 / 05</span><span class="norm-fold-text"><strong>L2²とエネルギー</strong><small>二乗への寄与を成分別に比較</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
+<section class="norm-exp norm-exp-inside" aria-labelledby="exp4-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 04 / 05</span><span class="norm-tag">二乗の意味</span></div>
 <h2 id="exp4-title">「L2はエネルギー」の正体は、L2²</h2>
 <p>動画でいうエネルギーとのつながりは、通常は <b>成分を二乗して足す</b> ‖x‖₂² のことです。信号などで振幅の二乗がエネルギーに比例するとき、その合計がエネルギーの指標になります。</p>
@@ -240,7 +348,10 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-explain"><h3>初級：L2とL2²は同じではない</h3><p>L2は「二乗を足してから、ルートを取る」。L2²は「二乗を足すところまで」。成分が大きくなると、L2²の増え方は急激になります。AIの二乗誤差 MSE はこの考え方に基づきます。ただし、<b>L2²それ自体はノルムではありません</b>。</p></div>
 <details class="norm-advanced"><summary>上級：滑らかな勾配と二乗誤差</summary><div><p>E(x)=‖x‖₂²=Σxᵢ² の勾配は ∇E(x)=2x、ヘッセ行列は2I。原点でも微分可能です。一方 ‖x‖₂ は原点で微分できません。なお MSE は観測数 n で平均した (1/n)Σeᵢ² なので、全体が二乗和と定数倍だけ異なります。</p><p>エネルギーへの対応は物理的なモデルに依存します。すべての場面で「ノルム＝物理エネルギー」と断定するものではありません。</p></div></details>
 </section>
-<section class="norm-exp" id="experiment-5" aria-labelledby="exp5-title">
+</details>
+<details class="norm-fold" id="experiment-5">
+<summary class="norm-fold-summary"><span class="norm-fold-index">05 / 05</span><span class="norm-fold-text"><strong>三角不等式から凸性まで</strong><small>x・y・和・倍率の数表</small></span><span class="norm-fold-state" aria-hidden="true">開く</span></summary>
+<section class="norm-exp norm-exp-inside" aria-labelledby="exp5-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 05 / 05</span><span class="norm-tag">動画の核心</span></div>
 <h2 id="exp5-title">なぜ、すべてのノルムは凸なのか？</h2>
 <p>動画の黒板に書かれた<strong>「三角不等式」と「倍率の性質」</strong>を、具体的な数値と図で確かめます。この2つの性質を組み合わせると、最後の「凸性」が自然に現れます。</p>
@@ -328,6 +439,7 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <p>tと1−tが非負のため |t|=t、|1−t|=1−t。さらに逆三角不等式 |‖x‖−‖y‖|≤‖x−y‖ からノルムの連続性が従います。</p>
 <p>なお、ノルムが凸でも、それをニューラルネットワークの重みに適用した損失関数全体が凸とは限りません。</p></div></details>
 </section>
+</details>
 <section class="norm-exp" id="summary" aria-labelledby="summary-title">
 <div class="norm-exp-head"><span class="step">まとめ</span></div><h2 id="summary-title">どのノルムを使うかは、何を重視するか</h2>
 <div class="norm-mini-grid"><div><b class="c-orange">L1：誤差の総量</b>大きなズレを、その大きさに比例して罰する。中央値・MAE・L1正則化など。</div><div><b class="c-blue">L2：距離の大きさ</b>原点からの直線距離。L2²の形で使うと、大きなズレを強く罰する。</div><div><b class="c-purple">L∞：最大のズレ</b>一番ひどい誤差を重視。最大誤差の制限や最悪ケースの評価など。</div></div>
