@@ -38,6 +38,11 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
     await page.locator('#normJump').selectOption('experiment-5');
     assert.equal(await page.locator('#experiment-5').evaluate(el=>el.open),true);
     await page.locator('#expandAllLabs').click();
+    await page.locator('[data-shape-nav="2"]').click();
+    assert.equal(await page.locator('[data-shape-nav="2"]').getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.querySelector('.norm-shape-triptych').scrollLeft>40);
+    await page.locator('[data-shape-nav="0"]').click();
+    assert.equal(await page.locator('[data-shape-nav="0"]').getAttribute('aria-pressed'),'true');
    }
    assert(await page.locator('h1').innerText().then(s=>s.includes('L1・L2・L∞')));
    assert.equal(await page.locator('#n1').innerText(),'7.00');
