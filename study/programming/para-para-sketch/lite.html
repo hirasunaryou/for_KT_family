@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>パラパラまんが工房・軽量版 | 家族のまなび帳</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f7;color:#23374c;font:600 15px/1.45 -apple-system,"Hiragino Sans",Meiryo,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+header,.box{background:white;border-bottom:1px solid #d6e2eb;padding:5px 8px;text-align:center}
+header{font-size:17px}strong{color:#de502d}
+header a,header span{font-size:12px;padding:5px 8px;display:inline-block}
+a{color:#206b65;text-decoration:none}
+main{margin:0 auto;max-width:1060px}
+button,select{background:#fff;color:#26384e;vertical-align:middle;font:inherit;border:1px solid #ccdae4;border-radius:9px;min-height:39px;padding:5px 12px;margin:2px;touch-action:manipulation}
+button:disabled{opacity:.38}
+.on{background:#ffe9dc;border-color:#fb764e;color:#ad3516}
+#play{background:#ed5938;color:#fff;border-color:#ed5938;min-width:86px}
+#copy{background:#24384d;color:white}
+#colors button{vertical-align:middle;border-radius:50%;width:32px;height:32px;min-height:32px;padding:0;border:3px solid #fff;margin:2px 3px}
+#colors button.on{box-shadow:0 0 0 2px #203e57}
+#desk{margin:9px auto;background:#fff;box-shadow:0 2px 9px #cbd7e0;width:96%;max-width:800px}
+#paper{display:block;width:100%;height:auto;-webkit-touch-callout:none;touch-action:none;cursor:crosshair}
+#film{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;text-align:left;margin:0 auto;padding:4px 0}
+#film button{display:inline-block;position:relative;padding:3px;margin-right:5px;border-width:2px}
+#film canvas{display:block;width:86px;height:54px;background:white}
+#film span{font-size:12px;background:#e3edf4;border-radius:4px;position:absolute;left:2px;top:2px;padding:0 4px}
+#film .on span{background:#f0633c;color:#fff}
+#note{font-size:13px;color:#52687d;min-height:26px;text-align:center;padding:2px 5px}
+#count{padding:0 6px;display:inline-block;font-size:14px}
+label{display:inline-block;vertical-align:middle;margin:0 5px}
+input{vertical-align:middle;width:20px;height:20px}
+footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-size:13px;line-height:1.8}
+#still{display:none;text-align:center;padding:12px;background:#fff}
+#still img{display:block;max-width:96%;margin:5px auto;border:1px solid #d2dfea;-webkit-touch-callout:default;-webkit-user-select:auto}
+@media(max-height:740px){header{padding:2px}.box{padding:3px 5px}#desk{margin:5px auto}#note{min-height:22px}#film canvas{width:69px;height:43px}}
+@media(max-width:780px){button,select{font-size:14px;padding:5px 9px;margin:2px 1px}#colors{display:block;margin:7px 0}header{font-size:16px}}
+@media(max-width:550px){header span{display:none}button,select{font-size:13px;padding:5px 7px}#count{font-size:12px}#colors button{width:28px;height:28px;min-height:28px;margin:0 2px}}
+</style></head><body>
+<header><a href="../../../index.html">‹ まなび帳</a> ParaPara<strong>Sketch</strong> <span>軽量版</span> <a href="../index.html">プログラミング</a></header>
+<main>
+<section class="box" id="tools">
+<button id="pen" class="on">ペン</button><button id="erase">消しゴム</button><button id="move">絵を移動</button>
+<select id="size" aria-label="太さ"><option value="3">細め</option><option value="7" selected>ふつう</option><option value="15">太め</option><option value="34">極太</option></select>
+<span id="colors"></span>
+<button id="undo">戻す</button><label><input id="ghost" type="checkbox" checked>前の絵をうすく</label>
+</section>
+<div id="desk"><canvas id="paper" width="640" height="400" aria-label="指で描く用紙"></canvas></div>
+<div id="note" role="status">指で丸を描いて「コピー」を押してみよう。</div>
+<section class="box">
+<button id="play">▶ 再生</button>
+<select id="speed" aria-label="速さ"><option value="3">ゆっくり</option><option value="6" selected>ふつう</option><option value="10">速い</option><option value="15">とても速い</option></select>
+<span id="count"></span><button id="blank">＋ 白紙</button><button id="copy">コピー</button><button id="remove">コマ削除</button>
+<div id="film"></div>
+</section>
+<section class="box"><button id="save">この端末に保存</button><button id="open">保存した作品を開く</button><button id="picture">1枚の絵を保存</button><button id="new">新しく描く</button></section>
+<div id="still"><p>下の絵を長押しして、画像を保存しよう。</p><img id="pictureImage" alt="今のコマ"><button id="close">閉じる</button></div>
+<footer>「コピー」を押したら、そのまま絵を指でずらしてみよう。少しずつ位置を変えて、3枚できたら「再生」。白紙を追加して、うすく見える前の絵をなぞってもいいよ。<br>
+軽量版は24コマまで。作業中の下書きと、手動で保存した1作品をこのブラウザーに残せます。履歴やサイトデータを消すと作品も消えることがあります。通常版とは保存場所が別です。<br>
+<a href="index.html?full=1">通常版を試す →</a></footer></main>
+<script>
+(function(){
+  'use strict';
+  var W=640,H=400,key='family-parapara-lite-v1-',frames=[],index=0,history=[],tool='pen',ink='#21354b',playing=0,stroke=null,loading=false;
+  function $(id){return document.getElementById(id)}
+  var surface=$('paper'),g=surface.getContext('2d');
+  function note(text){$('note').textContent=text}
+  function make(original){
+    var c=document.createElement('canvas');c.width=W;c.height=H;
+    if(original)c.getContext('2d').drawImage(original,0,0);return c;
+  }
+  function size(){
+    var height=window.innerHeight||700;
+    $('desk').style.width=Math.floor(Math.min(window.innerWidth-18,900,Math.max(230,height-(window.innerWidth>780?263:320))*1.6))+'px';
+  }
+  function draw(pic){
+    g.fillStyle='white';g.fillRect(0,0,W,H);
+    if(index>0 && $('ghost').checked && !playing){g.globalAlpha=.23;g.drawImage(frames[index-1],0,0);g.globalAlpha=1}
+    g.drawImage(pic||frames[index],0,0);
+    $('count').textContent=(index+1)+' / '+frames.length+' コマ';
+  }
+  function select(n){
+    var film=$('film'),buttons=film.getElementsByTagName('button'),j,b;
+    index=n;
+    for(j=0;j<buttons.length;j++)buttons[j].className=j===index?'on':'';
+    b=buttons[index];
+    if(b){var r=b.getBoundingClientRect(),s=film.getBoundingClientRect();
+      if(r.right>s.right)film.scrollLeft+=r.right-s.right+4;
+      if(r.left<s.left)film.scrollLeft-=s.left-r.left+4}
+    draw();
+  }
+  function refresh(){
+    var film=$('film');
+    while(film.firstChild){film.firstChild.firstChild.width=0;film.removeChild(film.firstChild)}
+    frames.forEach(function(c,i){
+      var b=document.createElement('button'),thumb=document.createElement('canvas'),number=document.createElement('span');
+      thumb.width=128;thumb.height=80;thumb.getContext('2d').drawImage(c,0,0,128,80);number.textContent=i+1;
+      b.appendChild(thumb);b.appendChild(number);b.onclick=function(){if(!loading&&!stroke){stop();select(i)}};film.appendChild(b);
+    });
+    $('remove').disabled=frames.length<2;$('undo').disabled=!history.length;select(index);
+  }
+  function toolMode(mode){
+    tool=mode;
+    ['pen','erase','move'].forEach(function(id){$(id).className=tool===id?'on':''});
+    note(mode==='move'?'絵を指でずらそう。うすい絵は前のコマだよ。':mode==='erase'?'消したいところを指でなぞろう。':'指で描こう。次の絵は「＋ 白紙」か「コピー」で作れるよ。');
+  }
+  function persist(slot){
+    try{
+      var data={speed:$('speed').value,index:index,images:frames.map(function(c){return c.toDataURL('image/png')})};
+      localStorage.setItem(key+slot,JSON.stringify(data));return true;
+    }catch(err){note('保存できません。大切なコマは「1枚の絵を保存」で残そう。');return false}
+  }
+  function free(c){if(frames.indexOf(c)<0&&!history.some(function(h){return h.frames.indexOf(c)>=0}))c.width=0}
+  function snapshot(){history.push({frames:frames.slice(),index:index});if(history.length>10)history.shift().frames.forEach(free)}
+  function commit(){refresh();persist('draft')}
+  function stop(){if(playing){clearInterval(playing);playing=0;$('play').textContent='▶ 再生';draw()}}
+  function button(id,fn){$(id).onclick=function(){if(loading||stroke)return;stop();fn()}}
+  function add(copy){
+    if(frames.length>=24){note('軽量版では24コマまで描けるよ。');return}
+    snapshot();var c=copy?frames[index]:make();index++;frames.splice(index,0,c);toolMode(copy?'move':'pen');commit()
+  }
+  function load(slot){
+    var data;
+    try{data=JSON.parse(localStorage.getItem(key+slot))}catch(err){note('保存場所を開けません。絵はこのまま描けます。');return}
+    if(!data){if(slot==='saved')note('まだ保存した作品がありません。');return}
+    if(!data.images||!data.images.length||data.images.length>24)return;
+    loading=true;var result=[];
+    function next(){
+      if(result.length===data.images.length){
+        var old=frames;frames=result;history=[];old.forEach(free);index=Math.min(data.index||0,frames.length-1);
+        $('speed').value=data.speed||'6';loading=false;refresh();note('続きから描けるよ。');if(slot==='saved')persist('draft');return;
+      }
+      var img=new Image();
+      img.onload=function(){result.push(make(img));next()};
+      img.onerror=function(){loading=false;note('作品を読み込めませんでした。')};
+      img.src=data.images[result.length];
+    }
+    next()
+  }
+  ['pen','erase','move'].forEach(function(id){button(id,function(){toolMode(id)})});
+  ['#21354b','#f6544b','#ff983b','#ffd94d','#57be6f','#22bbb7','#317de1','#a36fda','#ff95af'].forEach(function(hex,i){
+    var b=document.createElement('button');b.style.background=hex;b.className=i===0?'on':'';
+    b.setAttribute('aria-label',['すみ色','赤','橙','黄','緑','青緑','青','紫','ピンク'][i]);
+    b.onclick=function(){if(stroke||loading)return;stop();$('colors').querySelector('.on').className='';b.className='on';ink=hex;toolMode('pen')};
+    $('colors').appendChild(b)
+  });
+  button('blank',function(){add(false)});button('copy',function(){add(true)});
+  button('remove',function(){if(frames.length>1){snapshot();frames.splice(index,1);index=Math.min(index,frames.length-1);commit()}});
+  button('undo',function(){var s=history.pop();if(!s)return;var old=frames;frames=s.frames;index=s.index;old.forEach(free);commit()});
+  button('save',function(){
+    try{if(localStorage.getItem(key+'saved')&&!confirm('保存した1作品を、今の作品で上書きしますか？'))return}catch(err){}
+    if(persist('saved'))note('このブラウザーに保存したよ。')
+  });
+  button('open',function(){if(confirm('作業中の下書きを入れ替えて、保存した作品を開きますか？'))load('saved')});
+  button('new',function(){
+    if(!confirm('下書きを消して新しく描きますか？ 手動で保存した作品は残ります。'))return;
+    var old=frames;frames=[make()];index=0;history=[];old.forEach(free);toolMode('pen');commit()
+  });
+  button('picture',function(){var old=$('ghost').checked;$('ghost').checked=false;draw();$('pictureImage').src=surface.toDataURL('image/png');$('ghost').checked=old;draw();$('still').style.display='block';$('still').scrollIntoView()});
+  button('close',function(){$('still').style.display='none';window.scrollTo(0,0)});
+  $('ghost').onchange=function(){draw()};
+  function play(){
+    if(loading||stroke)return;
+    if(playing){stop();return}
+    if(frames.length===1){note('「コピー」で2枚目を作ってみよう。');return}
+    playing=setInterval(function(){select((index+1)%frames.length)},1000/Number($('speed').value));$('play').textContent='■ 停止';draw()
+  }
+  $('play').onclick=play;$('speed').onchange=function(){if(playing){stop();play()}persist('draft')};
+  function point(e){var r=surface.getBoundingClientRect();return {x:Math.round((e.clientX-r.left)*W/r.width),y:Math.round((e.clientY-r.top)*H/r.height)}}
+  function begin(e){
+    if(loading||playing||stroke)return;
+    var p=point(e),c=make(frames[index]),ctx=c.getContext('2d');
+    ctx.lineWidth=Number($('size').value);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=ink;
+    if(tool==='erase')ctx.globalCompositeOperation='destination-out';
+    stroke={p:p,c:c,g:ctx,id:e.identifier};
+    if(tool!=='move'){ctx.beginPath();ctx.arc(p.x,p.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();draw(c)}
+  }
+  function drag(e,last){
+    if(!stroke||stroke.id!==e.identifier)return;
+    var p=point(e),s=stroke.p,ctx=stroke.g;
+    if(tool==='move'){ctx.clearRect(0,0,W,H);ctx.drawImage(frames[index],p.x-s.x,p.y-s.y)}
+    else{if(!last){p.x=(p.x+s.x)/2;p.y=(p.y+s.y)/2}ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(p.x,p.y);ctx.stroke();stroke.p=p}
+    draw(stroke.c)
+  }
+  function end(e){if(!stroke||stroke.id!==e.identifier)return;drag(e,true);snapshot();frames[index]=stroke.c;stroke=null;commit()}
+  function cancel(){if(stroke){stroke.c.width=0;stroke=null;draw()}}
+  function touch(name,fn){surface.addEventListener(name,function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++)fn(e.changedTouches[i])},false)}
+  touch('touchstart',begin);touch('touchmove',drag);touch('touchend',end);touch('touchcancel',cancel);
+  surface.onmousedown=function(e){e.preventDefault();begin(e)};
+  window.addEventListener('mousemove',function(e){drag(e,false)},false);window.addEventListener('mouseup',end,false);
+  window.addEventListener('blur',cancel,false);window.addEventListener('resize',size,false);
+  size();frames=[make()];refresh();load('draft');
+})();
+</script></body></html>

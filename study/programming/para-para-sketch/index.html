@@ -371,7 +371,7 @@ body.backdrop:after{content:"";position:fixed;top:0;bottom:0;left:0;right:0;z-in
 </section>
 <input type="file" id="file" accept=".para,.json,application/json,application/octet-stream" hidden>
 <dialog id="guide">
-<h1>パラパラまんがを作ろう</h1>
+<h1>パラパラまんがを作ろう</h1><p><a href="lite.html">動作が重いときは軽量版へ →</a>　作品は別々に保存されます。</p>
 <p class="touchHelp">指で紙をなぞると描けるよ。拡大したら「紙を動かす」を押して、見たいところまで紙をずらそう。もう一度押すと絵が描けるよ。</p>
 <ol>
 <li><b>「新しく描く」で、丸をひとつ描こう。</b><br>「まる」を選び、指かマウスで斜めに引く。Shift キーを押すと、まんまるになるよ。</li>
@@ -1170,7 +1170,13 @@ async function start(){
   }catch(error){demo();note('自動保存を開けませんでした。「保存」で作品を残してね。',4500)}
   finally{lock(false)}
 }
+window.paraStarted=true;
 start();
-
+</script>
+<script>
+// A separate ES5 script still runs when the main editor cannot be parsed.
+if(!window.paraStarted && location.search.indexOf('full=1')<0){
+  location.replace('lite.html');
+}
 </script>
 </body></html>

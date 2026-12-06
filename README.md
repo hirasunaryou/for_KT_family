@@ -5,6 +5,7 @@
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
 - [パラパラまんが工房・ParaParaSketch](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/)
+  - [古い端末向け軽量版](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html) は640×400、24コマ。下書きと手動保存1件を通常版と別に保管します。
 - [AIで開発するためのメモ帳](https://hirasunaryou.github.io/for_KT_family/ai-development/)：AGENTS.md、アプリ改善、マニュアル作成の雛形を閲覧・コピー・ダウンロードできます。
 
 - [Python新テーマ：迷路メーカー＆脱出ロボット](https://hirasunaryou.github.io/for_KT_family/study/programming/python-maze-robot/)

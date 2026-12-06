@@ -63,6 +63,23 @@ const {chromium} = require('playwright');
       assert.deepEqual(errors,[]);
       await page.close();
     }
+    // Force the unsupported-script path. The independent classic script must redirect.
+    const light=await browser.newPage({viewport:{width:768,height:940},isMobile:true,hasTouch:true});
+    await light.addInitScript(()=>{ window.WeakMap=undefined; });
+    await light.goto(pathToFileURL(path.join(__dirname,'../study/programming/para-para-sketch/index.html')).href).catch(e=>{
+      if (!String(e).includes('ERR_ABORTED')) throw e;
+    });
+    await light.waitForURL(/lite\.html$/);
+    await light.tap('#paper');
+    await light.locator('#undo:enabled').waitFor();
+    await light.tap('#copy');
+    await light.locator('#film button:nth-child(2)').waitFor();
+    await light.tap('#save');
+    await light.reload();
+    await light.locator('#film button:nth-child(2)').waitFor();
+    await light.tap('#play');
+    await light.locator('#play').filter({hasText:'停止'}).waitFor();
+    await light.close();
     console.log('PASS ParaParaSketch: both entries, touch and legacy input, onion skin, playback, dialogs.');
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1});
