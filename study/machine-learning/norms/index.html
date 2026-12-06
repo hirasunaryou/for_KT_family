@@ -248,6 +248,21 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-result" id="vecResult" aria-live="polite">L1 は合計7、L2は直線距離5、L∞は最大値4。</div>
 <div class="norm-buttons"><button type="button" data-preset="3,4">(3, 4) を試す</button><button type="button" data-preset="0,5">(0, 5) を試す</button><button type="button" data-preset="2.5,2.5">(2.5, 2.5)</button><button type="button" data-preset="-3,4">(-3, 4)</button></div>
 </div></div>
+<section class="norm-recap-table" aria-labelledby="vector-table-title">
+<h3 id="vector-table-title">2つの誤差を分解する表</h3>
+<p>スライダーでも「値」の欄でも変更できます。絶対値を合計すればL1、二乗和のルートがL2、絶対値の最大がL∞です。</p>
+<div class="norm-table-wrap" role="region" aria-label="誤差と絶対値、二乗の比較表。横スクロール可能" tabindex="0">
+<table class="norm-table" id="vectorTable">
+<caption>計算対象：2日分の予測誤差</caption>
+<thead><tr><th scope="col">成分</th><th scope="col">値（分）</th><th scope="col">絶対値</th><th scope="col">二乗</th></tr></thead>
+<tbody>
+<tr><th scope="row">e₁</th><td><input id="vecInput1" class="norm-recap-input" type="number" min="-6" max="6" step="0.5" value="3" aria-label="1日目の予測誤差（分）"></td><td id="vecAbs1">3.0</td><td id="vecSq1">9.00</td></tr>
+<tr><th scope="row">e₂</th><td><input id="vecInput2" class="norm-recap-input" type="number" min="-6" max="6" step="0.5" value="4" aria-label="2日目の予測誤差（分）"></td><td id="vecAbs2">4.0</td><td id="vecSq2">16.00</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">合計</th><td>—</td><td id="vecTotalAbs">7.0</td><td id="vecTotalSq">25.00</td></tr></tfoot>
+</table></div>
+<p class="norm-recap-note" id="vecTableNote">L1 = 7.00 ／ L2 = √25.00 = 5.00 ／ L∞ = max(3, 4) = 4.00</p>
+</section>
 <section class="norm-worked" aria-labelledby="worked-title">
 <h3 id="worked-title">実際の数字を代入してみよう</h3>
 <p>3つの式は、<b>同じ誤差ベクトル (3, 4)</b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
@@ -276,6 +291,19 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div><div class="norm-buttons" role="group" aria-label="ノルムの種類"><button type="button" class="selected" data-unit="1" aria-pressed="true">L1：ひし形</button><button type="button" data-unit="2" aria-pressed="false">L2：円</button><button type="button" data-unit="i" aria-pressed="false">L∞：正方形</button></div>
 <div class="norm-controls" style="margin-top:14px"><div class="norm-control"><label for="angle">点の向き <output id="angv">30°</output></label><input id="angle" type="range" min="0" max="360" value="30" step="1"></div></div>
 <div class="norm-result" id="shapeResult" aria-live="polite"></div></div></div>
+<section class="norm-recap-table" aria-labelledby="unit-table-title">
+<h3 id="unit-table-title">同じ点を、3つのノルムで測る</h3>
+<p>点を回転させたり、ひし形／円／正方形を切り替えると更新。<b>選択中のノルムだけが1</b>になるよう点が動きます。</p>
+<div class="norm-table-wrap" role="region" aria-label="単位球の座標と3ノルムの比較表" tabindex="0">
+<table class="norm-table" id="unitTable">
+<caption id="unitCoords">現在の点：x = 0.634、y = 0.366</caption>
+<thead><tr><th scope="col">ノルム</th><th scope="col">この点での計算</th><th scope="col">値</th></tr></thead>
+<tbody>
+<tr data-unit-row="1"><th scope="row" class="c-orange">L1</th><td id="unitCalcL1">|0.634| + |0.366|</td><td id="unitValL1">1.000</td></tr>
+<tr data-unit-row="2"><th scope="row" class="c-blue">L2</th><td id="unitCalcL2">√(0.634² + 0.366²)</td><td id="unitValL2">0.732</td></tr>
+<tr data-unit-row="i"><th scope="row" class="c-purple">L∞</th><td id="unitCalcLinf">max(|0.634|, |0.366|)</td><td id="unitValLinf">0.634</td></tr>
+</tbody></table></div><p class="norm-recap-note" id="unitTableNote">選択中のL1＝1。ほかのノルムでは値が違います。</p>
+</section>
 <div class="norm-explain"><h3>初級：動画に出てくるオレンジ色の立体</h3><p>平面の各点 (x, y) に、ノルムの値を「高さ z」として加えると z = ‖(x, y)‖ という立体になります。L1は四角すい状、L2は円すい状、L∞は四角すい状の面を持つ形です。上の図は、その立体を高さ1のところで水平に切った断面です。</p>
 <svg class="norm-shape-svg" viewBox="0 0 690 174" role="img" aria-label="L1の四角すい状の立体、L2の円すい、L無限大の四角すい状の立体を横に並べた模式図">
 <g fill="#b6502f" fill-opacity=".10" stroke="#b6502f" stroke-width="2.6"><path d="M55 55L112 26L177 55L112 80Z M55 55L112 145L177 55 M112 26L112 145 M112 80L112 145"/></g><g fill="#197d96" fill-opacity=".10" stroke="#197d96" stroke-width="2.6"><ellipse cx="345" cy="54" rx="67" ry="26"/><path d="M278 54L345 145L412 54"/></g><g fill="#8654aa" fill-opacity=".10" stroke="#8654aa" stroke-width="2.6"><path d="M508 30L624 30L655 71L539 71Z M508 30L579 145L624 30 M655 71L579 145 M539 71L579 145"/></g><g font-size="15" fill="#52665e" text-anchor="middle"><text x="112" y="166">L1</text><text x="345" y="166">L2</text><text x="580" y="166">L∞</text></g></svg><p class="norm-caption">立体は「高さがノルムの値」の模式図です。立体の輪郭は2次元の単位球と1対1に対応します。</p></div>
@@ -345,6 +373,21 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div><div class="norm-controls"><div class="norm-control"><label for="signal1">成分 e₁ <output id="sig1v">3.0</output></label><input id="signal1" type="range" min="-10" max="10" step="0.5" value="3"></div>
 <div class="norm-control"><label for="signal2">成分 e₂ <output id="sig2v">4.0</output></label><input id="signal2" type="range" min="-10" max="10" step="0.5" value="4"></div></div>
 <div class="norm-three"><div class="norm-metric"><span class="lbl">L1</span><strong id="eng1" class="c-orange">7.00</strong><small>|e₁|+|e₂|</small></div><div class="norm-metric"><span class="lbl">L2</span><strong id="eng2" class="c-blue">5.00</strong><small>√(e₁²+e₂²)</small></div><div class="norm-metric"><span class="lbl">L2²</span><strong id="engsq" class="c-purple">25.00</strong><small>e₁²+e₂²</small></div></div><p class="norm-formula" id="energyFormula">3² + 4² = 25</p></div></div>
+<section class="norm-recap-table" aria-labelledby="energy-table-title">
+<h3 id="energy-table-title">L2²ができるまで：成分ごとの寄与</h3>
+<p>数値を直接入力してもスライダーと連動します。二乗の合計がL2²で、寄与率は二乗値の割合です。</p>
+<div class="norm-table-wrap" role="region" aria-label="信号成分・絶対値・二乗寄与の比較表" tabindex="0">
+<table class="norm-table" id="energyTable">
+<caption>2つの成分と二乗誤差の寄与</caption>
+<thead><tr><th scope="col">成分</th><th scope="col">値</th><th scope="col">絶対値</th><th scope="col">二乗</th><th scope="col">L2²への寄与</th></tr></thead>
+<tbody>
+<tr><th scope="row">e₁</th><td><input id="energyInput1" class="norm-recap-input" type="number" min="-10" max="10" step="0.5" value="3" aria-label="成分e₁の値"></td><td id="energyAbs1">3.0</td><td id="energySq1">9.00</td><td id="energyShare1">36.0%</td></tr>
+<tr><th scope="row">e₂</th><td><input id="energyInput2" class="norm-recap-input" type="number" min="-10" max="10" step="0.5" value="4" aria-label="成分e₂の値"></td><td id="energyAbs2">4.0</td><td id="energySq2">16.00</td><td id="energyShare2">64.0%</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">合計</th><td>—</td><td id="energyTotalAbs">7.0</td><td id="energyTotalSq">25.00</td><td id="energyTotalShare">100%</td></tr></tfoot>
+</table></div>
+<p class="norm-recap-note" id="energyTableNote">L1 = 7.00、L2 = √25.00 = 5.00、L2² = 25.00。二乗する前後の違いも比較してください。</p>
+</section>
 <div class="norm-explain"><h3>初級：L2とL2²は同じではない</h3><p>L2は「二乗を足してから、ルートを取る」。L2²は「二乗を足すところまで」。成分が大きくなると、L2²の増え方は急激になります。AIの二乗誤差 MSE はこの考え方に基づきます。ただし、<b>L2²それ自体はノルムではありません</b>。</p></div>
 <details class="norm-advanced"><summary>上級：滑らかな勾配と二乗誤差</summary><div><p>E(x)=‖x‖₂²=Σxᵢ² の勾配は ∇E(x)=2x、ヘッセ行列は2I。原点でも微分可能です。一方 ‖x‖₂ は原点で微分できません。なお MSE は観測数 n で平均した (1/n)Σeᵢ² なので、全体が二乗和と定数倍だけ異なります。</p><p>エネルギーへの対応は物理的なモデルに依存します。すべての場面で「ノルム＝物理エネルギー」と断定するものではありません。</p></div></details>
 </section>
@@ -377,6 +420,19 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <button type="button" class="selected" data-conv="2" aria-pressed="true">L2</button>
 <button type="button" data-conv="i" aria-pressed="false">L∞</button></div>
 
+<section class="norm-recap-table" aria-labelledby="proof-table-title">
+<h3 id="proof-table-title">法則を確かめる5つのベクトル一覧</h3>
+<p>上のx・y、倍率α、割合tで変わる数値を、1枚の表で比較できます。選択中のノルムの列を強調します。</p>
+<div class="norm-table-wrap" role="region" aria-label="x、y、和、スカラー倍、凸結合の各成分と3ノルム" tabindex="0">
+<table class="norm-table" id="proofTable">
+<caption>各行がどの計算で作られたかも確認してください</caption>
+<thead><tr><th scope="col">ベクトル</th><th scope="col">第1成分</th><th scope="col">第2成分</th><th scope="col" data-proof-mode="1">L1</th><th scope="col" data-proof-mode="2">L2</th><th scope="col" data-proof-mode="i">L∞</th></tr></thead>
+<tbody><tr data-proof-row="x"><th scope="row">x</th><td>3.00</td><td>4.00</td><td data-proof-mode="1">7.000</td><td data-proof-mode="2">5.000</td><td data-proof-mode="i">4.000</td></tr>
+<tr data-proof-row="y"><th scope="row">y</th><td>-2.00</td><td>1.00</td><td data-proof-mode="1">3.000</td><td data-proof-mode="2">2.236</td><td data-proof-mode="i">2.000</td></tr>
+<tr data-proof-row="sum"><th scope="row">x + y</th><td>1.00</td><td>5.00</td><td data-proof-mode="1">6.000</td><td data-proof-mode="2">5.099</td><td data-proof-mode="i">5.000</td></tr>
+<tr data-proof-row="scaled"><th scope="row">αx（α=−2）</th><td>-6.00</td><td>-8.00</td><td data-proof-mode="1">14.000</td><td data-proof-mode="2">10.000</td><td data-proof-mode="i">8.000</td></tr>
+<tr data-proof-row="mixed"><th scope="row">tx+(1−t)y（t=0.5）</th><td>0.50</td><td>2.50</td><td data-proof-mode="1">3.000</td><td data-proof-mode="2">2.550</td><td data-proof-mode="i">2.500</td></tr></tbody></table></div><p id="proofTableNote" class="norm-recap-note">x+yのノルムは、xとyのノルムを足した値より大きくなりません。</p>
+</section>
 <section class="norm-proof-part" aria-labelledby="tri-title">
 <h3 id="tri-title">① 三角不等式：直接進むほうが遠回りより長くならない</h3>
 <p class="norm-formula">‖x + y‖ ≤ ‖x‖ + ‖y‖</p>
