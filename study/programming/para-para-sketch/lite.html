@@ -36,14 +36,19 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
 @media(max-height:740px){header{padding:2px}.box{padding:3px 5px}#desk{margin:5px auto}#note{min-height:22px}#film canvas{width:69px;height:43px}}
 @media(max-width:780px){button,select{font-size:14px;padding:5px 9px;margin:2px 1px}#colors{display:block;margin:7px 0}header{font-size:16px}}
 @media(max-width:550px){header span{display:none}button,select{font-size:13px;padding:5px 7px}#count{font-size:12px}#colors button{width:28px;height:28px;min-height:28px;margin:0 2px}}
+#second{margin-top:4px}#pick{border-bottom:4px solid #21354b}
+@media(max-width:1000px){#tools button,#tools select{padding-left:6px;padding-right:6px;font-size:13px}#tools label{font-size:13px}#colors{display:inline-block;margin:0}#colors button{margin-left:1px;margin-right:1px}}
 </style></head><body>
 <header><a href="../../../index.html">‹ まなび帳</a> ParaPara<strong>Sketch</strong> <span>軽量版</span> <a href="../index.html">プログラミング</a></header>
 <main>
 <section class="box" id="tools">
 <button id="pen" class="on">ペン</button><button id="erase">消しゴム</button><button id="move">絵を移動</button>
 <select id="size" aria-label="太さ"><option value="3">細め</option><option value="7" selected>ふつう</option><option value="15">太め</option><option value="34">極太</option></select>
-<span id="colors"></span>
-<button id="undo">戻す</button><label><input id="ghost" type="checkbox" checked>前の絵をうすく</label>
+<button id="fill">ぬる</button><button id="pick">スポイト</button>
+<select id="form" aria-label="図形一覧"><option value="">図形一覧</option><option value="line">直線</option><option value="arrow">矢印</option><option value="oval">まる</option><option value="rect">しかく</option><option value="round">角まる</option><option value="triangle">三角</option><option value="diamond">ひし形</option><option value="pentagon">五角形</option><option value="hexagon">六角形</option><option value="star">星</option><option value="heart">ハート</option><option value="bubble">ふきだし</option></select>
+<label><input type="checkbox" id="solid">中もぬる</label><label><input type="checkbox" id="regular">縦横同じ</label>
+<div id="second"><span id="colors"></span><label><input type="checkbox" id="hold" checked>長押し補正</label>
+<button id="undo">戻す</button><label><input id="ghost" type="checkbox" checked>前の絵をうすく</label></div>
 </section>
 <div id="desk"><canvas id="paper" width="640" height="400" aria-label="指で描く用紙"></canvas></div>
 <div id="note" role="status">指で丸を描いて「コピー」を押してみよう。</div>
@@ -55,12 +60,253 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
 </section>
 <section class="box"><button id="save">この端末に保存</button><button id="open">保存した作品を開く</button><button id="picture">1枚の絵を保存</button><button id="new">新しく描く</button></section>
 <div id="still"><p>下の絵を長押しして、画像を保存しよう。</p><img id="pictureImage" alt="今のコマ"><button id="close">閉じる</button></div>
-<footer>「コピー」を押したら、そのまま絵を指でずらしてみよう。少しずつ位置を変えて、3枚できたら「再生」。白紙を追加して、うすく見える前の絵をなぞってもいいよ。<br>
+<footer>ペンで線、丸、四角を描いたまま約0.6秒待つと、形が整います。「図形一覧」から星やハートも選べます。線の内側を「ぬる」で押すと色がつくよ。<br>「コピー」を押したら、そのまま絵を指でずらしてみよう。少しずつ位置を変えて、3枚できたら「再生」。白紙を追加して、うすく見える前の絵をなぞってもいいよ。<br>
 軽量版は24コマまで。作業中の下書きと、手動で保存した1作品をこのブラウザーに残せます。履歴やサイトデータを消すと作品も消えることがあります。通常版とは保存場所が別です。<br>
 <a href="index.html?full=1">通常版を試す →</a></footer></main>
 <script>
 (function(){
   'use strict';
+// Shared with the ES5 editor. Grow the connected region first; fringe pixels
+// receive paint underneath the ink but never become new flood seeds.
+function paintRegion(canvas, point, hex) {
+  var w=canvas.width,h=canvas.height,size=w*h,ctx=canvas.getContext('2d');
+  var img=ctx.getImageData(0,0,w,h),data=img.data;
+  var x=Math.max(0,Math.min(w-1,Math.round(point.x)));
+  var y=Math.max(0,Math.min(h-1,Math.round(point.y)));
+  var seed=y*w+x,at=seed*4;
+  var base=[data[at],data[at+1],data[at+2],data[at+3]];
+  var rgb=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5),16)];
+  var clear=base[3]===0,solid=base[3]===255;
+  var same=solid&&rgb[0]===base[0]&&rgb[1]===base[1]&&rgb[2]===base[2];
+  var mark=new Uint8Array(size),queue=new Uint32Array(size),read=0,end=0,changed=false;
+  function visit(k){
+    if(mark[k])return;
+    var i=k*4;
+    mark[k]=1;
+    if(data[i+3]!==base[3])return;
+    if(!clear&&(Math.abs(data[i]-base[0])>3||Math.abs(data[i+1]-base[1])>3||Math.abs(data[i+2]-base[2])>3))return;
+    mark[k]=2;queue[end++]=k;
+  }
+  visit(seed);
+  while(read<end){
+    var k=queue[read++];
+    if(k%w)visit(k-1);
+    if(k%w<w-1)visit(k+1);
+    if(k>=w)visit(k-w);
+    if(k<size-w)visit(k+w);
+  }
+  var tail=end;
+  // A seam from an earlier fill is a pocket of partial coverage between
+  // opaque pixels. Reject the entire pocket if it touches clear paper.
+  function repairPocket(k){
+    var begin=tail,open=false;
+    mark[k]=3;queue[tail++]=k;
+    for(var pos=begin;pos<tail;pos++){
+      var q=queue[pos],x=q%w;
+      if(!x||x===w-1||q<w||q>=size-w){open=true;continue}
+      for(var d=0;d<4;d++){
+        var j=q+(d===0?-1:d===1?1:d===2?-w:w),alpha=data[j*4+3];
+        if(!alpha)open=true;
+        else if(alpha<255&&mark[j]<2){mark[j]=3;queue[tail++]=j}
+      }
+    }
+    if(open){for(var z=begin;z<tail;z++)mark[queue[z]]=5;tail=begin}
+  }
+  function under(k){
+    var alpha=data[k*4+3];
+    if(mark[k]>=2||alpha===0||alpha===255)return;
+    if(solid){repairPocket(k);return}
+    mark[k]=3;queue[tail++]=k;
+  }
+  // On an opaque background, restore the ink coverage from the old paper
+  // colour and a nearby solid stroke on the same ray. Only accept a blend
+  // on that exact colour segment, not a new solid edge.
+  function replaceMatte(k,dx,dy){
+    var i=k*4;
+    if(mark[k]>=2||data[i+3]!==255)return;
+    var xx=k%w,yy=(k-xx)/w,best=0;
+    for(var d=1;d<=3;d++){
+      xx+=dx;yy+=dy;
+      if(xx<0||xx>=w||yy<0||yy>=h)break;
+      var m=yy*w+xx,t=m*4;
+      if(mark[m]===2||data[t+3]!==255)break;
+      var norm=0,dot=0,err=0,ch;
+      for(ch=0;ch<3;ch++){
+        var v=data[t+ch]-base[ch];
+        norm+=v*v;dot+=v*(data[i+ch]-base[ch]);
+      }
+      var f=dot/norm;
+      if(norm<100||!(f>0&&f<0.999))continue;
+      for(ch=0;ch<3;ch++)err+=Math.abs(data[i+ch]-base[ch]-f*(data[t+ch]-base[ch]));
+      if(err<4)best=Math.max(best,1-f);
+    }
+    if(best){
+      mark[k]=4;queue[tail++]=k;
+      if(!matte)matte=new Uint8Array(size);
+      matte[k]=Math.round(best*255);
+    }
+  }
+  var matte=null;
+  if(clear||solid){
+    for(var n=0;n<end;n++){
+      var q=queue[n],cx=q%w,cy=(q-cx)/w;
+      if(cx&&cx<w-1&&cy&&cy<h-1&&mark[q-1]===2&&mark[q+1]===2&&mark[q-w]===2&&mark[q+w]===2&&
+         mark[q-w-1]===2&&mark[q-w+1]===2&&mark[q+w-1]===2&&mark[q+w+1]===2)continue;
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+        if((!dx&&!dy)||cx+dx<0||cx+dx>=w||cy+dy<0||cy+dy>=h)continue;
+        var j=q+dy*w+dx;
+        if(mark[j]>=2)continue;
+        if(solid&&!same&&data[j*4+3]===255)replaceMatte(j,dx,dy);
+        else under(j);
+      }
+    }
+    // Follow increasing coverage into acute corners without crossing a
+    // stroke or entering transparent pixels on the opposite side.
+    for(var b=end;b<tail;b++){
+      var edge=queue[b],i=edge*4,alpha=data[i+3];
+      if(mark[edge]===4){
+        for(var m=0;m<3;m++)data[i+m]+=Math.round((rgb[m]-base[m])*matte[edge]/255);
+        continue;
+      }
+      var xx=edge%w;
+      for(var dir=0;dir<4;dir++){
+        if((dir===0&&!xx)||(dir===1&&xx===w-1))continue;
+        var next=edge+(dir===0?-1:dir===1?1:dir===2?-w:w);
+        if(next>=0&&next<size&&mark[next]<2&&data[next*4+3]>alpha&&data[next*4+3]<255){
+          mark[next]=3;queue[tail++]=next;
+        }
+      }
+      for(var ch=0;ch<3;ch++)data[i+ch]=Math.round((data[i+ch]*alpha+rgb[ch]*(255-alpha))/255);
+      data[i+3]=255;changed=true;
+    }
+  }
+  if(!same){
+    for(var z=0;z<end;z++){
+      var offset=queue[z]*4;
+      data[offset]=rgb[0];data[offset+1]=rgb[1];data[offset+2]=rgb[2];data[offset+3]=255;
+    }
+    changed=true;
+  }
+  if(changed)ctx.putImageData(img,0,0);
+  return changed;
+}
+
+function inkAt(canvas,p){
+  var x=Math.min(canvas.width-1,Math.max(0,Math.floor(p.x)));
+  var y=Math.min(canvas.height-1,Math.max(0,Math.floor(p.y)));
+  var a=canvas.getContext('2d').getImageData(x,y,1,1).data;
+  if(!a[3])return null;
+  return '#'+[0,1,2].map(function(i){return ('0'+a[i].toString(16)).slice(-2)}).join('');
+}
+
+// Geometry is shared by mouse, pen, and classic touch input.
+function drawForm(g,kind,s,p,solid,regular){
+  var dx=p.x-s.x,dy=p.y-s.y;
+  var straight=kind==='line'||kind==='arrow';
+  if(regular){
+    if(straight){
+      var angle=Math.round(Math.atan2(dy,dx)*4/Math.PI)*Math.PI/4,len=Math.sqrt(dx*dx+dy*dy);
+      dx=len*Math.cos(angle);dy=len*Math.sin(angle);
+    }else{
+      var side=Math.max(Math.abs(dx),Math.abs(dy));
+      dx=dx<0?-side:side;dy=dy<0?-side:side;
+    }
+  }
+  var w=Math.abs(dx),h=Math.abs(dy),x=s.x+dx/2,y=s.y+dy/2;
+  var left=x-w/2,top=y-h/2,right=x+w/2,bottom=y+h/2;
+  g.beginPath();
+  if(straight){
+    var tx=s.x+dx,ty=s.y+dy;
+    g.moveTo(s.x,s.y);g.lineTo(tx,ty);
+    if(kind==='arrow'){
+      var a=Math.atan2(dy,dx),head=Math.min(Math.sqrt(dx*dx+dy*dy)*.4,Math.max(18,3*g.lineWidth));
+      for(var sign=-1;sign<=1;sign+=2){
+        g.moveTo(tx,ty);g.lineTo(tx-head*Math.cos(a+sign*.55),ty-head*Math.sin(a+sign*.55));
+      }
+    }
+    g.stroke();return;
+  }
+  if(!w||!h)return;
+  if(kind==='rect')g.rect(left,top,w,h);
+  else if(kind==='round'){
+    var r=Math.min(w,h)*.2;
+    g.moveTo(left+r,top);g.arcTo(right,top,right,bottom,r);g.arcTo(right,bottom,left,bottom,r);
+    g.arcTo(left,bottom,left,top,r);g.arcTo(left,top,right,top,r);
+  }else if(kind==='oval'){
+    g.save();g.translate(x,y);g.scale(w/2,h/2);g.arc(0,0,1,0,2*Math.PI);g.restore();
+  }else if(kind==='bubble'){
+    var tail=top+h*.78,rad=Math.min(w,h)*.20;
+    g.moveTo(left+rad,top);g.arcTo(right,top,right,tail,rad);g.arcTo(right,tail,left,tail,rad);
+    g.lineTo(left+w*.54,tail);g.lineTo(left+w*.26,bottom);g.lineTo(left+w*.31,tail);
+    g.arcTo(left,tail,left,top,rad);g.arcTo(left,top,right,top,rad);
+  }else if(kind==='heart'){
+    g.moveTo(x,bottom);
+    g.bezierCurveTo(x-.14*w,bottom-.16*h,left,top+.56*h,left,top+.29*h);
+    g.bezierCurveTo(left,top-.06*h,x-.17*w,top-.10*h,x,top+.17*h);
+    g.bezierCurveTo(x+.17*w,top-.10*h,right,top-.06*h,right,top+.29*h);
+    g.bezierCurveTo(right,top+.56*h,x+.14*w,bottom-.16*h,x,bottom);
+  }else{
+    var count={triangle:3,diamond:4,pentagon:5,hexagon:6,star:10}[kind];
+    if(!count)return;
+    var pts=[],xmin=1,xmax=-1,ymin=1,ymax=-1;
+    for(var i=0;i<count;i++){
+      var theta=i*2*Math.PI/count-Math.PI/2,radius=kind==='star'&&i%2 ? .45 : 1;
+      var u=radius*Math.cos(theta),v=radius*Math.sin(theta);
+      xmin=Math.min(xmin,u);xmax=Math.max(xmax,u);ymin=Math.min(ymin,v);ymax=Math.max(ymax,v);
+      pts.push([u,v]);
+    }
+    for(var j=0;j<count;j++){
+      var px=left+w*(pts[j][0]-xmin)/(xmax-xmin),py=top+h*(pts[j][1]-ymin)/(ymax-ymin);
+      if(j)g.lineTo(px,py);else g.moveTo(px,py);
+    }
+  }
+  g.closePath();if(solid)g.fill();else g.stroke();
+}
+function distance(a,b){var x=b.x-a.x,y=b.y-a.y;return Math.sqrt(x*x+y*y)}
+function recognize(points){
+  var first=points[0],last=points[points.length-1],chord=distance(first,last);
+  var length=0,deviation=0,x0=first.x,x1=x0,y0=first.y,y1=y0;
+  for(var i=1;i<points.length;i++){
+    var p=points[i];length+=distance(points[i-1],p);
+    x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);
+    deviation=Math.max(deviation,Math.abs((p.x-first.x)*(last.y-first.y)-(p.y-first.y)*(last.x-first.x)));
+  }
+  if(chord>=18 && length<chord*1.6 && deviation<=chord*(4+.18*chord))return {kind:'line',start:first};
+  var w=x1-x0,h=y1-y0;
+  if(points.length<8||Math.min(w,h)<20||chord>.28*Math.min(w,h)||length<1.3*(w+h)||length>2.6*(w+h))return null;
+  // Sample at equal distances so pausing in a corner doesn't skew the fit.
+  var oval=0,rect=0,walked=0,k=1,coverage=0;
+  for(var n=0;n<48;n++){
+    var d=n*length/48;
+    while(k<points.length-1&&walked+distance(points[k-1],points[k])<d){
+      walked+=distance(points[k-1],points[k]);k++;
+    }
+    var a=points[k-1],b=points[k],t=(d-walked)/Math.max(.01,distance(a,b));
+    var x=2*(a.x+t*(b.x-a.x)-x0)/w-1,y=2*(a.y+t*(b.y-a.y)-y0)/h-1;
+    oval+=Math.abs(Math.sqrt(x*x+y*y)-1);rect+=1-Math.max(Math.abs(x),Math.abs(y));
+    coverage|=1<<(Math.floor(Math.atan2(y,x)*4/Math.PI+8)%8);
+  }
+  if(coverage!==255||Math.min(rect,oval)>5.6)return null;
+  var kind=rect<oval*.8?'rect':'oval';
+  if(Math.abs(w-h)<.12*Math.max(w,h)){
+    var shift=(w-h)/4;x0+=shift;x1-=shift;y0-=shift;y1+=shift;
+  }
+  return {kind:kind,start:{x:x0,y:y0},end:{x:x1,y:y1}};
+}
+function watchHold(stroke,p,delay,onSnap){
+  if(!delay||stroke.snapped)return;
+  if(!stroke.trace)stroke.trace=[];
+  var trace=stroke.trace;
+  if(!trace.length||distance(trace[trace.length-1],p)>=1)trace.push(p);
+  if(stroke.idleAt&&distance(p,stroke.idleAt)<4)return;
+  clearTimeout(stroke.timer);stroke.idleAt=p;
+  if(trace.length<2)return;
+  stroke.timer=setTimeout(function(){
+    var shape=recognize(trace);
+    if(shape)onSnap(shape,trace[trace.length-1]);
+  },delay);
+}
+
   var W=640,H=400,key='family-parapara-lite-v1-',frames=[],index=0,history=[],tool='pen',ink='#21354b',playing=0,stroke=null,loading=false;
   function $(id){return document.getElementById(id)}
   var surface=$('paper'),g=surface.getContext('2d');
@@ -71,7 +317,7 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
   }
   function size(){
     var height=window.innerHeight||700;
-    $('desk').style.width=Math.floor(Math.min(window.innerWidth-18,900,Math.max(230,height-(window.innerWidth>780?263:320))*1.6))+'px';
+    $('desk').style.width=Math.floor(Math.min(window.innerWidth-18,900,Math.max(230,height-(window.innerWidth>780?310:350))*1.6))+'px';
   }
   function draw(pic){
     g.fillStyle='white';g.fillRect(0,0,W,H);
@@ -101,7 +347,12 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
   }
   function toolMode(mode){
     tool=mode;
-    ['pen','erase','move'].forEach(function(id){$(id).className=tool===id?'on':''});
+    ['pen','erase','move','fill','pick'].forEach(function(id){$(id).className=tool===id?'on':''});
+    $('form').value=mode==='shape'?$('form').value:'';
+    $('form').className=mode==='shape'?'on':'';
+    if(mode==='shape'){note('紙の上をななめに引くと、選んだ形が描けるよ。');return}
+    if(mode==='fill'){note('線で囲んだところを押してみよう。');return}
+    if(mode==='pick'){note('使いたい色がある場所を押そう。');return}
     note(mode==='move'?'絵を指でずらそう。うすい絵は前のコマだよ。':mode==='erase'?'消したいところを指でなぞろう。':'指で描こう。次の絵は「＋ 白紙」か「コピー」で作れるよ。');
   }
   function persist(slot){
@@ -137,11 +388,18 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
     }
     next()
   }
-  ['pen','erase','move'].forEach(function(id){button(id,function(){toolMode(id)})});
+  ['pen','erase','move','fill','pick'].forEach(function(id){button(id,function(){toolMode(id)})});
+  $('form').onchange=function(){if(stroke||loading)return;stop();toolMode(this.value?'shape':'pen')};
+  function selectColor(hex){
+    ink=hex;$('pick').style.borderBottomColor=hex;
+    var buttons=$('colors').getElementsByTagName('button');
+    for(var i=0;i<buttons.length;i++)buttons[i].className=buttons[i].value===hex?'on':'';
+    if(tool!=='shape'&&tool!=='fill')toolMode('pen');
+  }
   ['#21354b','#f6544b','#ff983b','#ffd94d','#57be6f','#22bbb7','#317de1','#a36fda','#ff95af'].forEach(function(hex,i){
     var b=document.createElement('button');b.style.background=hex;b.className=i===0?'on':'';
     b.setAttribute('aria-label',['すみ色','赤','橙','黄','緑','青緑','青','紫','ピンク'][i]);
-    b.onclick=function(){if(stroke||loading)return;stop();$('colors').querySelector('.on').className='';b.className='on';ink=hex;toolMode('pen')};
+    b.value=hex;b.onclick=function(){if(stroke||loading)return;stop();selectColor(hex)};
     $('colors').appendChild(b)
   });
   button('blank',function(){add(false)});button('copy',function(){add(true)});
@@ -169,21 +427,50 @@ footer{max-width:730px;margin:12px auto;padding:0 14px 16px;color:#52687d;font-s
   function point(e){var r=surface.getBoundingClientRect();return {x:Math.round((e.clientX-r.left)*W/r.width),y:Math.round((e.clientY-r.top)*H/r.height)}}
   function begin(e){
     if(loading||playing||stroke)return;
-    var p=point(e),c=make(frames[index]),ctx=c.getContext('2d');
+    var p=point(e);
+    if(tool==='pick'){
+      var hex=inkAt(frames[index],p);
+      if(hex)selectColor(hex);else note('ここは透明だよ。色のついたところを押そう。');
+      return;
+    }
+    var c=make(frames[index]),ctx=c.getContext('2d');
+    if(tool==='fill'){
+      if(paintRegion(c,p,ink)){snapshot();frames[index]=c;commit()}else c.width=0;
+      return;
+    }
     ctx.lineWidth=Number($('size').value);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=ink;
     if(tool==='erase')ctx.globalCompositeOperation='destination-out';
-    stroke={p:p,c:c,g:ctx,id:e.identifier};
+    stroke={p:p,c:c,g:ctx,id:e.identifier,form:$('form').value,solid:$('solid').checked,regular:$('regular').checked};
+    if(tool==='pen')hold(p);
+    if(tool==='shape')return;
     if(tool!=='move'){ctx.beginPath();ctx.arc(p.x,p.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();draw(c)}
+  }
+  function geometry(p){
+    var a=stroke,g=a.g,snap=a.snapped;
+    g.clearRect(0,0,W,H);g.drawImage(frames[index],0,0);
+    if(snap)drawForm(g,snap.kind,snap.start,snap.end||p,false,false);
+    else drawForm(g,a.form,a.p,p,a.solid,a.regular);
+    draw(a.c);
+  }
+  function hold(p){
+    var a=stroke;
+    if(!$('hold').checked)return;
+    watchHold(a,{x:p.x,y:p.y},550,function(shape,tip){
+      if(stroke!==a||!$('hold').checked)return;
+      a.snapped=shape;geometry(tip);note('形が整ったよ。指を離すと決まるよ。');
+    });
   }
   function drag(e,last){
     if(!stroke||stroke.id!==e.identifier)return;
     var p=point(e),s=stroke.p,ctx=stroke.g;
+    if(stroke.snapped||tool==='shape'){geometry(p);return}
+    if(!last&&tool==='pen')hold(p);
     if(tool==='move'){ctx.clearRect(0,0,W,H);ctx.drawImage(frames[index],p.x-s.x,p.y-s.y)}
     else{if(!last){p.x=(p.x+s.x)/2;p.y=(p.y+s.y)/2}ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(p.x,p.y);ctx.stroke();stroke.p=p}
     draw(stroke.c)
   }
-  function end(e){if(!stroke||stroke.id!==e.identifier)return;drag(e,true);snapshot();frames[index]=stroke.c;stroke=null;commit()}
-  function cancel(){if(stroke){stroke.c.width=0;stroke=null;draw()}}
+  function end(e){if(!stroke||stroke.id!==e.identifier)return;clearTimeout(stroke.timer);drag(e,true);snapshot();frames[index]=stroke.c;stroke=null;commit()}
+  function cancel(){if(stroke){clearTimeout(stroke.timer);stroke.c.width=0;stroke=null;draw()}}
   function touch(name,fn){surface.addEventListener(name,function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++)fn(e.changedTouches[i])},false)}
   touch('touchstart',begin);touch('touchmove',drag);touch('touchend',end);touch('touchcancel',cancel);
   surface.onmousedown=function(e){e.preventDefault();begin(e)};
