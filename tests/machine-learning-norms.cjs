@@ -8,7 +8,7 @@ const file='study/machine-learning/norms/index.html';
 const full=path.join(root,file);
 const html=fs.readFileSync(full,'utf8');
 assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
-assert.equal((html.match(/<canvas\b/g)||[]).length,5,'Five interactive canvas labs');
+assert.equal((html.match(/<canvas\b/g)||[]).length,7,'Seven dynamic canvases in five experiments');
 assert.equal((html.match(/class="norm-exp"/g)||[]).length,6,'Five labs plus summary');
 for(const p of ['index.html','study/index.html']){
   assert(fs.readFileSync(path.join(root,p),'utf8').includes('machine-learning'),'Missing navigation: '+p);
@@ -26,6 +26,9 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'4.00');
+   assert.match(await page.locator('#workedL1').innerText(),/3\.0 \+ 4\.0 = 7\.00/);
+   assert.match(await page.locator('#workedL2').innerText(),/√25\.00 = 5\.00/);
+   assert.match(await page.locator('#workedLinf').innerText(),/max\(3\.0, 4\.0\) = 4\.00/);
    await page.locator('[data-preset="0,5"]').click();
    assert.equal(await page.locator('#n1').innerText(),'5.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
@@ -34,6 +37,9 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'4.00');
+   assert.match(await page.locator('#workedL1').innerText(),/\|-3\.0\|/);
+   assert.match(await page.locator('#workedL2').innerText(),/√25\.00 = 5\.00/);
+   assert.match(await page.locator('#workedLinf').innerText(),/max\(3\.0, 4\.0\) = 4\.00/);
    await page.locator('[data-unit="2"]').click();
    assert.match(await page.locator('#shapeResult').innerText(),/x²\+y²=1/);
    await page.locator('[data-unit="i"]').click();
@@ -104,6 +110,30 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#eng1').innerText(),'14.00');
    assert.equal(await page.locator('#eng2').innerText(),'10.00');
    assert.equal(await page.locator('#engsq').innerText(),'100.00');
+   // The same x,y pair drives all three rules and the numeric proof.
+   assert.match(await page.locator('#triangleMath').innerText(),/5\.099 ≤ 7\.236/);
+   assert.match(await page.locator('#scaleMath').innerText(),/10\.000 ✓/);
+   assert.match(await page.locator('#convSteps').innerText(),/2\.550 ≤ 3\.618/);
+   await page.locator('[data-conv="1"]').click();
+   assert.match(await page.locator('#triangleMath').innerText(),/6\.000 ≤ 10\.000/);
+   await page.locator('[data-conv="i"]').click();
+   assert.match(await page.locator('#triangleMath').innerText(),/5\.000 ≤ 6\.000/);
+   await page.locator('[data-conv="2"]').click();
+   await range('scaleFactor',0);
+   assert.match(await page.locator('#scaleMath').innerText(),/0\.000 ✓/);
+   await range('scaleFactor',-2);
+   assert.match(await page.locator('#scaleMath').innerText(),/10\.000 ✓/);
+   await page.locator('[data-proof-preset="3,0,0,4"]').click();
+   assert.match(await page.locator('#triangleMath').innerText(),/5\.000 ≤ 7\.000/);
+   await page.locator('[data-proof-preset="3,2,-3,-2"]').click();
+   assert.match(await page.locator('#triangleMath').innerText(),/0\.000 ≤/);
+   await page.locator('[data-proof-preset="2,1,4,2"]').click();
+   assert.match(await page.locator('#triangleMath').innerText(),/6\.708 ≤ 6\.708/);
+   await page.locator('[data-proof-preset="3,4,-2,1"]').click();
+   await range('proofX1',4);
+   assert.match(await page.locator('#triangleMath').innerText(),/5\.385/);
+   await range('proofX1',3);
+   assert.match(await page.locator('#triangleMath').innerText(),/5\.099 ≤ 7\.236/);
    for(const mode of ['1','2','i']){
     await page.locator('[data-conv="'+mode+'"]').click();
     for(const t of [0,.25,.5,.75,1]){

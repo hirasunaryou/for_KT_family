@@ -86,6 +86,39 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media(max-width:390px){.norm-three{gap:4px}.norm-metric{padding:9px 4px}.norm-metric .lbl{font-size:11px}.norm-metric strong{font-size:20px}.norm-buttons button{font-size:11px;padding:7px 9px}}
 @media print{.norm-exp{break-inside:avoid}.norm-control input{display:none}.norm-shortcuts,.norm-advanced-button{display:none}.norm-advanced>div{display:block!important}.norm-advanced summary{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Interactive worked examples and the three rules behind norm convexity. */
+.norm-worked{margin:18px 0;padding:19px;border-radius:14px;border:1px solid #d5e2da;background:#f4f8f3}
+.norm-worked h3,.norm-proof-lab h3{font-size:18px;line-height:1.5;margin:0 0 8px}
+.norm-worked>p{font-size:13px;line-height:1.8;margin:0 0 14px}
+.norm-worked-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.norm-worked-card{border:1px solid #d8e3db;border-radius:11px;background:#fff;padding:13px 12px;min-width:0}
+.norm-worked-card h4{font-size:16px;margin:0 0 9px}
+.norm-math-steps{font:15px/1.9 ui-monospace,"SFMono-Regular","Cascadia Code",monospace;white-space:pre-line;overflow-wrap:anywhere;margin:0;color:#2f4940;font-variant-numeric:tabular-nums}
+.norm-proof-lab{margin:18px 0;border:1px solid #d8e2d9;background:#f8faf6;border-radius:15px;padding:18px}
+.norm-proof-lab>p{font-size:13px!important}
+.norm-rule-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.norm-rule-sliders .norm-control{margin:0}
+.norm-rule-options{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.norm-rule-options button{background:#fff;border:1px solid #bbccc0;border-radius:8px;padding:8px 11px;font-size:12px;min-height:42px}
+.norm-proof-part{padding:20px 0 15px;border-top:1px solid #dbe5df;scroll-margin-top:65px}
+.norm-proof-part h3{font-size:17px;margin-bottom:7px}
+.norm-proof-part .norm-columns{margin:14px 0}
+.norm-proof-formula{display:block;margin:8px 0;padding:13px;background:#eaf3ee;border:1px solid #d7e5da;border-radius:10px;font:14px/1.95 ui-monospace,"SFMono-Regular","Cascadia Code",monospace;white-space:pre-line;overflow-wrap:anywhere;color:#28463c;font-variant-numeric:tabular-nums}
+.norm-bar-row{display:grid;grid-template-columns:minmax(0,1fr) 65px;gap:7px;align-items:center;margin:11px 0;font-size:12px}
+.norm-bar-label{grid-column:1/-1;color:#49645b;font-weight:600}
+.norm-bar-track{height:14px;border-radius:30px;background:#e1e7e2;overflow:hidden}
+.norm-bar-fill{display:block;height:100%;width:0;border-radius:30px;transition:width .15s}
+.norm-bar-fill.direct{background:#8654aa}.norm-bar-fill.via{background:#b6502f}
+.norm-bar-row strong{font-variant-numeric:tabular-nums;text-align:right}
+.norm-snapshot{background:#fff;border:1px solid #dbe5dd;border-radius:10px;padding:10px 14px;font-size:13px;color:#425e54;line-height:1.8}
+.norm-proof-cap{font-size:12px!important;line-height:1.65!important;color:#65766d!important}
+.norm-proof-note{border-left:3px solid #197d96;padding:10px 13px;background:#edf5f7;border-radius:4px;margin:12px 0;font-size:13px;color:#375d6d;line-height:1.8}
+.norm-proof-select{margin:13px 0 20px}
+@media(max-width:760px){.norm-worked-grid{grid-template-columns:1fr}.norm-rule-sliders{grid-template-columns:1fr 1fr}.norm-proof-lab{padding:14px 12px}.norm-worked{padding:15px 12px}}
+@media(max-width:440px){.norm-rule-sliders{grid-template-columns:1fr}.norm-math-steps,.norm-proof-formula{font-size:13px}}
+@media print{.norm-worked,.norm-proof-lab{break-inside:auto}.norm-rule-options,.norm-rule-sliders{display:none}}
+
 </style></head>
 <body class="has-site-navigation">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -116,6 +149,18 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-result" id="vecResult" aria-live="polite">L1 は合計7、L2は直線距離5、L∞は最大値4。</div>
 <div class="norm-buttons"><button type="button" data-preset="3,4">(3, 4) を試す</button><button type="button" data-preset="0,5">(0, 5) を試す</button><button type="button" data-preset="2.5,2.5">(2.5, 2.5)</button><button type="button" data-preset="-3,4">(-3, 4)</button></div>
 </div></div>
+<section class="norm-worked" aria-labelledby="worked-title">
+<h3 id="worked-title">実際の数字を代入してみよう</h3>
+<p>3つの式は、<b>同じ誤差ベクトル (3, 4)</b> を別々の方法で測っています。上のスライダーを動かすと、代入する数字から答えまで変わります。</p>
+<div class="norm-worked-grid">
+<article class="norm-worked-card"><h4 class="c-orange">L1｜絶対値を足す</h4><p id="workedL1" class="norm-math-steps">‖e‖₁ = |3| + |4|
+= 3 + 4 = 7.00</p></article>
+<article class="norm-worked-card"><h4 class="c-blue">L2｜二乗してルート</h4><p id="workedL2" class="norm-math-steps">‖e‖₂ = √(3² + 4²)
+= √(9 + 16) = √25
+= 5.00</p></article>
+<article class="norm-worked-card"><h4 class="c-purple">L∞｜最大の絶対値</h4><p id="workedLinf" class="norm-math-steps">‖e‖∞ = max(|3|, |4|)
+= max(3, 4) = 4.00</p></article>
+</div><p style="margin-top:12px;margin-bottom:0"><b>負の数字も試そう：</b> (−3, 4) にしても、3つとも同じ値です。ノルムは方向ではなく大きさを測るからです。</p></section>
 <div class="norm-explain"><h3>初級：何を「大きい」と判断している？</h3><p><b class="c-orange">L1</b> はズレの合計、<b class="c-blue">L2</b> は座標上の直線距離、<b class="c-purple">L∞</b> は一番大きなズレに注目します。(3, 4)と(0, 5)は、L2では同じ5。でもL1は7と5、L∞は4と5になります。</p></div>
 <details class="norm-advanced"><summary>上級：一般のpノルムと、0や負の値の扱い</summary><div><p>p ≥ 1 に対して ‖x‖ₚ = (Σᵢ |xᵢ|ᵖ)^(1/p)。p → ∞ の極限が ‖x‖∞ = maxᵢ |xᵢ| です。L∞は必ず絶対値をとる点に注意してください。ゼロや負値があっても大きさは非負です。</p><p>必ず ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁。等しい値を出すことはありますが、違う計算であることは変わりません。</p></div></details>
 </section>
@@ -197,24 +242,98 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 </section>
 <section class="norm-exp" id="experiment-5" aria-labelledby="exp5-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 05 / 05</span><span class="norm-tag">動画の核心</span></div>
-<h2 id="exp5-title">凸性と連続性は、同じ意味ではない</h2>
-<p>動画の「Norms are Convex」は、すべてのノルムが<b>凸関数</b>であるという意味。2つのベクトルAとBの間を移動しながら、ノルムの値を描きます。</p>
-<div class="question">まず予想：青い曲線は、両端を結ぶ紫の破線より上に飛び出すでしょうか？</div>
-<div class="norm-columns"><div><canvas id="convPlot" class="norm-canvas" width="580" height="340" aria-label="2点を結ぶ線形補間のノルムと端点の値の補間を比べるグラフ"></canvas><p class="norm-caption">青：移動中の実際のノルム。紫破線：両端のノルムを直線補間した値。</p></div>
-<div><div class="norm-buttons" role="group" aria-label="凸性を調べるノルム"><button type="button" data-conv="1" aria-pressed="false">L1</button><button type="button" class="selected" data-conv="2" aria-pressed="true">L2</button><button type="button" data-conv="i" aria-pressed="false">L∞</button></div>
-<div class="norm-controls" style="margin-top:14px"><div class="norm-control"><label for="blend">A → B の割合 t <output id="tv">0.50</output></label><input id="blend" type="range" min="0" max="1" step="0.01" value="0.5"></div></div>
-<p class="norm-caption">A = (−3, 2)、B = (4, −1)。t = 0 はA、t = 1 はBです。</p>
-<div class="norm-result" id="convResult" aria-live="polite"></div></div></div>
-<div class="norm-explain"><h3>初級：「凸」は、途中で急に盛り上がらないこと</h3><p>ノルムは、2点を結んで途中をとったとき、端点での高さを直線で結んだ値より大きくなりません。これが凸性です。一方、<b>連続</b>は入力を少し変えたとき値が急に飛ばないこと、<b>微分可能</b>は滑らかな傾きが求まること。3つは別の性質です。</p></div>
-<div class="norm-table-wrap"><table class="norm-table"><thead><tr><th>性質</th><th>意味</th><th>ノルムでは？</th></tr></thead><tbody><tr><td>連続性</td><td>入力を少し動かすと、出力も少しだけ変わる</td><td>L1・L2・L∞はいずれも連続</td></tr><tr><td>微分可能性</td><td>一点の傾きが一意に決まる</td><td>L1は成分0など、L2は原点、L∞は最大成分が入れ替わる所などで不可</td></tr><tr><td>凸性</td><td>端点の値を直線補間した高さを超えない</td><td>すべてのノルムが凸</td></tr></tbody></table></div>
-<details class="norm-advanced"><summary>上級：三角不等式が凸性を保証する</summary><div><p>0 ≤ t ≤ 1 のとき、三角不等式と正の斉次性より</p><p class="norm-formula">‖tA+(1−t)B‖ ≤ ‖tA‖+‖(1−t)B‖ = t‖A‖+(1−t)‖B‖</p><p>また逆三角不等式 |‖x‖−‖y‖| ≤ ‖x−y‖ によってノルムの連続性が従います。ノルムが凸でも、ニューラルネットの重みに関する損失関数全体が凸とは限りません。</p></div></details>
+<h2 id="exp5-title">なぜ、すべてのノルムは凸なのか？</h2>
+<p>動画の黒板に書かれた<strong>「三角不等式」と「倍率の性質」</strong>を、具体的な数値と図で確かめます。この2つの性質を組み合わせると、最後の「凸性」が自然に現れます。</p>
+<div class="question">考えてみよう：① 2本のベクトルを足しても、別々の長さの合計を超えない？ ② 2倍にするとノルムも2倍？ ③ だから途中の値が端点を結ぶ線を超えない？</div>
+<section class="norm-proof-lab" aria-labelledby="proof-lab-title">
+<h3 id="proof-lab-title">2本のベクトルを動かして確かめる</h3>
+<p>まず x = (3, 4)、y = (−2, 1) で実験。下の4つの数字を動かすと、3つの法則が同時に更新されます。</p>
+<div class="norm-rule-sliders">
+<div class="norm-control"><label for="proofX1">x の1つ目の成分 <output id="proofX1v">3</output></label><input id="proofX1" type="range" min="-5" max="5" step="1" value="3"></div>
+<div class="norm-control"><label for="proofX2">x の2つ目の成分 <output id="proofX2v">4</output></label><input id="proofX2" type="range" min="-5" max="5" step="1" value="4"></div>
+<div class="norm-control"><label for="proofY1">y の1つ目の成分 <output id="proofY1v">−2</output></label><input id="proofY1" type="range" min="-5" max="5" step="1" value="-2"></div>
+<div class="norm-control"><label for="proofY2">y の2つ目の成分 <output id="proofY2v">1</output></label><input id="proofY2" type="range" min="-5" max="5" step="1" value="1"></div>
+</div>
+<div class="norm-rule-options" role="group" aria-label="ベクトルの組の例">
+<button type="button" data-proof-preset="3,4,-2,1">最初の例</button>
+<button type="button" data-proof-preset="3,0,0,4">直角になる例</button>
+<button type="button" data-proof-preset="2,1,4,2">同じ方向</button>
+<button type="button" data-proof-preset="3,2,-3,-2">反対方向</button>
+</div>
+<p class="norm-proof-cap">測り方を切り替えると、同じ2本のベクトルの「長さ」が変わります。</p>
+<div class="norm-buttons norm-proof-select" role="group" aria-label="3つの法則を調べるノルム">
+<button type="button" data-conv="1" aria-pressed="false">L1</button>
+<button type="button" class="selected" data-conv="2" aria-pressed="true">L2</button>
+<button type="button" data-conv="i" aria-pressed="false">L∞</button></div>
+
+<section class="norm-proof-part" aria-labelledby="tri-title">
+<h3 id="tri-title">① 三角不等式：直接進むほうが遠回りより長くならない</h3>
+<p class="norm-formula">‖x + y‖ ≤ ‖x‖ + ‖y‖</p>
+<div class="norm-columns">
+<div><canvas id="trianglePlot" class="norm-canvas" width="580" height="330" aria-label="原点からx+yに向かう矢印と、xを進んでからyを進む2本の矢印を比較する図"></canvas><p class="norm-caption">紫＝合計 x+y（直接）／ 青＝x ／ オレンジ＝y（xの先端から）。色だけでなく始点と終点にも注目してください。</p></div>
+<div><p id="triangleMath" class="norm-proof-formula" aria-live="polite">L2：x+y=(1,5)
+‖x+y‖₂=√(1²+5²)=5.099
+‖x‖₂+‖y‖₂=5+2.236=7.236
+5.099 ≤ 7.236 ✓</p>
+<div class="norm-bar-row"><span class="norm-bar-label">直接：‖x+y‖</span><span class="norm-bar-track"><span id="triDirectBar" class="norm-bar-fill direct"></span></span><strong id="triDirectValue">5.10</strong></div>
+<div class="norm-bar-row"><span class="norm-bar-label">別々：‖x‖+‖y‖</span><span class="norm-bar-track"><span id="triViaBar" class="norm-bar-fill via"></span></span><strong id="triViaValue">7.24</strong></div>
+<p class="norm-proof-cap">L2では「直線と寄り道」のイメージ。L1は各成分の |a+b| ≤ |a|+|b|、L∞は各成分がそれぞれの最大絶対値の和以下になるため成立します。</p></div></div>
+</section>
+
+<section class="norm-proof-part" aria-labelledby="scale-title">
+<h3 id="scale-title">② 倍率の性質：大きさを2倍にすると、ノルムも2倍</h3>
+<p class="norm-formula">‖αx‖ = |α| ‖x‖</p>
+<div class="norm-columns">
+<div><canvas id="scalePlot" class="norm-canvas" width="580" height="280" aria-label="元のベクトルxと倍率αをかけたベクトルαxを同じ縮尺で示す図"></canvas><p class="norm-caption">青＝元の x ／ 紫＝αx。αが負になると矢印は反対向きですが、大きさは正のままです。</p></div>
+<div><div class="norm-control"><label for="scaleFactor">倍率 α <output id="scaleFactorv">−2.0</output></label><input id="scaleFactor" type="range" min="-3" max="3" step="0.5" value="-2"></div>
+<p id="scaleMath" class="norm-proof-formula" aria-live="polite">α = −2.0, x = (3,4)
+αx = (−6,−8)
+‖αx‖₂ = 10.000
+|−2| × ‖x‖₂ = 2 × 5 = 10.000 ✓</p>
+<p class="norm-proof-note">動画の ‖αx‖ = α‖x‖ は α ≥ 0 の場合です。負の倍率にも成り立つ正確な式は <b>‖αx‖ = |α|‖x‖</b> です。</p></div></div>
+</section>
+
+<section class="norm-proof-part" aria-labelledby="conv-title">
+<h3 id="conv-title">③ 2つを合わせると「凸性」が出てくる</h3>
+<p class="norm-formula">‖t x + (1−t)y‖ ≤ t‖x‖ + (1−t)‖y‖ （0 ≤ t ≤ 1）</p>
+<div class="norm-columns">
+<div><canvas id="convPlot" class="norm-canvas" width="580" height="340" aria-label="2点x,yを線形補間したベクトルのノルムと、両端のノルムを直線補間した値を比べるグラフ"></canvas>
+<p class="norm-caption">青い曲線＝途中のベクトルの実際のノルム。紫の破線＝端点のノルムを直線で結んだ値。青が紫より上に出ないか確かめましょう。</p></div>
+<div>
+<div class="norm-control"><label for="blend">x の割合 t <output id="tv">0.50</output></label><input id="blend" type="range" min="0" max="1" step="0.01" value="0.5"></div>
+<p class="norm-caption">t = 0 で y、t = 1 で x。途中は t x + (1−t)y の混合ベクトルです。</p>
+<p class="norm-proof-formula" id="convSteps" aria-live="polite">t = 0.50
+混合ベクトル z = (0.50, 2.50)
+‖z‖₂ = 2.550
+0.50×5 + 0.50×2.236 = 3.618
+2.550 ≤ 3.618 ✓</p>
+<div class="norm-result" id="convResult" aria-live="polite">実際のノルム 2.550 ≤ 端点の値の直線補間 3.618。この大小関係が凸性です。</div>
+</div></div>
+<div class="norm-snapshot"><b>式を1行ずつつなぐと：</b>
+<div class="norm-math-steps">‖t x + (1−t)y‖
+≤ ‖t x‖ + ‖(1−t)y‖　（三角不等式）
+= t‖x‖ + (1−t)‖y‖　（倍率の性質）</div></div>
+<p class="norm-proof-cap">tと(1−t)は0以上なので絶対値が外れます。これが「すべてのノルムは凸関数」である理由です。</p>
+</section>
+</section>
+<div class="norm-explain"><h3>初級：3つの法則がひとつにつながる</h3><p>「別々に測って足した値を超えない」ことと「倍率をかけると大きさも同じ割合で変わる」ことが合わさると、途中の値は両端を結ぶ線より上に出ません。これは<b>凸性</b>です。<b>連続性</b>（突然ジャンプしないこと）や<b>微分可能性</b>（傾きが決まること）とは別です。</p></div>
+<div class="norm-table-wrap"><table class="norm-table"><thead><tr><th>性質</th><th>意味</th><th>ノルムでは？</th></tr></thead><tbody>
+<tr><td>連続性</td><td>入力を少し動かすと、出力も少しだけ変わる</td><td>L1・L2・L∞はいずれも連続</td></tr>
+<tr><td>微分可能性</td><td>一点の傾きが一意に決まる</td><td>L1は成分0など、L2は原点、L∞は最大成分が入れ替わる所などで不可</td></tr>
+<tr><td>凸性</td><td>端点の値を直線補間した高さを超えない</td><td>すべてのノルムが凸</td></tr>
+</tbody></table></div>
+<details class="norm-advanced"><summary>上級：三角不等式・正の斉次性からの証明</summary><div>
+<p>ノルムは①正定値性、②絶対斉次性 ‖αx‖=|α|‖x‖、③三角不等式の3公理を満たします。このうち②③から凸性が従います。</p>
+<p class="norm-formula">‖t x + (1−t)y‖ ≤ ‖t x‖ + ‖(1−t)y‖ = t‖x‖+(1−t)‖y‖ （t∈[0,1]）</p>
+<p>tと1−tが非負のため |t|=t、|1−t|=1−t。さらに逆三角不等式 |‖x‖−‖y‖|≤‖x−y‖ からノルムの連続性が従います。</p>
+<p>なお、ノルムが凸でも、それをニューラルネットワークの重みに適用した損失関数全体が凸とは限りません。</p></div></details>
 </section>
 <section class="norm-exp" id="summary" aria-labelledby="summary-title">
 <div class="norm-exp-head"><span class="step">まとめ</span></div><h2 id="summary-title">どのノルムを使うかは、何を重視するか</h2>
 <div class="norm-mini-grid"><div><b class="c-orange">L1：誤差の総量</b>大きなズレを、その大きさに比例して罰する。中央値・MAE・L1正則化など。</div><div><b class="c-blue">L2：距離の大きさ</b>原点からの直線距離。L2²の形で使うと、大きなズレを強く罰する。</div><div><b class="c-purple">L∞：最大のズレ</b>一番ひどい誤差を重視。最大誤差の制限や最悪ケースの評価など。</div></div>
 <div class="norm-explain"><h3>確認問題</h3><p>誤差 (−3, 4) のとき、L1・L2・L∞はいくつ？　そして7つのデータ 10, 10, 10, 10, 10, 10, 60 に最も影響されにくい代表値の求め方は？</p>
 <details class="norm-advanced"><summary>答えと理由を表示</summary><div><p>L1 = |−3|+|4| = 7、L2 = √(9+16) = 5、L∞ = max(3,4) = 4。代表値はL1誤差の和を最小化する中央値10。対してL2²を最小化する平均値は120/7 ≈ 17.14です。</p></div></details></div></section>
-<div class="norm-end"><p><b>参考動画：</b>Steve Brunton, <a href="https://www.youtube.com/watch?v=41SnCWFtTnU" target="_blank" rel="noopener noreferrer">Norms are Convex（YouTube）</a>。動画で扱われる図形・凸性をもとに、ここでは独自の一般例と対話実験で解説しています。</p><p>データはすべて架空の例です。計算はブラウザ内で完結し、個人情報の入力やデータ送信は行いません。</p><p><a href="../index.html">← 機械学習トピックス一覧へ</a></p></div>
+<div class="norm-end"><p><b>参考動画：</b><a href="https://www.youtube.com/watch?v=41SnCWFtTnU" target="_blank" rel="noopener noreferrer">Steve Brunton「Norms are Convex」（YouTube）</a></p><p>データはすべて架空の例です。計算はブラウザ内で完結し、個人情報の入力やデータ送信は行いません。</p><p><a href="../index.html">← 機械学習トピックス一覧へ</a></p></div>
 </main>
 <footer class="footer"><span>家族のまなび帳<br>読んで、動かして、考える。</span><span><a href="../../../index.html">ホーム</a> · <a href="../index.html">機械学習</a></span></footer>
 <script>
@@ -235,6 +354,11 @@ function fillPolygon(c,pts,color){c.beginPath();pts.forEach(function(p,i){if(i)c
 let vx=3,vy=4;
 function updateVector(){vx=Number($('e1').value);vy=Number($('e2').value);$('e1v').textContent=fmt(vx,1)+' 分';$('e2v').textContent=fmt(vy,1)+' 分';
 const a=n2(vx,vy,'1'),b=n2(vx,vy,'2'),d=n2(vx,vy,'i');$('n1').textContent=fmt(a);$('n2').textContent=fmt(b);$('ni').textContent=fmt(d);
+const ax=Math.abs(vx),ay=Math.abs(vy),q1=vx*vx,q2=vy*vy;
+$('workedL1').textContent='‖e‖₁ = |'+fmt(vx,1)+'| + |'+fmt(vy,1)+'|\n= '+fmt(ax,1)+' + '+fmt(ay,1)+' = '+fmt(a);
+$('workedL2').textContent='‖e‖₂ = √(('+fmt(vx,1)+')² + ('+fmt(vy,1)+')²)\n= √('+fmt(q1,2)+' + '+fmt(q2,2)+')\n= √'+fmt(q1+q2,2)+' = '+fmt(b);
+$('workedLinf').textContent='‖e‖∞ = max(|'+fmt(vx,1)+'|, |'+fmt(vy,1)+'|)\n= max('+fmt(ax,1)+', '+fmt(ay,1)+') = '+fmt(d);
+
 $('vecResult').textContent='現在の誤差 ('+fmt(vx,1)+', '+fmt(vy,1)+')：L1 = '+fmt(a)+', L2 = '+fmt(b)+', L∞ = '+fmt(d)+'。';
 const o=ctx('vecPlot'),c=o.c,cx=290,cy=210,scale=30;axes(c,o.w,o.h,cx,cy,scale);
 [['i',colors.linf],['2',colors.l2],['1',colors.l1]].forEach(function(v){line(c,circleBoundary(cx,cy,scale,4,v[0]),v[1],3)});
@@ -403,22 +527,106 @@ label(c,'成分の二乗（0〜100）',o.w/2,292,'#52665e',15,'center');
 [[aa,'e₁²',colors.l1,72],[bb,'e₂²',colors.l2,157]].forEach(function(p){label(c,p[1],20,p[3]+27,p[2],20);c.fillStyle=p[2]+'20';c.fillRect(L,p[3],R-L,barH);c.fillStyle=p[2];c.fillRect(L,p[3],(R-L)*p[0]/max,barH);label(c,fmt(p[0],2),Math.min(R-8,L+10+(R-L)*p[0]/max),p[3]+28,colors.ink,16,'right')});
 }
 $('signal1').addEventListener('input',updateEnergy);$('signal2').addEventListener('input',updateEnergy);
-let cm='2';function updateConv(){const t=Number($('blend').value),A=[-3,2],B=[4,-1];
-const f=function(u){return n2(A[0]*(1-u)+B[0]*u,A[1]*(1-u)+B[1]*u,cm)};
-const actual=f(t),upper=(1-t)*f(0)+t*f(1);$('tv').textContent=fmt(t);
-const o=ctx('convPlot'),c=o.c,L=56,R=o.w-25,T=22,Bottom=o.h-52,max=7;const X=function(q){return L+(R-L)*q},Y=function(v){return Bottom-(Bottom-T)*v/max};
-for(let y=0;y<=6;y+=2){line(c,[[L,Y(y)],[R,Y(y)]],colors.grid,1);label(c,String(y),L-12,Y(y)+5,'#52665e',14,'right')}
+let cm='2';
+function proofVectors(){return {x:[Number($('proofX1').value),Number($('proofX2').value)],y:[Number($('proofY1').value),Number($('proofY2').value)]}}
+function pairText(v,d){return '('+fmt(v[0],d===undefined?1:d)+', '+fmt(v[1],d===undefined?1:d)+')'}
+function modeText(m){return m==='1'?'₁':m==='2'?'₂':'∞'}
+function normSteps(v,mode){
+const a=v[0],b=v[1],n=n2(a,b,mode),abs1=Math.abs(a),abs2=Math.abs(b);
+if(mode==='1')return '|'+fmt(a,1)+'| + |'+fmt(b,1)+'| = '+fmt(abs1,1)+' + '+fmt(abs2,1)+' = '+fmt(n,3);
+if(mode==='2')return '√(('+fmt(a,1)+')² + ('+fmt(b,1)+')²) = √'+fmt(a*a+b*b,2)+' = '+fmt(n,3);
+return 'max(|'+fmt(a,1)+'|, |'+fmt(b,1)+'|) = '+fmt(n,3);
+}
+function arrow(c,from,to,color,thickness,dashed){
+const dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy);
+if(len<1){dot(c,to[0],to[1],color,5);return}
+c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=thickness||3;c.setLineDash(dashed?[9,5]:[]);
+c.beginPath();c.moveTo(from[0],from[1]);c.lineTo(to[0],to[1]);c.stroke();c.setLineDash([]);
+const angle=Math.atan2(dy,dx),head=12;
+c.beginPath();c.moveTo(to[0],to[1]);c.lineTo(to[0]-head*Math.cos(angle-.47),to[1]-head*Math.sin(angle-.47));c.lineTo(to[0]-head*Math.cos(angle+.47),to[1]-head*Math.sin(angle+.47));c.closePath();c.fill();c.restore();
+}
+function makeMapper(o,points){
+const xs=points.map(function(p){return p[0]}),ys=points.map(function(p){return p[1]});
+const minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+const spanX=Math.max(2,maxX-minX+2),spanY=Math.max(2,maxY-minY+2);
+const scale=Math.min(37,(o.w-120)/spanX,(o.h-78)/spanY);
+const cx=o.w/2-(minX+maxX)*scale/2,cy=o.h/2+(minY+maxY)*scale/2;
+return function(p){return [cx+p[0]*scale,cy-p[1]*scale]}
+}
+function proofAxis(c,o,map){const a=map([0,0]);line(c,[[0,a[1]],[o.w,a[1]]],'#c4d3ca',1);line(c,[[a[0],0],[a[0],o.h]],'#c4d3ca',1);label(c,'O',Math.max(6,Math.min(o.w-25,a[0]+8)),Math.max(16,Math.min(o.h-10,a[1]+21)),'#5e766c',14)}
+function positionLabel(o,c,text,p,color){
+label(c,text,Math.max(12,Math.min(o.w-10,p[0]+9)),Math.max(20,Math.min(o.h-10,p[1]-13)),color,16,p[0]>o.w-125?'right':'left');
+}
+function drawTriangle(x,y){
+const sum=[x[0]+y[0],x[1]+y[1]],o=ctx('trianglePlot'),c=o.c,map=makeMapper(o,[[0,0],x,sum]);
+proofAxis(c,o,map);
+arrow(c,map([0,0]),map(x),colors.l2,3.5,false);
+arrow(c,map(x),map(sum),colors.l1,3.5,false);
+arrow(c,map([0,0]),map(sum),colors.linf,3.5,true);
+const xp=map(x),sp=map(sum);
+positionLabel(o,c,'x '+pairText(x,0),xp,colors.l2);
+positionLabel(o,c,'x+y '+pairText(sum,0),sp,colors.linf);
+const midpoint=[(xp[0]+sp[0])/2,(xp[1]+sp[1])/2];
+positionLabel(o,c,'y',midpoint,colors.l1);
+}
+function drawScale(x,alpha){
+const scaled=x.map(function(v){return alpha*v}),o=ctx('scalePlot'),c=o.c,map=makeMapper(o,[[0,0],x,scaled]);
+proofAxis(c,o,map);
+arrow(c,map([0,0]),map(x),colors.l2,3.5,false);
+arrow(c,map([0,0]),map(scaled),colors.linf,3.5,true);
+positionLabel(o,c,'x '+pairText(x,0),map(x),colors.l2);
+positionLabel(o,c,'αx '+pairText(scaled,1),map(scaled),colors.linf);
+}
+function updateProof(){
+const pts=proofVectors(),x=pts.x,y=pts.y,alpha=Number($('scaleFactor').value),sum=[x[0]+y[0],x[1]+y[1]];
+[['proofX1',x[0]],['proofX2',x[1]],['proofY1',y[0]],['proofY2',y[1]]].forEach(function(q){
+const value=q[1];$(q[0]+'v').textContent=value<0?'−'+Math.abs(value):String(value);
+});
+$('scaleFactorv').textContent=fmt(alpha,1).replace('-','−');
+const direct=n2(sum[0],sum[1],cm),xN=n2(x[0],x[1],cm),yN=n2(y[0],y[1],cm),via=xN+yN;
+const sign='‖x+y‖'+modeText(cm),tag='‖x‖'+modeText(cm)+' + ‖y‖'+modeText(cm);
+$('triangleMath').textContent='x+y = '+pairText(sum,1)+'\n'+sign+' = '+normSteps(sum,cm)+'\n'+tag+' = '+fmt(xN,3)+' + '+fmt(yN,3)+' = '+fmt(via,3)+'\n'+fmt(direct,3)+' ≤ '+fmt(via,3)+' ✓';
+$('triDirectBar').style.width=(via===0?0:Math.min(100,100*direct/via))+'%';
+$('triViaBar').style.width=(via===0?0:100)+'%';
+$('triDirectValue').textContent=fmt(direct,2);
+$('triViaValue').textContent=fmt(via,2);
+drawTriangle(x,y);
+const aX=x.map(function(v){return alpha*v}),scaledN=n2(aX[0],aX[1],cm),rhs=Math.abs(alpha)*xN;
+$('scaleMath').textContent='α = '+fmt(alpha,1)+'、x = '+pairText(x,1)+'\nαx = '+pairText(aX,1)+'\n‖αx‖'+modeText(cm)+' = '+normSteps(aX,cm)+'\n|α|×‖x‖'+modeText(cm)+' = '+fmt(Math.abs(alpha),1)+' × '+fmt(xN,3)+' = '+fmt(rhs,3)+' ✓';
+drawScale(x,alpha);
+updateConv();
+}
+function updateConv(){
+const t=Number($('blend').value),pts=proofVectors(),A=pts.x,B=pts.y;
+const z=function(u){return [A[0]*u+B[0]*(1-u),A[1]*u+B[1]*(1-u)]};
+const f=function(u){const v=z(u);return n2(v[0],v[1],cm)};
+const actual=f(t),nx=f(1),ny=f(0),upper=t*nx+(1-t)*ny,zNow=z(t);
+$('tv').textContent=fmt(t);
+const o=ctx('convPlot'),c=o.c,L=56,R=o.w-25,T=22,Bottom=o.h-52,max=Math.max(nx,ny,1)*1.22;
+const X=function(q){return L+(R-L)*q},Y=function(v){return Bottom-(Bottom-T)*v/max};
+for(let i=0;i<=4;i++){const y=max*i/4;line(c,[[L,Y(y)],[R,Y(y)]],colors.grid,1);label(c,fmt(y,y>6?1:2),L-10,Y(y)+4,'#52665e',13,'right')}
 line(c,[[L,T],[L,Bottom],[R,Bottom]],'#81978a',1.5);
 for(let u=0;u<=1.001;u+=.25)label(c,fmt(u,2),X(u),Bottom+22,'#52665e',13,'center');
-label(c,'A から B への割合 t',o.w/2,o.h-8,'#52665e',15,'center');
-line(c,[[X(0),Y(f(0))],[X(1),Y(f(1))]],colors.linf,2.7,[9,5]);
-line(c,Array.from({length:201},function(_,i){let q=i/200;return[X(q),Y(f(q))]}),colors.l2,4);
-line(c,[[X(t),Y(actual)],[X(t),Y(upper)]],colors.ink,1.6,[4,4]);dot(c,X(t),Y(actual),colors.l2,7);dot(c,X(t),Y(upper),colors.linf,5);
+label(c,'x の割合 t （0: y、1: x）',o.w/2,o.h-8,'#52665e',14,'center');
+line(c,[[X(0),Y(ny)],[X(1),Y(nx)]],colors.linf,2.7,[9,5]);
+line(c,Array.from({length:201},function(_,i){const q=i/200;return[X(q),Y(f(q))]}),colors.l2,4);
+line(c,[[X(t),Y(actual)],[X(t),Y(upper)]],colors.ink,1.6,[4,4]);
+dot(c,X(t),Y(actual),colors.l2,7);
+dot(c,X(t),Y(upper),colors.linf,5);
+$('convSteps').textContent='t = '+fmt(t)+'、(1−t) = '+fmt(1-t)+'\n混合ベクトル z = '+pairText(zNow,2)+'\n‖z‖'+modeText(cm)+' = '+fmt(actual,3)+'\n'+fmt(t)+'×'+fmt(nx,3)+' + '+fmt(1-t)+'×'+fmt(ny,3)+' = '+fmt(upper,3)+'\n'+fmt(actual,3)+' ≤ '+fmt(upper,3)+' ✓';
 $('convResult').textContent='実際のノルム '+fmt(actual,3)+' ≤ 端点の値の直線補間 '+fmt(upper,3)+'。 この大小関係が凸性です。';
 }
-document.querySelectorAll('[data-conv]').forEach(function(b){b.addEventListener('click',function(){cm=b.dataset.conv;pressButtons('[data-conv]','conv',cm);updateConv()})});
+document.querySelectorAll('[data-conv]').forEach(function(b){b.addEventListener('click',function(){cm=b.dataset.conv;pressButtons('[data-conv]','conv',cm);updateProof()})});
+document.querySelectorAll('#proofX1,#proofX2,#proofY1,#proofY2,#scaleFactor').forEach(function(x){x.addEventListener('input',updateProof)});
+document.querySelectorAll('[data-proof-preset]').forEach(function(btn){
+btn.addEventListener('click',function(){
+const v=btn.dataset.proofPreset.split(',').map(Number);
+['proofX1','proofX2','proofY1','proofY2'].forEach(function(id,i){$(id).value=v[i]});
+updateProof();
+});
+});
 $('blend').addEventListener('input',updateConv);
 let allOpen=false;$('toggleAdvanced').addEventListener('click',function(){allOpen=!allOpen;document.querySelectorAll('.norm-advanced').forEach(function(x){x.open=allOpen});$('toggleAdvanced').textContent=allOpen?'上級者向け解説をすべて閉じる':'上級者向け解説をすべて開く';$('toggleAdvanced').setAttribute('aria-expanded',String(allOpen))});
-updateVector();updateUnit();updateOut();updateEnergy();updateConv();
+updateVector();updateUnit();updateOut();updateEnergy();updateProof();
 })();
 </script></body></html>
