@@ -29,13 +29,86 @@ const {chromium} = require('playwright');
       await page.locator('#strip .frame:nth-child(3)').waitFor({state:'detached'});
       const area=await page.locator('#screen').boundingBox();
       assert(area.width>450 && area.height>270);
+      // Measure inside the line, independently of the editor's fill threshold.
+      const inkTest=await page.evaluate(()=>{
+        const c=paper(),g=c.getContext('2d');
+        g.strokeStyle='#25344c';g.lineWidth=14;g.lineJoin=g.lineCap='round';
+        g.beginPath();g.moveTo(505,122);
+        g.bezierCurveTo(410,67,279,150,272,295);
+        g.bezierCurveTo(262,390,320,502,471,505);
+        g.bezierCurveTo(635,510,691,408,681,295);
+        g.bezierCurveTo(669,190,600,75,464,108);g.stroke();
+        const before=g.getImageData(0,0,W,H),src=before.data;
+        const outside=new Uint8Array(W*H),q=[0];outside[0]=1;
+        for(let i=0;i<q.length;i++){
+          const j=q[i];
+          for(const k of [j-1,j+1,j-W,j+W]){
+            if(k<0||k>=W*H||outside[k]||src[k*4+3]===255)continue;
+            outside[k]=1;q.push(k);
+          }
+        }
+        let holes=0,leaks=0,damaged=0;
+        function compare(){
+          const a=g.getImageData(0,0,W,H).data;
+          for(let j=0;j<outside.length;j++){
+            const i=j*4;
+            if(!outside[j]&&a[i+3]!==255)holes++;
+            if(outside[j]&&a[i+3]!==src[i+3])leaks++;
+            if(src[i+3]===255&&(a[i]!==src[i]||a[i+1]!==src[i+1]||a[i+2]!==src[i+2]))damaged++;
+          }
+        }
+        paintRegion(c,{x:480,y:300},'#25344c');compare();
+        g.putImageData(before,0,0);
+        paintRegion(c,{x:480,y:300},'#f44950');compare();
+        const filled=g.getImageData(0,0,W,H);
+        // Simulate a project with the old semitransparent seam.
+        for(let j=0;j<outside.length;j++){
+          const i=j*4;
+          if(!outside[j]&&src[i+3]>36&&src[i+3]<255)filled.data.set(src.subarray(i,i+4),i);
+        }
+        g.putImageData(filled,0,0);paintRegion(c,{x:480,y:300},'#f44950');compare();
+        const picked=inkAt(c,{x:480,y:300});
+        // Recolour a hairline ring without retaining its first yellow matte.
+        const raw=paper(),rg=raw.getContext('2d');
+        rg.strokeStyle='#25344c';rg.lineWidth=1;rg.beginPath();rg.arc(180,180,94.25,0,Math.PI*2);rg.stroke();
+        const first=paper(raw);paintRegion(first,{x:180,y:180},'#ffcf38',raw);
+        const second=paper(first);paintRegion(second,{x:186,y:177},'#f44950',first);
+        const direct=paper(raw);paintRegion(direct,{x:186,y:177},'#f44950');
+        const clean=direct.toDataURL()===second.toDataURL();
+        raw.width=first.width=second.width=direct.width=0;
+        const forms=Object.keys(shapes);
+        const valid=forms.every(key=>{
+          g.clearRect(0,0,W,H);drawForm(g,key,{x:10,y:10},{x:115,y:90},true,false);
+          return g.getImageData(0,0,128,100).data.some(v=>v);
+        });
+        c.width=0;
+        return {holes,leaks,damaged,picked,valid,clean,count:forms.length};
+      });
+      assert.deepEqual(inkTest,{holes:0,leaks:0,damaged:0,picked:'#f44950',valid:true,clean:true,count:12});
+      await page.tap('#moreShapes');
+      await page.tap('#solid');
+      await page.tap('[data-form="star"]');
+      await page.locator('#shapes').waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>tool),'star');
+      await page.tap('[data-tool="pen"]');
       const cdp=await page.context().newCDPSession(page);
+      for(const [dx,dy] of [[0,0],[50,9],[100,-7],[160,0]]){
+        await cdp.send('Input.dispatchTouchEvent',{type:dx?'touchMove':'touchStart',touchPoints:[{x:area.x+60+dx,y:area.y+120+dy}]});
+      }
+      await page.locator('#hint').filter({hasText:'直線に整えたよ'}).waitFor({timeout:3500});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.locator('#undo:enabled').waitFor();
+      await page.tap('#undo');
+      await page.locator('#undo:disabled').waitFor();
       for(const [type,offset] of [['touchStart',0],['touchMove',40],['touchMove',80],['touchEnd',80]]){
         await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:area.x+80+offset,y:area.y+80}]});
       }
       const alpha=()=>page.evaluate(()=>cur().getContext('2d').getImageData(0,0,960,600).data.some(x=>x));
       assert(await alpha(),'drawing with a finger');
       await page.locator('#undo:enabled').waitFor();
+      // Chromium may suppress the first tap immediately after a synthetic high-speed swipe.
+      // Leave time to lift the finger and move from the paper to the timeline.
+      await page.waitForTimeout(350);
       await page.tap('#blank');
       await page.locator('#strip .frame.on:nth-child(2)').waitFor();
       assert(!await alpha(),'onion skin is separate');
