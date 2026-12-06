@@ -274,11 +274,11 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   await side.locator('[href="#observations-title"]').click();
   assert.equal(new URL(desktop.url()).hash,'#observations-title');
   assert.equal(await desktop.locator('#experiment-3').evaluate(el=>el.open),true,'Nested link opens a closed chapter');
+  const position=await side.evaluate(el=>el.getBoundingClientRect().top);
+  assert(position>=43&&position<=90,'Left contents should remain sticky in chapter 03: '+position);
   await side.locator('[href="#summary"]').click();
   assert.equal(new URL(desktop.url()).hash,'#summary');
   assert(await desktop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow with left sidebar');
-  const position=await side.evaluate(el=>el.getBoundingClientRect().top);
-  assert(position>=43&&position<=90,'Left contents should remain sticky: '+position);
   await desktop.close();
 
   // At phone/tablet widths, the existing top navigation remains available.
