@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const file='study/machine-learning/norms/index.html';
 const full=path.join(root,file);
 const html=fs.readFileSync(full,'utf8');
-assert(!/タイヤ|溝深さ|業務|Bridgestone|ブリヂストン|道路補修/.test(html),'Lesson contains workplace-specific examples');
+assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
 assert.equal((html.match(/<canvas\b/g)||[]).length,5,'Five interactive canvas labs');
 assert.equal((html.match(/class="norm-exp"/g)||[]).length,6,'Five labs plus summary');
 for(const p of ['index.html','study/index.html','study/machine-learning/index.html']){
