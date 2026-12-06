@@ -522,6 +522,16 @@ function fillPolygon(c,pts,color){c.beginPath();pts.forEach(function(p,i){if(i)c
 let vx=3,vy=4;
 function updateVector(){vx=Number($('e1').value);vy=Number($('e2').value);$('e1v').textContent=fmt(vx,1)+' 分';$('e2v').textContent=fmt(vy,1)+' 分';
 const a=n2(vx,vy,'1'),b=n2(vx,vy,'2'),d=n2(vx,vy,'i');$('n1').textContent=fmt(a);$('n2').textContent=fmt(b);$('ni').textContent=fmt(d);
+
+[['vecInput1',vx],['vecInput2',vy]].forEach(function(q){const input=$(q[0]);if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}});
+$('vecAbs1').textContent=fmt(Math.abs(vx),1);
+$('vecAbs2').textContent=fmt(Math.abs(vy),1);
+$('vecSq1').textContent=fmt(vx*vx);
+$('vecSq2').textContent=fmt(vy*vy);
+$('vecTotalAbs').textContent=fmt(a,1);
+$('vecTotalSq').textContent=fmt(vx*vx+vy*vy);
+$('vecTableNote').textContent='L1 = '+fmt(a)+' ／ L2 = √'+fmt(vx*vx+vy*vy)+' = '+fmt(b)+' ／ L∞ = max('+fmt(Math.abs(vx),1)+', '+fmt(Math.abs(vy),1)+') = '+fmt(d);
+
 const ax=Math.abs(vx),ay=Math.abs(vy),q1=vx*vx,q2=vy*vy;
 $('workedL1').textContent='‖e‖₁ = |'+fmt(vx,1)+'| + |'+fmt(vy,1)+'|\n= '+fmt(ax,1)+' + '+fmt(ay,1)+' = '+fmt(a);
 $('workedL2').textContent='‖e‖₂ = √(('+fmt(vx,1)+')² + ('+fmt(vy,1)+')²)\n= √('+fmt(q1,2)+' + '+fmt(q2,2)+')\n= √'+fmt(q1+q2,2)+' = '+fmt(b);
@@ -545,6 +555,15 @@ const deg=Number($('angle').value),t=deg*Math.PI/180,r=radius(t,um),x=r*Math.cos
 $('angv').textContent=deg+'°';line(c,[[cx,cy],[cx+scale*x,cy-scale*y]],'#69847b',2,[5,4]);dot(c,cx+scale*x,cy-scale*y,colors.ink,8);
 label(c,'x = '+fmt(x,2)+', y = '+fmt(y,2),16,o.h-15,colors.ink,17);
 const info=um==='1'?'|x|+|y|=1。片方が増えたらもう片方を減らすので、ひし形。':um==='2'?'x²+y²=1。原点からの普通の距離が1なので円。':'max(|x|,|y|)=1。一方が±1のとき、他方が−1〜1の範囲で動けるので正方形。';
+
+const absX=Math.abs(x),absY=Math.abs(y);
+$('unitCoords').textContent='現在の点：x = '+fmt(x,3)+'、y = '+fmt(y,3)+'（内部では丸め前の値で計算）';
+$('unitCalcL1').textContent='|'+fmt(x,3)+'| + |'+fmt(y,3)+'|';
+$('unitCalcL2').textContent='√(('+fmt(x,3)+')² + ('+fmt(y,3)+')²)';
+$('unitCalcLinf').textContent='max(|'+fmt(x,3)+'|, |'+fmt(y,3)+'|)';
+[['1','unitValL1'],['2','unitValL2'],['i','unitValLinf']].forEach(function(q){$(q[1]).textContent=fmt(n2(x,y,q[0]),3)});
+document.querySelectorAll('#unitTable tbody tr[data-unit-row]').forEach(function(row){row.classList.toggle('norm-compare-strong',row.dataset.unitRow===um)});
+$('unitTableNote').textContent='現在の'+(um==='1'?'L1':um==='2'?'L2':'L∞')+' = '+fmt(n2(x,y,um),3)+'。選択中の尺度だけが1の境界にあります。';
 $('shapeResult').textContent=info+' 現在のノルム = '+fmt(n2(x,y,um),3)+'。'}
 function pressButtons(selector,attr,value){document.querySelectorAll(selector).forEach(function(b){const on=b.dataset[attr]===value;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))})}
 document.querySelectorAll('[data-unit]').forEach(function(b){b.addEventListener('click',function(){um=b.dataset.unit;pressButtons('[data-unit]','unit',um);updateUnit()})});
@@ -689,6 +708,19 @@ function updateEnergy(){const a=Number($('signal1').value),b=Number($('signal2')
 $('sig1v').textContent=fmt(a,1);$('sig2v').textContent=fmt(b,1);
 $('eng1').textContent=fmt(Math.abs(a)+Math.abs(b));$('eng2').textContent=fmt(Math.hypot(a,b));$('engsq').textContent=fmt(aa+bb);
 $('energyFormula').textContent='('+fmt(a,1)+')² + ('+fmt(b,1)+')² = '+fmt(aa+bb,2);
+
+[['energyInput1',a],['energyInput2',b]].forEach(function(q){const input=$(q[0]);if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}});
+$('energyAbs1').textContent=fmt(Math.abs(a),1);
+$('energyAbs2').textContent=fmt(Math.abs(b),1);
+$('energySq1').textContent=fmt(aa);
+$('energySq2').textContent=fmt(bb);
+$('energyTotalAbs').textContent=fmt(Math.abs(a)+Math.abs(b),1);
+$('energyTotalSq').textContent=fmt(aa+bb);
+$('energyShare1').textContent=aa+bb>0?fmt(aa/(aa+bb)*100,1)+'%':'—';
+$('energyShare2').textContent=aa+bb>0?fmt(bb/(aa+bb)*100,1)+'%':'—';
+$('energyTotalShare').textContent=aa+bb>0?'100%':'—';
+$('energyTableNote').textContent='L1 = '+fmt(Math.abs(a)+Math.abs(b))+' ／ L2 = √'+fmt(aa+bb)+' = '+fmt(Math.hypot(a,b))+' ／ L2² = '+fmt(aa+bb)+(aa+bb===0?'。両方0なので寄与率は定義できません。':'。');
+
 const o=ctx('energyPlot'),c=o.c,L=112,R=o.w-34,max=100,barH=45;
 for(let i=0;i<=100;i+=20){const x=L+(R-L)*i/max;line(c,[[x,34],[x,240]],colors.grid,1);label(c,String(i),x,262,'#52665e',14,'center')}
 label(c,'成分の二乗（0〜100）',o.w/2,292,'#52665e',15,'center');
@@ -782,6 +814,22 @@ line(c,[[X(t),Y(actual)],[X(t),Y(upper)]],colors.ink,1.6,[4,4]);
 dot(c,X(t),Y(actual),colors.l2,7);
 dot(c,X(t),Y(upper),colors.linf,5);
 $('convSteps').textContent='t = '+fmt(t)+'、(1−t) = '+fmt(1-t)+'\n混合ベクトル z = '+pairText(zNow,2)+'\n‖z‖'+modeText(cm)+' = '+fmt(actual,3)+'\n'+fmt(t)+'×'+fmt(nx,3)+' + '+fmt(1-t)+'×'+fmt(ny,3)+' = '+fmt(upper,3)+'\n'+fmt(actual,3)+' ≤ '+fmt(upper,3)+' ✓';
+
+const alpha=Number($('scaleFactor').value),proofRows={
+x:A,
+y:B,
+sum:[A[0]+B[0],A[1]+B[1]],
+scaled:A.map(function(v){return v*alpha}),
+mixed:zNow
+};
+document.querySelectorAll('#proofTable tbody tr[data-proof-row]').forEach(function(row){
+const v=proofRows[row.dataset.proofRow],cells=row.cells;
+cells[1].textContent=fmt(v[0],2);
+cells[2].textContent=fmt(v[1],2);
+[['1',3],['2',4],['i',5]].forEach(function(q){cells[q[1]].textContent=fmt(n2(v[0],v[1],q[0]),3)});
+});
+document.querySelectorAll('#proofTable [data-proof-mode]').forEach(function(cell){cell.classList.toggle('norm-compare-strong',cell.dataset.proofMode===cm)});
+$('proofTableNote').textContent='選択中の'+(cm==='1'?'L1':cm==='2'?'L2':'L∞')+'：‖x+y‖ = '+fmt(n2(proofRows.sum[0],proofRows.sum[1],cm),3)+' ≤ ‖x‖+‖y‖ = '+fmt(n2(A[0],A[1],cm)+n2(B[0],B[1],cm),3)+'。';
 $('convResult').textContent='実際のノルム '+fmt(actual,3)+' ≤ 端点の値の直線補間 '+fmt(upper,3)+'。 この大小関係が凸性です。';
 }
 document.querySelectorAll('[data-conv]').forEach(function(b){b.addEventListener('click',function(){cm=b.dataset.conv;pressButtons('[data-conv]','conv',cm);updateProof()})});
@@ -794,7 +842,72 @@ updateProof();
 });
 });
 $('blend').addEventListener('input',updateConv);
+
+function linkNumericControl(inputId,rangeId,minimum,maximum,step,refresh){
+const el=$(inputId),slider=$(rangeId);
+function valid(){
+const raw=el.value.trim();
+if(raw==='')return null;
+const number=Number(raw);
+if(!Number.isFinite(number)||number<minimum||number>maximum||Math.abs(number/step-Math.round(number/step))>1e-8)return null;
+return number;
+}
+el.addEventListener('input',function(){
+const number=valid();
+if(number===null){el.setAttribute('aria-invalid','true');return}
+el.removeAttribute('aria-invalid');slider.value=String(number);refresh();
+});
+function confirmValue(){
+const number=valid();
+if(number===null){el.value=fmt(Number(slider.value),1);el.removeAttribute('aria-invalid');return}
+el.value=fmt(number,1);slider.value=String(number);el.removeAttribute('aria-invalid');refresh();
+}
+el.addEventListener('change',confirmValue);
+el.addEventListener('blur',confirmValue);
+}
+linkNumericControl('vecInput1','e1',-6,6,.5,updateVector);
+linkNumericControl('vecInput2','e2',-6,6,.5,updateVector);
+linkNumericControl('energyInput1','signal1',-10,10,.5,updateEnergy);
+linkNumericControl('energyInput2','signal2',-10,10,.5,updateEnergy);
 let allOpen=false;$('toggleAdvanced').addEventListener('click',function(){allOpen=!allOpen;document.querySelectorAll('.norm-advanced').forEach(function(x){x.open=allOpen});$('toggleAdvanced').textContent=allOpen?'上級者向け解説をすべて閉じる':'上級者向け解説をすべて開く';$('toggleAdvanced').setAttribute('aria-expanded',String(allOpen))});
+
+const labDetails=Array.from(document.querySelectorAll('details.norm-fold'));
+const navigationIds=['overview','experiment-1','experiment-2','experiment-3','experiment-4','experiment-5','summary'];
+function showTarget(id){
+if(!navigationIds.includes(id)){
+const child=$(id);if(child){const parent=child.closest('details.norm-fold');if(parent)parent.open=true}
+return;
+}
+const target=$(id);
+if(!target)return;
+if(target.classList.contains('norm-fold'))target.open=true;
+document.querySelectorAll('[data-norm-nav]').forEach(function(link){
+const active=link.dataset.normNav===id;
+link.classList.toggle('active',active);
+if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+});
+$('normJump').value=id;
+}
+document.querySelectorAll('a[href^="#"]').forEach(function(anchor){
+const raw=anchor.getAttribute('href'),id=raw.slice(1);
+if(!navigationIds.includes(id))return;
+anchor.addEventListener('click',function(event){
+showTarget(id);
+if(location.hash===raw){event.preventDefault();$(id).scrollIntoView({block:'start',behavior:'smooth'})}
+});
+});
+$('normJump').addEventListener('change',function(){
+const id=this.value;showTarget(id);
+if(location.hash==='#'+id)$(id).scrollIntoView({block:'start'});
+else location.hash=id;
+});
+$('expandAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=true})});
+$('collapseAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=false});});
+window.addEventListener('hashchange',function(){showTarget(location.hash.slice(1))});
+if(location.hash){
+showTarget(decodeURIComponent(location.hash.slice(1)));
+}
+
 updateVector();updateUnit();updateOut();updateEnergy();updateProof();
 })();
 </script></body></html>
