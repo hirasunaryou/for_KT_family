@@ -45,6 +45,13 @@ const {chromium} = require('playwright');
       await page.tap('#dismiss');
       assert.equal(await page.evaluate(()=>plan.on),false);
       await page.tap('#gameBtn');
+      const velocity=page.locator('[data-command="control"] input');
+      for (const value of ['15','10']) {
+        await velocity.fill(value);await velocity.blur();
+        await page.tap('#gStep');await page.tap('#gKeys [data-key="right"]');await page.tap('#gStep');
+        assert.equal((await page.innerText('#gXY')).split('　')[0],'x '+value);
+        await page.tap('#gReset');
+      }
       await page.tap('#gStep');
       assert.match(await page.getAttribute('#gStage','aria-label'),/1コマ目/);
       await page.tap('#gKeys [data-key="right"]');
