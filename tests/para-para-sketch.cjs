@@ -68,15 +68,23 @@ const {chromium} = require('playwright');
         }
         g.putImageData(filled,0,0);paintRegion(c,{x:480,y:300},'#f44950');compare();
         const picked=inkAt(c,{x:480,y:300});
+        // Recolour a hairline ring without retaining its first yellow matte.
+        const raw=paper(),rg=raw.getContext('2d');
+        rg.strokeStyle='#25344c';rg.lineWidth=1;rg.beginPath();rg.arc(180,180,94.25,0,Math.PI*2);rg.stroke();
+        const first=paper(raw);paintRegion(first,{x:180,y:180},'#ffcf38',raw);
+        const second=paper(first);paintRegion(second,{x:186,y:177},'#f44950',first);
+        const direct=paper(raw);paintRegion(direct,{x:186,y:177},'#f44950');
+        const clean=direct.toDataURL()===second.toDataURL();
+        raw.width=first.width=second.width=direct.width=0;
         const forms=Object.keys(shapes);
         const valid=forms.every(key=>{
           g.clearRect(0,0,W,H);drawForm(g,key,{x:10,y:10},{x:115,y:90},true,false);
           return g.getImageData(0,0,128,100).data.some(v=>v);
         });
         c.width=0;
-        return {holes,leaks,damaged,picked,valid,count:forms.length};
+        return {holes,leaks,damaged,picked,valid,clean,count:forms.length};
       });
-      assert.deepEqual(inkTest,{holes:0,leaks:0,damaged:0,picked:'#f44950',valid:true,count:12});
+      assert.deepEqual(inkTest,{holes:0,leaks:0,damaged:0,picked:'#f44950',valid:true,clean:true,count:12});
       await page.tap('#moreShapes');
       await page.tap('#solid');
       await page.tap('[data-form="star"]');
