@@ -91,22 +91,24 @@ const {chromium} = require('playwright');
       await page.locator('#shapes').waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>tool),'star');
       await page.tap('[data-tool="pen"]');
-      const pen=await page.context().newCDPSession(page);
+      const cdp=await page.context().newCDPSession(page);
       for(const [dx,dy] of [[0,0],[50,9],[100,-7],[160,0]]){
-        await pen.send('Input.dispatchTouchEvent',{type:dx?'touchMove':'touchStart',touchPoints:[{x:area.x+60+dx,y:area.y+120+dy}]});
+        await cdp.send('Input.dispatchTouchEvent',{type:dx?'touchMove':'touchStart',touchPoints:[{x:area.x+60+dx,y:area.y+120+dy}]});
       }
       await page.locator('#hint').filter({hasText:'直線に整えたよ'}).waitFor({timeout:3500});
-      await pen.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await page.locator('#undo:enabled').waitFor();
       await page.tap('#undo');
       await page.locator('#undo:disabled').waitFor();
-      const cdp=await page.context().newCDPSession(page);
       for(const [type,offset] of [['touchStart',0],['touchMove',40],['touchMove',80],['touchEnd',80]]){
         await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:area.x+80+offset,y:area.y+80}]});
       }
       const alpha=()=>page.evaluate(()=>cur().getContext('2d').getImageData(0,0,960,600).data.some(x=>x));
       assert(await alpha(),'drawing with a finger');
       await page.locator('#undo:enabled').waitFor();
+      // Chromium may suppress the first tap immediately after a synthetic high-speed swipe.
+      // Leave time to lift the finger and move from the paper to the timeline.
+      await page.waitForTimeout(350);
       await page.tap('#blank');
       await page.locator('#strip .frame.on:nth-child(2)').waitFor();
       assert(!await alpha(),'onion skin is separate');
