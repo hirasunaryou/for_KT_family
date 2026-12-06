@@ -179,6 +179,11 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media print{.norm-jumpbar,.norm-overview-actions{display:none}.norm-overview-card{break-inside:avoid}.norm-fold{break-inside:auto;overflow:visible}.norm-fold-summary{display:none}.norm-fold .norm-exp-inside{display:block!important}}
 
 
+.norm-shape-mobile-nav{display:none;gap:6px;margin:10px 0}
+.norm-shape-mobile-nav button{padding:8px 10px;min-height:40px;font-size:12px;border-radius:8px;border:1px solid #bdd0c3;background:white;color:#31584a}
+.norm-shape-mobile-nav button[aria-pressed="true"]{background:#285c50;color:white}
+@media(max-width:600px){.norm-shape-mobile-nav{display:flex;flex-wrap:wrap}}
+
 /* Experiment 01: all three level sets pass through the same live data point. */
 .norm-shape-teach{border:1px solid #bfdbce;border-left:4px solid #285c50;background:#edf5ee;border-radius:12px;padding:15px 18px;margin:18px 0}
 .norm-shape-teach strong{font-size:16px;color:#25493c}
@@ -290,6 +295,11 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <button type="button" data-preset="2.5,2.5">(2.5, 2.5)</button>
 <button type="button" data-preset="-3,4">(−3, 4)</button>
 <button type="button" data-preset="0,0">(0, 0)</button>
+</div>
+<div class="norm-shape-mobile-nav" role="group" aria-label="図形を切り替える">
+<button type="button" data-shape-nav="0" aria-pressed="true">L1 ひし形</button>
+<button type="button" data-shape-nav="1" aria-pressed="false">L2 円</button>
+<button type="button" data-shape-nav="2" aria-pressed="false">L∞ 正方形</button>
 </div>
 <div class="norm-shape-triptych" aria-label="同じ誤差点を3種類のノルムの輪郭で比較">
 <figure class="norm-shape-panel">
@@ -657,6 +667,14 @@ function setVector(x,y){$('e1').value=x;$('e2').value=y;updateVector()}
 document.querySelectorAll('[data-preset]').forEach(function(btn){
  btn.addEventListener('click',function(){
  const v=btn.dataset.preset.split(',').map(Number);setVector(v[0],v[1]);
+ });
+});
+document.querySelectorAll('[data-shape-nav]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  const index=Number(btn.dataset.shapeNav),container=document.querySelector('.norm-shape-triptych'),item=container.children[index];
+  if(!item)return;
+  container.scrollTo({left:item.offsetLeft-container.offsetLeft,behavior:'smooth'});
+  document.querySelectorAll('[data-shape-nav]').forEach(function(b){b.setAttribute('aria-pressed',String(b===btn))});
  });
 });
 Object.keys(vectorCanvasIds).forEach(function(mode){
