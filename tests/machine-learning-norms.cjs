@@ -1,0 +1,77 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..');
+const file='study/machine-learning/norms/index.html';
+const full=path.join(root,file);
+const html=fs.readFileSync(full,'utf8');
+assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
+assert.equal((html.match(/<canvas\b/g)||[]).length,5,'Five interactive canvas labs');
+assert.equal((html.match(/class="norm-exp"/g)||[]).length,6,'Five labs plus summary');
+for(const p of ['index.html','study/index.html','study/machine-learning/index.html']){
+  assert(fs.readFileSync(path.join(root,p),'utf8').includes('machine-learning'),'Missing navigation: '+p);
+}
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({reducedMotion:'reduce'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  for(const width of [360,390,1024]){
+   await page.setViewportSize({width,height:850});
+   await page.goto(pathToFileURL(full).href);
+   assert(await page.locator('h1').innerText().then(s=>s.includes('L1・L2・L∞')));
+   assert.equal(await page.locator('#n1').innerText(),'7.00');
+   assert.equal(await page.locator('#n2').innerText(),'5.00');
+   assert.equal(await page.locator('#ni').innerText(),'4.00');
+   await page.locator('[data-preset="0,5"]').click();
+   assert.equal(await page.locator('#n1').innerText(),'5.00');
+   assert.equal(await page.locator('#n2').innerText(),'5.00');
+   assert.equal(await page.locator('#ni').innerText(),'5.00');
+   await page.locator('[data-preset="-3,4"]').click();
+   assert.equal(await page.locator('#n1').innerText(),'7.00');
+   assert.equal(await page.locator('#n2').innerText(),'5.00');
+   assert.equal(await page.locator('#ni').innerText(),'4.00');
+   await page.locator('[data-unit="2"]').click();
+   assert.match(await page.locator('#shapeResult').innerText(),/x²\+y²=1/);
+   await page.locator('[data-unit="i"]').click();
+   assert.match(await page.locator('#shapeResult').innerText(),/正方形/);
+   async function range(id,v){await page.locator('#'+id).evaluate((el,val)=>{el.value=String(val);el.dispatchEvent(new Event('input',{bubbles:true}))},v)}
+   await range('outlier',60);
+   assert.equal(await page.locator('#median').innerText(),'10.00');
+   assert.equal(await page.locator('#mean').innerText(),'17.14');
+   assert.equal(await page.locator('#midrange').innerText(),'35.00');
+   await page.locator('[data-loss="i"]').click();
+   await range('guess',35);
+   assert.match(await page.locator('#outResult').innerText(),/損失 25.00/);
+   await range('signal1',6);await range('signal2',8);
+   assert.equal(await page.locator('#eng1').innerText(),'14.00');
+   assert.equal(await page.locator('#eng2').innerText(),'10.00');
+   assert.equal(await page.locator('#engsq').innerText(),'100.00');
+   for(const mode of ['1','2','i']){
+    await page.locator('[data-conv="'+mode+'"]').click();
+    for(const t of [0,.25,.5,.75,1]){
+     await range('blend',t);
+     const text=await page.locator('#convResult').innerText();
+     const m=text.match(/実際のノルム ([\d.]+) ≤ 端点の値の直線補間 ([\d.]+)/);
+     assert(m,text);assert(Number(m[1])<=Number(m[2])+0.002,text);
+    }
+   }
+   const details=page.locator('.norm-advanced');
+   assert.equal(await details.count(),6);
+   await page.locator('#toggleAdvanced').click();
+   assert.equal(await page.locator('.norm-advanced[open]').count(),6);
+   await page.locator('#toggleAdvanced').click();
+   assert.equal(await page.locator('.norm-advanced[open]').count(),0);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width);
+  }
+  const nojs=await browser.newPage({javaScriptEnabled:false});
+  await nojs.goto(pathToFileURL(full).href);
+  assert(await nojs.locator('#summary').isVisible());
+  assert(await nojs.locator('.site-return-nav').isVisible());
+  await nojs.close();
+  assert.deepEqual(errors,[]);
+  console.log('PASS machine-learning norms: general examples, 5 experiments, numerical checks, 3 screen widths, convexity, accessible links and no-JS content');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

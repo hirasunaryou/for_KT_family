@@ -30,6 +30,8 @@
 | `index.html` | 家族全体の入口・おすすめ教材 |
 | `ai-development/index.html` | AI開発のプロンプト・AGENTS.mdを探してコピーするメモ帳 |
 | `study/index.html` | 勉強の入口・教科一覧 |
+| `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
+| `study/machine-learning/norms/index.html` | L1・L2・L∞ の5つの対話実験と初級・上級解説 |
 | `study/math/index.html` | 数学の単元一覧 |
 | `study/math/square-roots/index.html` | 平方根の教材 |
 | `study/math/quadratic-functions/index.html` | 二次関数の教材 |
