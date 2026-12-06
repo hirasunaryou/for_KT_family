@@ -1119,10 +1119,76 @@ $('observationStatus').textContent='';
 updateOut();
 });
 $('guess').addEventListener('input',updateOut);
+
+let energyCase='motion';
+function physicalEnergyAmount(q,mode){return mode==='spring'?q*0.01:q}
+function physicalEnergyFormat(amount,mode){return fmt(amount,mode==='spring'?3:2)+' J'}
+function updatePhysicalEnergy(a,b){
+const q=a*a+b*b,velocity=Math.hypot(a,b),kEnergy=physicalEnergyAmount(q,'motion'),
+ springEnergy=physicalEnergyAmount(q,'spring'),electricEnergy=physicalEnergyAmount(q,'electric');
+$('physicalExampleValues').textContent='('+fmt(a,1)+', '+fmt(b,1)+')';
+$('energyMotionValue').textContent=physicalEnergyFormat(kEnergy,'motion');
+$('energySpringValue').textContent=physicalEnergyFormat(springEnergy,'spring');
+$('energyElectricValue').textContent=physicalEnergyFormat(electricEnergy,'electric');
+const presets={
+motion:{
+subtitle:'例①｜運動エネルギー',
+title:'動く物体を止めるには、仕事が必要',
+story:'2kgの物体が横・縦にそれぞれ '+fmt(a,1)+'、'+fmt(b,1)+' m/s で動くと、合計の速さは '+fmt(velocity,2)+' m/s。これを止めるには、運動エネルギーと同じだけの仕事が必要です。',
+formula:'K = ½ × 2kg × [('+fmt(a,1)+' m/s)² + ('+fmt(b,1)+' m/s)²] = '+physicalEnergyFormat(kEnergy,'motion'),
+why:'なぜ二乗？ F=ma と仕事 W=F×距離、速度と距離の関係をつなぐと K=½mv² が導かれるからです。速く動くほど停止に必要な仕事が大きくなります。'
+},
+spring:{
+subtitle:'例②｜バネの弾性エネルギー',
+title:'伸ばすほど、さらに大きな力が必要',
+story:'同じ硬さ k=200 N/m の独立したバネ2本を '+fmt(a,1)+' cm と '+fmt(b,1)+' cm 伸縮させます。負の値は縮める向きを表します。',
+formula:'U = ½ × 200N/m × [('+fmt(a/100,3)+'m)² + ('+fmt(b/100,3)+'m)²] = '+physicalEnergyFormat(springEnergy,'spring'),
+why:'なぜ二乗？ 引く力が F=kx と増えていきます。伸びxまでにした仕事は「力と距離のグラフの三角形の面積」で、½×x×kx=½kx²になるからです。'
+},
+electric:{
+subtitle:'例③｜抵抗で生まれる熱エネルギー',
+title:'電圧の二乗が電力に変わる',
+story:'1Ω の抵抗に、はじめの1秒は '+fmt(a,1)+'V、次の1秒は '+fmt(b,1)+'V を加えます。それぞれ一定電圧とする理想的な例です。',
+formula:'E = (1s / 1Ω) × [('+fmt(a,1)+'V)² + ('+fmt(b,1)+'V)²] = '+physicalEnergyFormat(electricEnergy,'electric'),
+why:'なぜ二乗？ 電力 P=VI と電流 I=V/R を合わせると P=V²/R。電力を時間にわたって足すとエネルギー（熱量）になるからです。'
+}};
+const content=presets[energyCase];
+$('energyCaseSubtitle').textContent=content.subtitle;
+$('energyCaseTitle').textContent=content.title;
+$('energyCaseStory').textContent=content.story;
+$('energyCaseFormula').textContent=content.formula;
+$('energyCaseValue').textContent=physicalEnergyFormat(physicalEnergyAmount(q,energyCase),energyCase);
+$('energyCaseWhy').textContent=content.why;
+$('energyNow').textContent=physicalEnergyFormat(physicalEnergyAmount(q,energyCase),energyCase);
+$('energyTwice').textContent=physicalEnergyFormat(physicalEnergyAmount(q*4,energyCase),energyCase);
+document.querySelectorAll('[data-energy-visual]').forEach(function(figure){figure.hidden=figure.dataset.energyVisual!==energyCase});
+document.querySelectorAll('[data-energy-case]').forEach(function(button){
+button.setAttribute('aria-pressed',String(button.dataset.energyCase===energyCase));
+});
+document.querySelectorAll('[data-energy-row]').forEach(function(row){
+row.classList.toggle('energy-focused',row.dataset.energyRow===energyCase);
+});
+}
+document.querySelectorAll('[data-energy-case]').forEach(function(button){
+button.addEventListener('click',function(){
+energyCase=button.dataset.energyCase;
+updatePhysicalEnergy(Number($('signal1').value),Number($('signal2').value));
+});
+});
+document.querySelectorAll('[data-energy-preset]').forEach(function(button){
+button.addEventListener('click',function(){
+const vals=button.dataset.energyPreset==='double'?[6,8]:[3,4];
+$('signal1').value=String(vals[0]);
+$('signal2').value=String(vals[1]);
+updateEnergy();
+});
+});
+
 function updateEnergy(){const a=Number($('signal1').value),b=Number($('signal2').value),aa=a*a,bb=b*b;
 $('sig1v').textContent=fmt(a,1);$('sig2v').textContent=fmt(b,1);
 $('eng1').textContent=fmt(Math.abs(a)+Math.abs(b));$('eng2').textContent=fmt(Math.hypot(a,b));$('engsq').textContent=fmt(aa+bb);
 $('energyFormula').textContent='('+fmt(a,1)+')² + ('+fmt(b,1)+')² = '+fmt(aa+bb,2);
+updatePhysicalEnergy(a,b);
 
 [['energyInput1',a],['energyInput2',b]].forEach(function(q){const input=$(q[0]);if(document.activeElement!==input){input.value=fmt(q[1],1);input.removeAttribute('aria-invalid')}});
 $('energyAbs1').textContent=fmt(Math.abs(a),1);
