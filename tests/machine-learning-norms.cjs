@@ -104,6 +104,7 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#vecPlot2').getAttribute('data-level'),'5.852350');
    assert.equal(await page.locator('#vecPloti').getAttribute('data-level'),'5.500000');
    assert.match(await page.locator('#vecPointLabel').innerText(),/2\.0, -5\.5/);
+   assert.equal(await page.locator('#workedCurrentPoint').innerText(),'(2.0, -5.5)');
    await page.locator('[data-preset="0,0"]').click();
    for(const id of ['#vecShapeR1','#vecShapeR2','#vecShapeRi'])assert.equal(await page.locator(id).innerText(),'0.00');
    await page.locator('[data-preset="3,4"]').click();
