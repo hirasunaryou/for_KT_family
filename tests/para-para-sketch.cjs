@@ -25,6 +25,25 @@ const {chromium} = require('playwright');
       await page.waitForSelector('.frame.on');
       assert.equal(await page.locator('#strip .frame:not(#plusFrame)').count(),10);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      // Playback scripts leave frame canvases alone. Test a 12-frame cut with a 10-frame loop.
+      assert.deepEqual(await page.evaluate(()=>{
+        const p=safePlan({on:true,loop:false,rows:[
+          {kind:'range',from:1,to:10,times:3},{kind:'all',times:1}]});
+        const result=sequence(p,12).map(v=>v.n+1);
+        p.skip=2;p.rows[0].from=10;p.rows[0].to=1;
+        return [result,sequence(p,12).map(v=>v.n+1)];
+      }),[[...Array.from({length:30},(_,i)=>i%10+1),...Array.from({length:12},(_,i)=>i+1)],
+        [10,7,4,1,10,7,4,1,10,7,4,1,1,4,7,10,12]]);
+      await page.tap('#historyBtn');
+      assert.equal(await page.locator('.logCard').count(),3);
+      await page.tap('#dismiss');
+      await page.tap('#blocksBtn');
+      await page.tap('#example');
+      await page.locator('#totalTime').filter({hasText:'40枚'}).waitFor();
+      await page.tap('#tickOne');
+      assert.match(await page.innerText('#watchText'),/2コマ目/);
+      await page.tap('#dismiss');
+      assert.equal(await page.evaluate(()=>plan.on),false);
       await page.tap('#new');
       await page.locator('#strip .frame:nth-child(3)').waitFor({state:'detached'});
       const area=await page.locator('#screen').boundingBox();
@@ -101,6 +120,9 @@ const {chromium} = require('playwright');
       await page.tap('#undo');
       await page.locator('#undo:disabled').waitFor();
       for(const [type,offset] of [['touchStart',0],['touchMove',40],['touchMove',80],['touchEnd',80]]){
+        // Pause before lifting the finger so Chromium sees a stroke rather than a fling.
+        if(type==='touchMove')await page.waitForTimeout(60);
+        if(type==='touchEnd')await page.waitForTimeout(180);
         await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:area.x+80+offset,y:area.y+80}]});
       }
       const alpha=()=>page.evaluate(()=>cur().getContext('2d').getImageData(0,0,960,600).data.some(x=>x));
@@ -143,13 +165,28 @@ const {chromium} = require('playwright');
       if (!String(e).includes('ERR_ABORTED')) throw e;
     });
     await light.waitForURL(/lite\.html$/);
+    await light.tap('#stampBtn');
+    assert.equal(await light.locator('#stampShelf button').count(),12);
+    await light.tap('[data-stamp="0"]');
     await light.tap('#paper');
+    assert(await light.evaluate(()=>document.querySelector('#paper').getContext('2d').getImageData(320,200,1,1).data[1]<240));
     await light.locator('#undo:enabled').waitFor();
     await light.tap('#copy');
     await light.locator('#film button:nth-child(2)').waitFor();
+    await light.tap('#blocksBtn');
+    await light.tap('#example');
+    await light.selectOption('#stepSkip','1');
+    await light.selectOption('#tempo','30');
+    await light.check('#cycle');
+    await light.tap('#applyProgram');
     await light.tap('#save');
     await light.reload();
     await light.locator('#film button:nth-child(2)').waitFor();
+    assert.equal(await light.inputValue('#speed'),'30');
+    await light.tap('#blocksBtn');
+    assert.equal(await light.inputValue('#stepSkip'),'1');
+    assert.equal(await light.inputValue('.range .times'),'3');
+    await light.tap('#dismiss');
     await light.tap('#play');
     await light.locator('#play').filter({hasText:'停止'}).waitFor();
     await light.close();
