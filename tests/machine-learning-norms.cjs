@@ -10,9 +10,10 @@ const html=fs.readFileSync(full,'utf8');
 assert.match(html,/データはすべて架空の例です/,'Lesson should clearly identify illustrative sample data');
 assert.equal((html.match(/<canvas\b/g)||[]).length,5,'Five interactive canvas labs');
 assert.equal((html.match(/class="norm-exp"/g)||[]).length,6,'Five labs plus summary');
-for(const p of ['index.html','study/index.html','study/machine-learning/index.html']){
+for(const p of ['index.html','study/index.html']){
   assert(fs.readFileSync(path.join(root,p),'utf8').includes('machine-learning'),'Missing navigation: '+p);
 }
+assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html'),'utf8'),/href="norms\/index\.html"/,'Machine learning index must link the norms lesson');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try{
@@ -40,14 +41,14 @@ for(const p of ['index.html','study/index.html','study/machine-learning/index.ht
    async function range(id,v){await page.locator('#'+id).evaluate((el,val)=>{el.value=String(val);el.dispatchEvent(new Event('input',{bubbles:true}))},v)}
    const tableRows=page.locator('#observationRows tr');
    assert.equal(await tableRows.count(),7,'All observations are visible');
-   assert.deepEqual(await page.locator('#observationRows tr td:nth-child(2)').allTextContents(),['10.0','10.0','10.0','10.0','10.0','10.0','40.0']);
+   assert.deepEqual(await page.locator('input[data-observation]').evaluateAll(xs=>xs.map(x=>x.value)),['10.0','10.0','10.0','10.0','10.0','10.0','40.0']);
    assert.equal(await page.locator('#dataSumAbs').innerText(),'30.0');
    assert.equal(await page.locator('#dataSumSq').innerText(),'900.0');
    await range('outlier',60);
    assert.equal(await page.locator('#median').innerText(),'10.00');
    assert.equal(await page.locator('#mean').innerText(),'17.14');
    assert.equal(await page.locator('#midrange').innerText(),'35.00');
-   assert.deepEqual(await page.locator('#observationRows tr td:nth-child(2)').allTextContents(),['10.0','10.0','10.0','10.0','10.0','10.0','60.0']);
+   assert.deepEqual(await page.locator('input[data-observation]').evaluateAll(xs=>xs.map(x=>x.value)),['10.0','10.0','10.0','10.0','10.0','10.0','60.0']);
    assert.equal(await page.locator('#observationRows tr:last-child td:nth-child(3)').innerText(),'50.0');
    assert.equal(await page.locator('#observationRows tr:last-child td:nth-child(5)').innerText(),'2500.0');
    assert.equal(await page.locator('#dataL1').innerText(),'50.0');
@@ -88,7 +89,7 @@ for(const p of ['index.html','study/index.html','study/machine-learning/index.ht
   assert(await nojs.locator('#summary').isVisible());
   assert(await nojs.locator('.site-return-nav').isVisible());
   assert.equal(await nojs.locator('#observationRows tr').count(),7);
-  assert.equal(await nojs.locator('#observationRows tr:last-child td:nth-child(2)').innerText(),'40.0');
+  assert.equal(await nojs.locator('input[data-observation="6"]').inputValue(),'40.0');
   await nojs.close();
   assert.deepEqual(errors,[]);
   console.log('PASS machine-learning norms: general examples, 5 experiments, numerical checks, 3 screen widths, convexity, accessible links and no-JS content');
