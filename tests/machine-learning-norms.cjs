@@ -43,6 +43,18 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#n1').innerText(),'7.00');
    assert.equal(await page.locator('#n2').innerText(),'5.00');
    assert.equal(await page.locator('#ni').innerText(),'4.00');
+   assert.equal(await page.locator('#vecTotalAbs').innerText(),'7.0');
+   assert.equal(await page.locator('#vecTotalSq').innerText(),'25.00');
+   assert.equal(await page.locator('#vecSq1').innerText(),'9.00');
+   await page.locator('#vecInput1').fill('-3');
+   assert.equal(await page.locator('#e1').inputValue(),'-3');
+   assert.equal(await page.locator('#vecAbs1').innerText(),'3.0');
+   await page.locator('#vecInput1').fill('7');
+   assert.equal(await page.locator('#vecInput1').getAttribute('aria-invalid'),'true');
+   assert.equal(await page.locator('#e1').inputValue(),'-3');
+   await page.locator('#exp1-title').click();
+   assert.equal(await page.locator('#vecInput1').inputValue(),'-3.0');
+   await page.locator('[data-preset="3,4"]').click();
    assert.match(await page.locator('#workedL1').innerText(),/3\.0 \+ 4\.0 = 7\.00/);
    assert.match(await page.locator('#workedL2').innerText(),/√25\.00 = 5\.00/);
    assert.match(await page.locator('#workedLinf').innerText(),/max\(3\.0, 4\.0\) = 4\.00/);
@@ -61,6 +73,10 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.match(await page.locator('#shapeResult').innerText(),/x²\+y²=1/);
    await page.locator('[data-unit="i"]').click();
    assert.match(await page.locator('#shapeResult').innerText(),/正方形/);
+   assert.equal(await page.locator('#unitValLinf').innerText(),'1.000');
+   assert.equal(await page.locator('#unitTable tbody tr.norm-compare-strong').count(),1);
+   await page.locator('[data-unit="2"]').click();
+   assert.equal(await page.locator('#unitValL2').innerText(),'1.000');
    async function range(id,v){await page.locator('#'+id).evaluate((el,val)=>{el.value=String(val);el.dispatchEvent(new Event('input',{bubbles:true}))},v)}
    const tableRows=page.locator('#observationRows tr');
    assert.equal(await tableRows.count(),7,'All observations are visible');
@@ -127,6 +143,23 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#eng1').innerText(),'14.00');
    assert.equal(await page.locator('#eng2').innerText(),'10.00');
    assert.equal(await page.locator('#engsq').innerText(),'100.00');
+   assert.equal(await page.locator('#energyTotalSq').innerText(),'100.00');
+   assert.equal(await page.locator('#energyTotalAbs').innerText(),'14.0');
+   assert.equal(await page.locator('#energyShare1').innerText(),'36.0%');
+   assert.equal(await page.locator('#energyShare2').innerText(),'64.0%');
+   await page.locator('#energyInput1').fill('0');
+   assert.equal(await page.locator('#signal1').inputValue(),'0');
+   assert.equal(await page.locator('#energyShare1').innerText(),'0.0%');
+   assert.equal(await page.locator('#energyShare2').innerText(),'100.0%');
+   await page.locator('#energyInput2').fill('0');
+   assert.equal(await page.locator('#energyShare1').innerText(),'—');
+   assert.equal(await page.locator('#energyTotalShare').innerText(),'—');
+   assert.equal(await page.locator('#engsq').innerText(),'0.00');
+   await page.locator('#energyInput1').fill('20');
+   assert.equal(await page.locator('#energyInput1').getAttribute('aria-invalid'),'true');
+   await page.locator('#exp4-title').click();
+   assert.equal(await page.locator('#energyInput1').inputValue(),'0.0');
+   await range('signal1',6);await range('signal2',8);
    // The same x,y pair drives all three rules and the numeric proof.
    assert.equal(await page.locator('#proofTable tbody tr').count(),5);
    assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="x"] td[data-proof-mode="2"]').innerText(),'5.000');
@@ -140,6 +173,10 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.match(await page.locator('#triangleMath').innerText(),/6\.000 ≤ 10\.000/);
    await page.locator('[data-conv="i"]').click();
    assert.match(await page.locator('#triangleMath').innerText(),/5\.000 ≤ 6\.000/);
+   assert.equal(await page.locator('#proofTable thead th.norm-compare-strong').innerText(),'L∞');
+   await range('blend',0.25);
+   assert.equal(await page.locator('#proofTable tbody tr[data-proof-row="mixed"] td:nth-child(2)').innerText(),'-0.75');
+   await range('blend',0.5);
    await page.locator('[data-conv="2"]').click();
    await range('scaleFactor',0);
    assert.match(await page.locator('#scaleMath').innerText(),/0\.000 ✓/);
@@ -180,7 +217,7 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   assert.equal(await nojs.locator('#observationRows tr').count(),7);
   assert.equal(await nojs.locator('input[data-observation="6"]').inputValue(),'40.0');
   assert.equal(await nojs.locator('.norm-fold[open]').count(),1);
-  await nojs.locator('#experiment-4 summary').click();
+  await nojs.locator('#experiment-4 > summary').click();
   assert.equal(await nojs.locator('#experiment-4').evaluate(el=>el.open),true);
   assert.equal(await nojs.locator('#energyTable tbody tr').count(),2);
   await nojs.close();
