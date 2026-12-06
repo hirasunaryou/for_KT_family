@@ -210,8 +210,68 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media(max-width:600px){.norm-shape-triptych{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,86%);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;padding-bottom:8px}.norm-shape-panel{scroll-snap-align:start}.norm-vector-results .norm-three{gap:4px}.norm-shape-panel-header strong{font-size:23px}}
 @media print{.norm-shape-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.norm-shape-panel{break-inside:avoid}}
 
+
+/* Editorial navigation / reading comfort */
+.norm-learning-layout{min-width:0}
+.norm-content-column{min-width:0}
+.norm-side-toc{display:none}
+.norm-exp p,.norm-exp .norm-explain p{font-size:clamp(14px,1.1vw,16px);line-height:1.85;letter-spacing:.005em}
+.norm-exp h2{font-size:clamp(23px,2.5vw,29px);line-height:1.4;letter-spacing:-.012em}
+.norm-exp .question{font-size:clamp(14px,1.1vw,15px);font-weight:650;line-height:1.75}
+.norm-exp h3{line-height:1.5}
+.norm-exp .norm-proof-cap,.norm-exp .norm-caption{font-size:13px!important;line-height:1.75!important}
+.norm-exp .norm-explain{padding:19px 22px;margin-top:21px}
+.norm-exp .norm-explain h3{font-size:18px;margin:0 0 9px}
+.norm-exp .norm-advanced p{font-size:14px;line-height:1.9}
+.norm-exp .norm-recap-note{font-size:13px!important;line-height:1.75!important}
+.norm-recap-table h3{font-size:17px}
+.norm-math-steps{font-size:clamp(13px,1.1vw,15px);line-height:1.9}
+.norm-exp-inside>.question{margin-top:16px;margin-bottom:18px}
+.norm-exp-inside>p:not(.norm-caption):not(.norm-proof-cap){max-width:78ch}
+.norm-explain p{max-width:78ch}
+.norm-side-kicker{font-size:10px;font-weight:750;color:#537d6c;letter-spacing:.18em}
+.norm-side-heading{display:grid;gap:4px;padding:14px 13px 12px;border-bottom:1px solid #dbe4dc}
+.norm-side-heading strong{font-size:18px;color:#274b3d}
+.norm-side-heading>span:last-child{font-size:11px;color:#76887d}
+.norm-side-links{display:flex;flex-direction:column;gap:5px;padding:10px 7px}
+.norm-side-group{display:grid;gap:0}
+.norm-side-links a{min-height:36px;display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;text-decoration:none;color:#466657;line-height:1.48;font-size:12px;overflow-wrap:anywhere}
+.norm-side-links a:hover{background:#e5f0e6}
+.norm-side-links .norm-side-primary{font-weight:680}
+.norm-side-links a.active,.norm-side-links a[aria-current="location"]{background:#e2eee5;color:#1d5240;font-weight:750;box-shadow:inset 3px 0 #285c50}
+.norm-side-links .norm-side-sub{padding-left:41px;min-height:31px;color:#61796d;font-size:11px;font-weight:450}
+.norm-side-links .norm-side-sub.active{background:#e9f1ec;color:#245c4a;font-weight:700}
+.norm-side-links .side-num{flex:0 0 25px;text-align:center;font:700 11px/1.2 ui-monospace,"SFMono-Regular",monospace;color:#4c846e}
+.norm-side-footer{display:flex;gap:7px;align-items:center;padding:12px 15px;border-top:1px solid #dbe4dc;font-size:11px;color:#61796b;line-height:1.5}
+.norm-side-footer-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#3f9270}
+.norm-visual-note{display:grid;grid-template-columns:158px minmax(0,1fr);gap:17px;align-items:center;padding:16px 18px;margin:18px 0;background:#f2f7f3;border:1px solid #dce8df;border-radius:14px}
+.norm-visual-note svg{width:100%;height:auto;display:block;overflow:visible}
+.norm-visual-note h3{font-size:17px!important;margin:0 0 6px;color:#284b3d;line-height:1.45}
+.norm-visual-note p{font-size:14px!important;margin:0 0 6px!important;line-height:1.8!important}
+.norm-visual-note .norm-visual-caption{color:#688075!important;font-size:12px!important}
+.norm-flow-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.norm-flow-item{border:1px solid #dae5db;border-radius:12px;padding:12px;background:#fcfdfb}
+.norm-flow-item svg{display:block;height:88px;width:100%;max-width:160px;margin:auto auto 9px}
+.norm-flow-item b{display:block;font-size:13px;color:#2c5345;margin-bottom:5px}
+.norm-flow-item p{margin:0!important;font-size:12px!important;line-height:1.7!important;color:#637a6c}
+.norm-short-thought{display:grid;gap:6px;padding:14px 16px;border:1px solid #dce6dc;border-left:3px solid #358467;border-radius:8px;background:#f7faf6;font-size:14px;line-height:1.75;margin:18px 0}
+.norm-short-thought strong{color:#285c50}
+@media(min-width:1200px){
+  body.norms-learning-page .wrap{max-width:1510px;padding-inline:32px}
+  .norm-learning-layout{display:grid;grid-template-columns:218px minmax(0,1fr);column-gap:24px;align-items:start}
+  .norm-side-toc{display:block;position:sticky;top:61px;max-height:calc(100vh - 79px);overflow-y:auto;overscroll-behavior:contain;background:#f9fbf7;border:1px solid #d6e3d9;border-radius:14px;scrollbar-width:thin;align-self:start}
+  .norm-jumpbar{display:none}
+  .norm-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .norm-overview-card{min-height:132px}
+  .norm-shape-triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .norm-fold{scroll-margin-top:66px}
+}
+@media(max-width:1199px){.norm-side-toc{display:none}}
+@media(max-width:650px){.norm-visual-note{grid-template-columns:105px minmax(0,1fr);padding:12px;gap:9px}.norm-visual-note h3{font-size:15px!important}.norm-visual-note p{font-size:13px!important}.norm-flow-art{grid-template-columns:1fr}.norm-flow-item{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center}.norm-flow-item svg{grid-row:span 2;height:83px;margin:0}.norm-flow-item b{align-self:end;margin:0}.norm-flow-item p{align-self:start}}
+@media print{.norm-side-toc{display:none!important}.norm-learning-layout{display:block}.norm-visual-note,.norm-flow-item{break-inside:avoid}}
+
 </style></head>
-<body class="has-site-navigation">
+<body class="has-site-navigation norms-learning-page">
 <a class="skip" href="#main">本文へスキップ</a>
 <nav class="site-return-nav" aria-label="サイト内の移動"><a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="#main">ページ先頭</a></nav>
 <header class="masthead"><a class="brand" href="../../../index.html"><span class="brand-icon">f.</span>家族のまなび帳</a><nav aria-label="学習カテゴリ"><a href="../../index.html">勉強</a><a href="../index.html">機械学習</a></nav></header>
@@ -223,6 +283,38 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <span class="norm-tag">初級・上級の2段階</span><span class="norm-tag">5つの実験</span><span class="norm-tag">スマホで操作可能</span>
 <p class="norm-hero-guide">下の「5つの実験」から見たいところを選べます。各実験は開閉でき、どの位置からでも移動できます。</p></header>
 
+<div class="norm-learning-layout">
+<aside class="norm-side-toc" aria-label="この教材の目次">
+  <div class="norm-side-heading"><span class="norm-side-kicker">CONTENTS</span><strong>学びの目次</strong><span>5つの実験を好きな順番で</span></div>
+  <nav class="norm-side-links" aria-label="実験と説明への移動">
+    <a href="#overview" class="norm-side-primary" data-norm-nav="overview"><span class="side-num">◉</span>全体の見取り図</a>
+    <div class="norm-side-group">
+      <a href="#experiment-1" class="norm-side-primary" data-norm-nav="experiment-1"><span class="side-num">01</span>L1・L2・L∞の大きさ</a>
+      <a href="#worked-title" class="norm-side-sub" data-norm-subnav="worked-title">途中式を確かめる</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-2" class="norm-side-primary" data-norm-nav="experiment-2"><span class="side-num">02</span>ひし形・円・正方形</a>
+      <a href="#unit-table-title" class="norm-side-sub" data-norm-subnav="unit-table-title">座標と数値の比較</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-3" class="norm-side-primary" data-norm-nav="experiment-3"><span class="side-num">03</span>外れ値への強さ</a>
+      <a href="#observations-title" class="norm-side-sub" data-norm-subnav="observations-title">7件の元データ</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-4" class="norm-side-primary" data-norm-nav="experiment-4"><span class="side-num">04</span>L2²とエネルギー</a>
+      <a href="#energy-table-title" class="norm-side-sub" data-norm-subnav="energy-table-title">成分別の寄与</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-5" class="norm-side-primary" data-norm-nav="experiment-5"><span class="side-num">05</span>なぜ凸になる？</a>
+      <a href="#tri-title" class="norm-side-sub" data-norm-subnav="tri-title">① 三角不等式</a>
+      <a href="#scale-title" class="norm-side-sub" data-norm-subnav="scale-title">② 倍率の性質</a>
+      <a href="#conv-title" class="norm-side-sub" data-norm-subnav="conv-title">③ 凸性へつなぐ</a>
+    </div>
+    <a href="#summary" class="norm-side-primary" data-norm-nav="summary"><span class="side-num">✓</span>まとめ・確認問題</a>
+  </nav>
+  <div class="norm-side-footer"><span class="norm-side-footer-dot" aria-hidden="true"></span><span id="sideCurrentLabel">全体の見取り図</span></div>
+</aside>
+<div class="norm-content-column">
 <nav class="norm-jumpbar" aria-label="実験のクイック移動">
   <span class="norm-jump-label">実験へ移動</span>
   <div class="norm-jump-links">
@@ -573,6 +665,8 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-explain"><h3>確認問題</h3><p>誤差 (−3, 4) のとき、L1・L2・L∞はいくつ？　そして7つのデータ 10, 10, 10, 10, 10, 10, 60 に最も影響されにくい代表値の求め方は？</p>
 <details class="norm-advanced"><summary>答えと理由を表示</summary><div><p>L1 = |−3|+|4| = 7、L2 = √(9+16) = 5、L∞ = max(3,4) = 4。代表値はL1誤差の和を最小化する中央値10。対してL2²を最小化する平均値は120/7 ≈ 17.14です。</p></div></details></div></section>
 <div class="norm-end"><p><b>参考動画：</b><a href="https://www.youtube.com/watch?v=41SnCWFtTnU" target="_blank" rel="noopener noreferrer">Steve Brunton「Norms are Convex」（YouTube）</a></p><p>データはすべて架空の例です。計算はブラウザ内で完結し、個人情報の入力やデータ送信は行いません。</p><p><a href="../index.html">← 機械学習トピックス一覧へ</a></p></div>
+</div>
+</div>
 </main>
 <footer class="footer"><span>家族のまなび帳<br>読んで、動かして、考える。</span><span><a href="../../../index.html">ホーム</a> · <a href="../index.html">機械学習</a></span></footer>
 <script>
