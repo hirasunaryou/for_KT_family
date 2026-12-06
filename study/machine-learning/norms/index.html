@@ -210,8 +210,80 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 @media(max-width:600px){.norm-shape-triptych{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,86%);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;padding-bottom:8px}.norm-shape-panel{scroll-snap-align:start}.norm-vector-results .norm-three{gap:4px}.norm-shape-panel-header strong{font-size:23px}}
 @media print{.norm-shape-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.norm-shape-panel{break-inside:avoid}}
 
+
+/* Editorial navigation / reading comfort */
+.norm-learning-layout{min-width:0}
+.norm-content-column{min-width:0}
+.norm-side-toc{display:none}
+.norm-exp p,.norm-exp .norm-explain p{font-size:clamp(14px,1.1vw,16px);line-height:1.85;letter-spacing:.005em}
+.norm-exp h2{font-size:clamp(23px,2.5vw,29px);line-height:1.4;letter-spacing:-.012em}
+.norm-exp .question{font-size:clamp(14px,1.1vw,15px);font-weight:650;line-height:1.75}
+.norm-exp h3{line-height:1.5}
+.norm-exp .norm-proof-cap,.norm-exp .norm-caption{font-size:13px!important;line-height:1.75!important}
+.norm-exp .norm-explain{padding:19px 22px;margin-top:21px}
+.norm-exp .norm-explain h3{font-size:18px;margin:0 0 9px}
+.norm-exp .norm-advanced p{font-size:14px;line-height:1.9}
+.norm-exp .norm-recap-note{font-size:13px!important;line-height:1.75!important}
+.norm-recap-table h3{font-size:17px}
+.norm-math-steps{font-size:clamp(13px,1.1vw,15px);line-height:1.9}
+.norm-exp-inside>.question{margin-top:16px;margin-bottom:18px}
+.norm-exp-inside>p:not(.norm-caption):not(.norm-proof-cap){max-width:78ch}
+.norm-explain p{max-width:78ch}
+.norm-side-kicker{font-size:10px;font-weight:750;color:#537d6c;letter-spacing:.18em}
+#worked-title,#unit-table-title,#observations-title,#energy-table-title,#tri-title,#scale-title,#conv-title{scroll-margin-top:112px}
+@media(min-width:1200px){#worked-title,#unit-table-title,#observations-title,#energy-table-title,#tri-title,#scale-title,#conv-title{scroll-margin-top:65px}}
+.norm-side-heading{display:grid;gap:4px;padding:14px 13px 12px;border-bottom:1px solid #dbe4dc}
+.norm-side-heading strong{font-size:18px;color:#274b3d}
+.norm-side-heading>span:last-child{font-size:11px;color:#76887d}
+.norm-side-links{display:flex;flex-direction:column;gap:5px;padding:10px 7px}
+.norm-side-group{display:grid;gap:0}
+.norm-side-links a{min-height:36px;display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;text-decoration:none;color:#466657;line-height:1.48;font-size:12px;overflow-wrap:anywhere}
+.norm-side-links a:hover{background:#e5f0e6}
+.norm-side-links .norm-side-primary{font-weight:680}
+.norm-side-links a.active,.norm-side-links a[aria-current="location"]{background:#e2eee5;color:#1d5240;font-weight:750;box-shadow:inset 3px 0 #285c50}
+.norm-side-links .norm-side-sub{padding-left:41px;min-height:31px;color:#61796d;font-size:11px;font-weight:450}
+.norm-side-links .norm-side-sub.active{background:#e9f1ec;color:#245c4a;font-weight:700}
+.norm-side-links .side-num{flex:0 0 25px;text-align:center;font:700 11px/1.2 ui-monospace,"SFMono-Regular",monospace;color:#4c846e}
+.norm-side-footer{display:flex;gap:7px;align-items:center;padding:12px 15px;border-top:1px solid #dbe4dc;font-size:11px;color:#61796b;line-height:1.5}
+.norm-side-footer-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#3f9270}
+.norm-visual-note{display:grid;grid-template-columns:158px minmax(0,1fr);gap:17px;align-items:center;padding:16px 18px;margin:18px 0;background:#f2f7f3;border:1px solid #dce8df;border-radius:14px}
+.norm-visual-note svg{width:100%;height:auto;display:block;overflow:visible}
+.norm-visual-note h3{font-size:17px!important;margin:0 0 6px;color:#284b3d;line-height:1.45}
+.norm-visual-note p{font-size:14px!important;margin:0 0 6px!important;line-height:1.8!important}
+.norm-visual-note .norm-visual-caption{color:#688075!important;font-size:12px!important}
+.norm-flow-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.norm-flow-item{border:1px solid #dae5db;border-radius:12px;padding:12px;background:#fcfdfb}
+.norm-flow-item svg{display:block;height:88px;width:100%;max-width:160px;margin:auto auto 9px}
+.norm-flow-item b{display:block;font-size:13px;color:#2c5345;margin-bottom:5px}
+.norm-flow-item p{margin:0!important;font-size:12px!important;line-height:1.7!important;color:#637a6c}
+.norm-short-thought{display:grid;gap:6px;padding:14px 16px;border:1px solid #dce6dc;border-left:3px solid #358467;border-radius:8px;background:#f7faf6;font-size:14px;line-height:1.75;margin:18px 0}
+.norm-short-thought strong{color:#285c50}
+@media(min-width:1200px){
+  body.norms-learning-page .wrap{max-width:1510px;padding-inline:32px}
+  .norm-learning-layout{display:grid;grid-template-columns:218px minmax(0,1fr);column-gap:24px;align-items:start}
+  .norm-side-toc{display:block;position:sticky;top:61px;max-height:calc(100vh - 79px);overflow-y:auto;overscroll-behavior:contain;background:#f9fbf7;border:1px solid #d6e3d9;border-radius:14px;scrollbar-width:thin;align-self:start}
+  .norm-jumpbar{display:none}
+  .norm-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .norm-overview-card{min-height:132px}
+  .norm-shape-triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .norm-fold{scroll-margin-top:66px}
+}
+@media(max-width:1199px){.norm-side-toc{display:none}}
+@media(max-width:650px){.norm-visual-note{grid-template-columns:105px minmax(0,1fr);padding:12px;gap:9px}.norm-visual-note h3{font-size:15px!important}.norm-visual-note p{font-size:13px!important}.norm-flow-art{grid-template-columns:1fr}.norm-flow-item{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center}.norm-flow-item svg{grid-row:span 2;height:83px;margin:0}.norm-flow-item b{align-self:end;margin:0}.norm-flow-item p{align-self:start}}
+@media print{.norm-side-toc{display:none!important}.norm-learning-layout{display:block}.norm-visual-note,.norm-flow-item{break-inside:avoid}}
+
+
+.norm-shape-teach .norm-visual-note{background:transparent;border:0;padding:0;margin:0 0 5px;grid-template-columns:140px minmax(0,1fr)}
+.norm-aside-detail{margin:7px 0 0;padding:8px 12px;border-top:1px solid #d1e0d3;border-radius:7px;background:#f7fbf7}
+.norm-aside-detail summary{font-size:13px;font-weight:650;color:#285c50;cursor:pointer;line-height:1.6}
+.norm-aside-detail p{font-size:13px!important;line-height:1.8!important;margin:8px 0 0!important}
+.norm-explain .norm-visual-note{margin:8px 0 12px;padding:14px}
+.norm-explain .norm-visual-note h3{margin:0 0 7px}
+.norm-explain>.norm-short-thought{margin:10px 0}
+@media(max-width:650px){.norm-shape-teach .norm-visual-note{grid-template-columns:92px minmax(0,1fr)}}
+
 </style></head>
-<body class="has-site-navigation">
+<body class="has-site-navigation norms-learning-page">
 <a class="skip" href="#main">本文へスキップ</a>
 <nav class="site-return-nav" aria-label="サイト内の移動"><a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="#main">ページ先頭</a></nav>
 <header class="masthead"><a class="brand" href="../../../index.html"><span class="brand-icon">f.</span>家族のまなび帳</a><nav aria-label="学習カテゴリ"><a href="../../index.html">勉強</a><a href="../index.html">機械学習</a></nav></header>
@@ -223,6 +295,38 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <span class="norm-tag">初級・上級の2段階</span><span class="norm-tag">5つの実験</span><span class="norm-tag">スマホで操作可能</span>
 <p class="norm-hero-guide">下の「5つの実験」から見たいところを選べます。各実験は開閉でき、どの位置からでも移動できます。</p></header>
 
+<div class="norm-learning-layout">
+<aside class="norm-side-toc" aria-label="この教材の目次">
+  <div class="norm-side-heading"><span class="norm-side-kicker">CONTENTS</span><strong>学びの目次</strong><span>5つの実験を好きな順番で</span></div>
+  <nav class="norm-side-links" aria-label="実験と説明への移動">
+    <a href="#overview" class="norm-side-primary" data-norm-nav="overview"><span class="side-num">◉</span>全体の見取り図</a>
+    <div class="norm-side-group">
+      <a href="#experiment-1" class="norm-side-primary" data-norm-nav="experiment-1"><span class="side-num">01</span>L1・L2・L∞の大きさ</a>
+      <a href="#worked-title" class="norm-side-sub" data-norm-subnav="worked-title">途中式を確かめる</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-2" class="norm-side-primary" data-norm-nav="experiment-2"><span class="side-num">02</span>ひし形・円・正方形</a>
+      <a href="#unit-table-title" class="norm-side-sub" data-norm-subnav="unit-table-title">座標と数値の比較</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-3" class="norm-side-primary" data-norm-nav="experiment-3"><span class="side-num">03</span>外れ値への強さ</a>
+      <a href="#observations-title" class="norm-side-sub" data-norm-subnav="observations-title">7件の元データ</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-4" class="norm-side-primary" data-norm-nav="experiment-4"><span class="side-num">04</span>L2²とエネルギー</a>
+      <a href="#energy-table-title" class="norm-side-sub" data-norm-subnav="energy-table-title">成分別の寄与</a>
+    </div>
+    <div class="norm-side-group">
+      <a href="#experiment-5" class="norm-side-primary" data-norm-nav="experiment-5"><span class="side-num">05</span>なぜ凸になる？</a>
+      <a href="#tri-title" class="norm-side-sub" data-norm-subnav="tri-title">① 三角不等式</a>
+      <a href="#scale-title" class="norm-side-sub" data-norm-subnav="scale-title">② 倍率の性質</a>
+      <a href="#conv-title" class="norm-side-sub" data-norm-subnav="conv-title">③ 凸性へつなぐ</a>
+    </div>
+    <a href="#summary" class="norm-side-primary" data-norm-nav="summary"><span class="side-num">✓</span>まとめ・確認問題</a>
+  </nav>
+  <div class="norm-side-footer"><span class="norm-side-footer-dot" aria-hidden="true"></span><span id="sideCurrentLabel">全体の見取り図</span></div>
+</aside>
+<div class="norm-content-column">
 <nav class="norm-jumpbar" aria-label="実験のクイック移動">
   <span class="norm-jump-label">実験へ移動</span>
   <div class="norm-jump-links">
@@ -270,10 +374,25 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <p>バスの到着予測のズレを2日ぶん記録しました。e₁とe₂を動かすと、3つの数値が同時に変わります。マイナスは「予想より早かった」を意味します。</p>
 <div class="question">まず予想： (3, 4) と (0, 5) は、どちらが「大きな誤差」でしょう？</div>
 <div class="norm-shape-teach" role="note">
+<div class="norm-visual-note">
+<svg viewBox="0 0 170 136" role="img" aria-label="原点Oを中心とする円の輪郭上に点Pとx軸の交点rがあり、その距離を比較するL2の模式図">
+  <line x1="9" y1="80" x2="160" y2="80" stroke="#a5b5aa" stroke-width="1.5"/>
+  <line x1="72" y1="9" x2="72" y2="128" stroke="#a5b5aa" stroke-width="1.5"/>
+  <circle cx="72" cy="80" r="45" fill="#197d9610" stroke="#197d96" stroke-width="3"/>
+  <line x1="72" y1="80" x2="104" y2="48" stroke="#197d96" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="104" cy="48" r="5.5" fill="#253b39" stroke="#fff" stroke-width="2"/>
+  <circle cx="117" cy="80" r="5.5" fill="#197d96" stroke="#fff" stroke-width="2"/>
+  <g font-size="12" fill="#31483e" font-family="system-ui,sans-serif"><text x="109" y="42">P</text><text x="120" y="68" fill="#197d96" font-weight="700">r</text><text x="61" y="95">O</text><text x="151" y="73">x</text><text x="80" y="17">y</text></g>
+</svg>
+<div>
 <strong>図形と評価値の関係は「輪郭」に注目！</strong>
-<p>ひし形・円・正方形は、<b>同じノルム値になる点を結んだ線（等高線）</b>です。ここでは、現在の黒い点 <b id="vecPointLabel">P = (3.0, 4.0)</b> を通るように、各輪郭が自動で大きくなったり小さくなったりします。</p>
-<p class="norm-shape-key">各図の <b>右側の色付き点（x軸との交点）</b> に書かれた値こそ、そのノルムの評価値です。3つの図は<b>同じ座標目盛り</b>で描いています。</p>
-<p class="norm-shape-key"><b>なぜ交点の数字が評価値？</b> 横軸上では e₂ = 0。するとL1もL2もL∞も、(r, 0) に対して値が |r| になります。だから右側の交点 (r, 0) の <b>r = 輪郭のノルム値</b> なのです。</p>
+<p>ひし形・円・正方形は、<b>ノルムが同じになる点の集まり</b>です。現在の黒点 <b id="vecPointLabel">P = (3.0, 4.0)</b> に合わせ、輪郭が伸び縮みします。</p>
+<p class="norm-visual-caption">模式図はL2の円。3つの図とも右側の交点 r が評価値を表します。</p>
+</div>
+</div>
+<details class="norm-aside-detail"><summary>なぜ、x軸との交点の数値が評価値になる？</summary>
+<p>横軸上では2つ目の成分は0です。正の交点 (r, 0) なら、L1・L2・L∞のどれでもノルムが r になります。つまり、右側の交点の位置がそのまま<b>輪郭のノルム値</b>です。3つの図は同じ座標縮尺で比較できます。</p>
+</details>
 </div>
 <div class="norm-vector-dashboard">
 <div class="norm-controls norm-vector-sliders">
@@ -375,7 +494,9 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <tr data-unit-row="i"><th scope="row" class="c-purple">L∞</th><td id="unitCalcLinf">max(|0.634|, |0.366|)</td><td id="unitValLinf">0.634</td></tr>
 </tbody></table></div><p class="norm-recap-note" id="unitTableNote">選択中のL1＝1。ほかのノルムでは値が違います。</p>
 </section>
-<div class="norm-explain"><h3>初級：動画に出てくるオレンジ色の立体</h3><p>平面の各点 (x, y) に、ノルムの値を「高さ z」として加えると z = ‖(x, y)‖ という立体になります。L1は四角すい状、L2は円すい状、L∞は四角すい状の面を持つ形です。上の図は、その立体を高さ1のところで水平に切った断面です。</p>
+<div class="norm-explain"><h3>初級：動画に出てくる立体は、何を表す？</h3>
+<div class="norm-short-thought"><strong>① 点の位置 (x, y) を決める</strong><span>② ノルムの値を高さ z = ‖(x, y)‖ にする</span><span>③ 高さ1で切ると、上のひし形・円・正方形の輪郭になる</span></div>
+<p>L1とL∞では四角すい状の面、L2では円すい状の面ができます。下図は立体の模式図です。</p>
 <svg class="norm-shape-svg" viewBox="0 0 690 174" role="img" aria-label="L1の四角すい状の立体、L2の円すい、L無限大の四角すい状の立体を横に並べた模式図">
 <g fill="#b6502f" fill-opacity=".10" stroke="#b6502f" stroke-width="2.6"><path d="M55 55L112 26L177 55L112 80Z M55 55L112 145L177 55 M112 26L112 145 M112 80L112 145"/></g><g fill="#197d96" fill-opacity=".10" stroke="#197d96" stroke-width="2.6"><ellipse cx="345" cy="54" rx="67" ry="26"/><path d="M278 54L345 145L412 54"/></g><g fill="#8654aa" fill-opacity=".10" stroke="#8654aa" stroke-width="2.6"><path d="M508 30L624 30L655 71L539 71Z M508 30L579 145L624 30 M655 71L579 145 M539 71L579 145"/></g><g font-size="15" fill="#52665e" text-anchor="middle"><text x="112" y="166">L1</text><text x="345" y="166">L2</text><text x="580" y="166">L∞</text></g></svg><p class="norm-caption">立体は「高さがノルムの値」の模式図です。立体の輪郭は2次元の単位球と1対1に対応します。</p></div>
 <details class="norm-advanced"><summary>上級：単位球とレベル集合</summary><div><p>単位球は {x : ‖x‖ ≤ 1}、境界（単位球面）は {x : ‖x‖ = 1}。L1は |x|+|y|=1、L2は x²+y²=1、L∞は max(|x|,|y|)=1。これらの集合の形は、等高線の形とも言えます。</p><p>上の3D図は理解用の模式図であり、線形縮尺の厳密な透視図ではありません。</p></div></details>
@@ -429,7 +550,21 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div><div class="norm-buttons" role="group" aria-label="損失の種類"><button type="button" class="selected" data-loss="1" aria-pressed="true">L1</button><button type="button" data-loss="2" aria-pressed="false">L2²</button><button type="button" data-loss="i" aria-pressed="false">L∞</button></div>
 <div class="norm-controls" style="margin-top:14px"><div class="norm-control"><label for="guess">あなたの予測値 <output id="guessv">10.0 分</output></label><input id="guess" type="range" min="0" max="60" step="0.5" value="10"></div></div>
 <div class="norm-result" id="outResult" aria-live="polite"></div></div></div>
-<div class="norm-explain"><h3>初級：L1最小化は「外れ値に比較的強い」</h3><p><b>最初の例では</b>6回も10分なので、1回だけ極端に長くなっても中央値は10分です。L2²（平方和）を最小にする予測値は平均値、L∞最小化では最小値と最大値の中点になります。表を自由に変えながら、<b>外れ値が複数になったら中央値はいつ動くか</b>、そして全部ばらばらになったらどうなるかを比べましょう。「頑健」とは、どんなデータでも変化しないという意味ではありません。</p></div>
+<div class="norm-explain"><h3>初級：L1最小化は「外れ値に比較的強い」</h3>
+<div class="norm-visual-note">
+<svg viewBox="0 0 185 126" role="img" aria-label="7件の記録のうち6件が10分に集中し、60分が1件だけある例。中央値10分、平均17.14分。">
+  <line x1="13" y1="95" x2="175" y2="95" stroke="#9cafa5" stroke-width="2"/>
+  <g fill="#197d96" stroke="#fff" stroke-width="1.3"><circle cx="43" cy="79" r="6"/><circle cx="43" cy="67" r="6"/><circle cx="43" cy="55" r="6"/><circle cx="43" cy="43" r="6"/><circle cx="43" cy="31" r="6"/><circle cx="43" cy="19" r="6"/></g>
+  <circle cx="165" cy="79" r="7" fill="#b6502f" stroke="#fff" stroke-width="2"/>
+  <line x1="43" y1="6" x2="43" y2="95" stroke="#197d96" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="61" y1="63" x2="61" y2="95" stroke="#8057a2" stroke-width="2" stroke-dasharray="4 3"/>
+  <g fill="#536b60" font-size="11" font-family="system-ui,sans-serif" text-anchor="middle"><text x="15" y="110">0</text><text x="43" y="110">10</text><text x="165" y="110">60</text></g>
+  <text x="48" y="16" fill="#197d96" font-size="10">6件</text><text x="88" y="61" fill="#8057a2" font-size="10">平均17.14</text><text x="118" y="120" fill="#b6502f" font-size="10">外れ値1件</text>
+</svg>
+<div><h3>1件だけ極端に大きくしてみる</h3><p><b>10分が6件、60分が1件</b>なら、中央値は10分のまま。一方、平均値は17.14分に動きます。</p><p class="norm-visual-caption">この図は「外れ値1つ」プリセットの例。上の編集表では全7件の値を自由に変更できます。</p></div>
+</div>
+<div class="norm-short-thought"><strong>次に試すこと</strong><span>「外れ値2つ」→「4回が大きい」を押し、中央値が動き始める瞬間を確認しましょう。頑健性は「どんな値でも動かない」という意味ではありません。</span></div>
+</div>
 <details class="norm-advanced"><summary>上級：なぜ中央値・平均値・ミッドレンジになる？</summary><div><p>観測値 yᵢ に対して一定の予測値 c を選ぶ場合、Σ|yᵢ−c| の最小解は中央値。Σ(yᵢ−c)² の最小解は c=mean(yᵢ)。maxᵢ|yᵢ−c| の最小解は c=(min(yᵢ)+max(yᵢ))/2 です。</p><p>‖y−c1‖₂ を最小化しても、平方根は単調増加なので最小解は L2² と同じです。ここでは L2² のほうが曲線の意味を読み取りやすいため表示しています。</p><p>ただしL1が常に万能という意味ではなく、ノイズ分布や評価目的によって選びます。</p></div></details>
 </section>
 </details>
@@ -459,7 +594,18 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 </table></div>
 <p class="norm-recap-note" id="energyTableNote">L1 = 7.00、L2 = √25.00 = 5.00、L2² = 25.00。二乗する前後の違いも比較してください。</p>
 </section>
-<div class="norm-explain"><h3>初級：L2とL2²は同じではない</h3><p>L2は「二乗を足してから、ルートを取る」。L2²は「二乗を足すところまで」。成分が大きくなると、L2²の増え方は急激になります。AIの二乗誤差 MSE はこの考え方に基づきます。ただし、<b>L2²それ自体はノルムではありません</b>。</p></div>
+<div class="norm-explain"><h3>初級：L2とL2²は同じではない</h3>
+<div class="norm-visual-note">
+<svg viewBox="0 0 185 125" role="img" aria-label="値2の二乗は面積4、値4の二乗は面積16。値を2倍にすると二乗した量が4倍になる正方形の模式図">
+  <g fill="#197d9626" stroke="#197d96" stroke-width="2"><rect x="12" y="55" width="30" height="30"/><rect x="95" y="25" width="60" height="60"/></g>
+  <g stroke="#197d96" stroke-width=".7" opacity=".7"><path d="M27 55V85M12 70H42"/><path d="M110 25V85 M125 25V85 M140 25V85 M95 40H155 M95 55H155 M95 70H155"/></g>
+  <path d="M56 56H82l-6-6m6 6-6 6" fill="none" stroke="#b6502f" stroke-width="2"/>
+  <g font-size="12" font-family="system-ui,sans-serif" text-anchor="middle"><text x="27" y="18" fill="#31584b">2² = 4</text><text x="125" y="18" fill="#31584b">4² = 16</text><text x="81" y="107" fill="#b6502f" font-weight="700">4倍</text></g>
+</svg>
+<div><h3>値を2倍にすると、二乗の寄与は4倍</h3>
+<p>L2²では<b>二乗して足す</b>ので、大きな成分ほど影響が急に大きくなります。</p>
+<p class="norm-visual-caption">L2はその平方根を取った値。L2²そのものはノルムではありません。MSEは二乗誤差を平均したものです。</p></div>
+</div></div>
 <details class="norm-advanced"><summary>上級：滑らかな勾配と二乗誤差</summary><div><p>E(x)=‖x‖₂²=Σxᵢ² の勾配は ∇E(x)=2x、ヘッセ行列は2I。原点でも微分可能です。一方 ‖x‖₂ は原点で微分できません。なお MSE は観測数 n で平均した (1/n)Σeᵢ² なので、全体が二乗和と定数倍だけ異なります。</p><p>エネルギーへの対応は物理的なモデルに依存します。すべての場面で「ノルム＝物理エネルギー」と断定するものではありません。</p></div></details>
 </section>
 </details>
@@ -468,8 +614,13 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <section class="norm-exp norm-exp-inside" aria-labelledby="exp5-title">
 <div class="norm-exp-head"><span class="step">EXPERIMENT 05 / 05</span><span class="norm-tag">動画の核心</span></div>
 <h2 id="exp5-title">なぜ、すべてのノルムは凸なのか？</h2>
-<p>動画の黒板に書かれた<strong>「三角不等式」と「倍率の性質」</strong>を、具体的な数値と図で確かめます。この2つの性質を組み合わせると、最後の「凸性」が自然に現れます。</p>
-<div class="question">考えてみよう：① 2本のベクトルを足しても、別々の長さの合計を超えない？ ② 2倍にするとノルムも2倍？ ③ だから途中の値が端点を結ぶ線を超えない？</div>
+<p>動画の3つの式を、図でつなぎます。<b>「三角不等式」＋「倍率の性質」＝「凸性」</b>です。</p>
+<div class="norm-flow-art" aria-label="三角不等式から凸性までの学習順序">
+<div class="norm-flow-item"><svg viewBox="0 0 150 88" role="img" aria-label="原点から直接進む矢印と二辺を通る矢印の比較"><path d="M20 73L78 73L117 21" stroke="#b6502f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M20 73L117 21" stroke="#197d96" stroke-width="3" stroke-dasharray="6 5" fill="none"/><circle cx="20" cy="73" r="4" fill="#253b39"/><circle cx="117" cy="21" r="4" fill="#253b39"/></svg><b>① 三角不等式</b><p>直接進む長さ ≤ 寄り道の長さ</p></div>
+<div class="norm-flow-item"><svg viewBox="0 0 150 88" role="img" aria-label="原点から右へ伸びる矢印を2倍の長さにする図"><line x1="16" y1="65" x2="133" y2="65" stroke="#b3c8bb" stroke-width="1"/><path d="M18 57H66l-8-6m8 6-8 6" fill="none" stroke="#197d96" stroke-width="3"/><path d="M18 24H125l-9-6m9 6-9 6" fill="none" stroke="#8654aa" stroke-width="3"/><text x="77" y="51" font-size="12" fill="#197d96">x</text><text x="80" y="18" font-size="12" fill="#8654aa">2x</text></svg><b>② 倍率の性質</b><p>2倍したら、ノルムも2倍</p></div>
+<div class="norm-flow-item"><svg viewBox="0 0 150 88" role="img" aria-label="下にたわむ凸曲線が両端を結ぶ破線より上に出ない図"><path d="M13 22Q74 110 137 22" fill="none" stroke="#197d96" stroke-width="3"/><path d="M13 22H137" stroke="#8654aa" stroke-width="2" stroke-dasharray="5 4"/><circle cx="13" cy="22" r="4" fill="#253b39"/><circle cx="137" cy="22" r="4" fill="#253b39"/></svg><b>③ 凸性</b><p>途中の値は両端の直線より上に出ない</p></div>
+</div>
+<div class="question">2本のベクトルを動かして、この3つがL1・L2・L∞のどれでも成り立つか確かめましょう。</div>
 <section class="norm-proof-lab" aria-labelledby="proof-lab-title">
 <h3 id="proof-lab-title">2本のベクトルを動かして確かめる</h3>
 <p>まず x = (3, 4)、y = (−2, 1) で実験。下の4つの数字を動かすと、3つの法則が同時に更新されます。</p>
@@ -573,6 +724,8 @@ html{scroll-behavior:smooth}body{background:#f7f6f0;color:#253b39}
 <div class="norm-explain"><h3>確認問題</h3><p>誤差 (−3, 4) のとき、L1・L2・L∞はいくつ？　そして7つのデータ 10, 10, 10, 10, 10, 10, 60 に最も影響されにくい代表値の求め方は？</p>
 <details class="norm-advanced"><summary>答えと理由を表示</summary><div><p>L1 = |−3|+|4| = 7、L2 = √(9+16) = 5、L∞ = max(3,4) = 4。代表値はL1誤差の和を最小化する中央値10。対してL2²を最小化する平均値は120/7 ≈ 17.14です。</p></div></details></div></section>
 <div class="norm-end"><p><b>参考動画：</b><a href="https://www.youtube.com/watch?v=41SnCWFtTnU" target="_blank" rel="noopener noreferrer">Steve Brunton「Norms are Convex」（YouTube）</a></p><p>データはすべて架空の例です。計算はブラウザ内で完結し、個人情報の入力やデータ送信は行いません。</p><p><a href="../index.html">← 機械学習トピックス一覧へ</a></p></div>
+</div>
+</div>
 </main>
 <footer class="footer"><span>家族のまなび帳<br>読んで、動かして、考える。</span><span><a href="../../../index.html">ホーム</a> · <a href="../index.html">機械学習</a></span></footer>
 <script>
@@ -1018,40 +1171,79 @@ let allOpen=false;$('toggleAdvanced').addEventListener('click',function(){allOpe
 
 const labDetails=Array.from(document.querySelectorAll('details.norm-fold'));
 const navigationIds=['overview','experiment-1','experiment-2','experiment-3','experiment-4','experiment-5','summary'];
-function showTarget(id){
-if(!navigationIds.includes(id)){
-const child=$(id);if(child){const parent=child.closest('details.norm-fold');if(parent)parent.open=true}
-return;
+const navSectionNames={
+overview:'全体の見取り図',
+'experiment-1':'01 ノルムの大きさ',
+'experiment-2':'02 図形の違い',
+'experiment-3':'03 外れ値の影響',
+'experiment-4':'04 L2²とエネルギー',
+'experiment-5':'05 凸性',
+summary:'まとめ・確認問題'
+};
+function navChapter(id){
+if(navigationIds.includes(id))return id;
+const target=$(id),panel=target&&target.closest('details.norm-fold');
+return panel?panel.id:'overview';
 }
+function markCurrentNavigation(id){
+const chapter=navChapter(id);
+document.querySelectorAll('[data-norm-nav]').forEach(function(link){
+ const active=link.dataset.normNav===chapter;
+ link.classList.toggle('active',active);
+ if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+});
+document.querySelectorAll('[data-norm-subnav]').forEach(function(link){
+ const active=link.dataset.normSubnav===id;
+ link.classList.toggle('active',active);
+ if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+});
+$('normJump').value=chapter;
+$('sideCurrentLabel').textContent=navSectionNames[chapter]||'全体の見取り図';
+}
+function showTarget(id){
 const target=$(id);
 if(!target)return;
-if(target.classList.contains('norm-fold'))target.open=true;
-document.querySelectorAll('[data-norm-nav]').forEach(function(link){
-const active=link.dataset.normNav===id;
-link.classList.toggle('active',active);
-if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
-});
-$('normJump').value=id;
+const panel=target.classList.contains('norm-fold')?target:target.closest('details.norm-fold');
+if(panel)panel.open=true;
+markCurrentNavigation(id);
 }
 document.querySelectorAll('a[href^="#"]').forEach(function(anchor){
-const raw=anchor.getAttribute('href'),id=raw.slice(1);
-if(!navigationIds.includes(id))return;
-anchor.addEventListener('click',function(event){
-showTarget(id);
-if(location.hash===raw){event.preventDefault();$(id).scrollIntoView({block:'start',behavior:'smooth'})}
-});
+ const raw=anchor.getAttribute('href'),id=raw.slice(1),target=$(id);
+ if(!target||id==='main')return;
+ anchor.addEventListener('click',function(event){
+   showTarget(id);
+   if(location.hash===raw)event.preventDefault();
+   // Opening a folded chapter must precede scrolling to an inner heading.
+   requestAnimationFrame(function(){target.scrollIntoView({block:'start',behavior:'auto'})});
+ });
 });
 $('normJump').addEventListener('change',function(){
-const id=this.value;showTarget(id);
-if(location.hash==='#'+id)$(id).scrollIntoView({block:'start'});
-else location.hash=id;
+ const id=this.value;showTarget(id);
+ if(location.hash==='#'+id)$(id).scrollIntoView({block:'start',behavior:'auto'});
+ else location.hash=id;
 });
 $('expandAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=true})});
-$('collapseAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=false});});
-window.addEventListener('hashchange',function(){showTarget(location.hash.slice(1))});
-if(location.hash){
-showTarget(decodeURIComponent(location.hash.slice(1)));
-}
+$('collapseAllLabs').addEventListener('click',function(){labDetails.forEach(function(panel){panel.open=false})});
+window.addEventListener('hashchange',function(){showTarget(decodeURIComponent(location.hash.slice(1)))});
+if(location.hash)showTarget(decodeURIComponent(location.hash.slice(1)));
+else markCurrentNavigation('overview');
+// Desktop sidebar also follows the section the reader has reached by scrolling.
+const trackedIds=['overview','experiment-1','worked-title','experiment-2','unit-table-title','experiment-3','observations-title','experiment-4','energy-table-title','experiment-5','tri-title','scale-title','conv-title','summary'];
+let navScrollScheduled=false;
+window.addEventListener('scroll',function(){
+ if(window.innerWidth<1200||navScrollScheduled)return;
+ navScrollScheduled=true;
+ requestAnimationFrame(function(){
+   navScrollScheduled=false;
+   let current='overview';
+   trackedIds.forEach(function(id){
+     const element=$(id);
+     if(!element||!element.getClientRects().length)return;
+     if(element.getBoundingClientRect().top<=175)current=id;
+   });
+   markCurrentNavigation(current);
+ });
+},{passive:true});
 
 updateVector();updateUnit();updateOut();updateEnergy();updateProof();
 })();
