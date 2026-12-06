@@ -190,6 +190,40 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#energyTotalAbs').innerText(),'14.0');
    assert.equal(await page.locator('#energyShare1').innerText(),'36.0%');
    assert.equal(await page.locator('#energyShare2').innerText(),'64.0%');
+
+   // Physical energies are not simply arbitrary square sums: units and coefficients matter.
+   assert.equal(await page.locator('#energyCaseValue').innerText(),'100.00 J');
+   assert.equal(await page.locator('#energyMotionValue').innerText(),'100.00 J');
+   assert.equal(await page.locator('#energySpringValue').innerText(),'1.000 J');
+   assert.equal(await page.locator('#energyElectricValue').innerText(),'100.00 J');
+   assert.match(await page.locator('#energyCaseFormula').innerText(),/½ × 2kg/);
+   assert.equal(await page.locator('#energyTwice').innerText(),'400.00 J');
+   await page.locator('[data-energy-case="spring"]').click();
+   assert.equal(await page.locator('#energyCaseValue').innerText(),'1.000 J');
+   assert.equal(await page.locator('#energyTwice').innerText(),'4.000 J');
+   assert.match(await page.locator('#energyCaseWhy').innerText(),/三角形の面積/);
+   assert.equal(await page.locator('[data-energy-visual="spring"]').isVisible(),true);
+   assert.equal(await page.locator('[data-energy-visual="motion"]').isVisible(),false);
+   assert.equal(await page.locator('#energyPhysicalTable tr.energy-focused').count(),1);
+   await page.locator('[data-energy-case="electric"]').click();
+   assert.equal(await page.locator('#energyCaseValue').innerText(),'100.00 J');
+   assert.match(await page.locator('#energyCaseWhy').innerText(),/P=V²\/R/);
+   assert.equal(await page.locator('[data-energy-case="electric"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-energy-preset="baseline"]').click();
+   assert.equal(await page.locator('#signal1').inputValue(),'3');
+   assert.equal(await page.locator('#signal2').inputValue(),'4');
+   assert.equal(await page.locator('#engsq').innerText(),'25.00');
+   assert.equal(await page.locator('#energySpringValue').innerText(),'0.250 J');
+   assert.equal(await page.locator('#energyElectricValue').innerText(),'25.00 J');
+   await page.locator('[data-energy-case="motion"]').click();
+   assert.match(await page.locator('#energyCaseStory').innerText(),/5\.00 m\/s/);
+   assert.equal(await page.locator('#energyNow').innerText(),'25.00 J');
+   assert.equal(await page.locator('#energyTwice').innerText(),'100.00 J');
+   await page.locator('[data-energy-preset="double"]').click();
+   assert.equal(await page.locator('#engsq').innerText(),'100.00');
+   assert.equal(await page.locator('#energyNow').innerText(),'100.00 J');
+   assert.equal(await page.locator('#energyTwice').innerText(),'400.00 J');
+
    await page.locator('#energyInput1').fill('0');
    assert.equal(await page.locator('#signal1').inputValue(),'0');
    assert.equal(await page.locator('#energyShare1').innerText(),'0.0%');
@@ -198,6 +232,10 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
    assert.equal(await page.locator('#energyShare1').innerText(),'—');
    assert.equal(await page.locator('#energyTotalShare').innerText(),'—');
    assert.equal(await page.locator('#engsq').innerText(),'0.00');
+   assert.equal(await page.locator('#energyCaseValue').innerText(),'0.00 J');
+   assert.equal(await page.locator('#energyNow').innerText(),'0.00 J');
+   assert.equal(await page.locator('#energyTwice').innerText(),'0.00 J');
+
    await page.locator('#energyInput1').fill('20');
    assert.equal(await page.locator('#energyInput1').getAttribute('aria-invalid'),'true');
    await page.locator('#exp4-title').click();
@@ -297,6 +335,8 @@ assert.match(fs.readFileSync(path.join(root,'study/machine-learning/index.html')
   await nojs.locator('#experiment-4 > summary').click();
   assert.equal(await nojs.locator('#experiment-4').evaluate(el=>el.open),true);
   assert.equal(await nojs.locator('#energyTable tbody tr').count(),2);
+  assert.equal(await nojs.locator('[data-energy-visual]:not([hidden])').count(),1);
+  assert.equal(await nojs.locator('#energyPhysicalTable tbody tr').count(),3);
   await nojs.close();
   assert.deepEqual(errors,[]);
   console.log('PASS machine-learning norms: general examples, 5 experiments, numerical checks, 3 screen widths, convexity, accessible links and no-JS content');
