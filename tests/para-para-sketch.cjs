@@ -3,6 +3,33 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
+async function checkBounce(page,selector) {
+  const total=await page.locator(selector).count();
+  await page.tap('#physicsBtn');
+  assert(await page.evaluate(()=>document.querySelector('#bounce').scrollWidth<=innerWidth+1));
+  await page.tap('#bMoon');
+  assert.equal(await page.inputValue('#bGravity'),'15');
+  await page.tap('#bCourt');
+  await page.waitForFunction(()=>document.getElementById('bStats').textContent.includes('4 個'));
+  await page.tap('#bBurst');
+  await page.waitForFunction(()=>document.getElementById('bStats').textContent.includes('14 個'));
+  await page.tap('#bPeak');
+  await page.tap('#bPrev');
+  assert.equal(await page.innerText('#bLive'),'巻き戻し');
+  const prev=Number(await page.inputValue('#bSeek'));
+  await page.tap('#bNext');
+  assert.equal(Number(await page.inputValue('#bSeek')),prev+1);
+  await page.tap('#bAdd');
+  assert.equal(await page.locator(selector).count(),total+8);
+  await page.tap('#undo');
+  assert.equal(await page.locator(selector).count(),total);
+  await page.tap('#physicsBtn');
+  await page.tap('#bReset');
+  assert(await page.isDisabled('#bPeak'));
+  assert.match(await page.innerText('#bStats'),/3 個.*0 回/);
+  await page.tap('#bBack');
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
@@ -35,7 +62,7 @@ const {chromium} = require('playwright');
       }),[[...Array.from({length:30},(_,i)=>i%10+1),...Array.from({length:12},(_,i)=>i+1)],
         [10,7,4,1,10,7,4,1,10,7,4,1,1,4,7,10,12]]);
       await page.tap('#historyBtn');
-      assert.equal(await page.locator('.logCard').count(),4);
+      assert.equal(await page.locator('.logCard').count(),5);
       await page.tap('#dismiss');
       await page.tap('#blocksBtn');
       await page.tap('#example');
@@ -179,6 +206,7 @@ const {chromium} = require('playwright');
       await page.locator('#preview[open] img').waitFor();
       await page.tap('#preview button');
       assert.deepEqual(errors,[]);
+      await checkBounce(page,'#strip .frame:not(#plusFrame)');
       await page.close();
     }
     // Force the unsupported-script path. The independent classic script must redirect.
@@ -219,6 +247,7 @@ const {chromium} = require('playwright');
     await light.tap('#gBack');
     await light.tap('#play');
     await light.locator('#play').filter({hasText:'停止'}).waitFor();
+    await checkBounce(light,'#film button');
     await light.close();
     console.log('PASS ParaParaSketch: both entries, touch and legacy input, onion skin, playback, dialogs.');
   } finally {await browser.close();}
