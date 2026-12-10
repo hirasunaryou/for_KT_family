@@ -111,8 +111,10 @@ async function exercise(browser,lite) {
   await expect(el('x00')).toHaveText('0.00 m/s');
   await expect(el('x10')).toHaveText('→ 5.00 m/s');
   await tap('xWhy');await expect(el('xTheory')).toBeVisible();
-  await page.setViewportSize({width:360,height:780});
-  assert(await widthOK());
+  for (const width of [901,360]) {
+    await page.setViewportSize({width,height:780});
+    assert(await widthOK(), 'overflow at '+width);
+  }
   await tap('xAdd');await expect(frames).toHaveCount(initial+8);
   await tap('undo');await expect(frames).toHaveCount(initial);
   await tap('physicsBtn');await tap('bMoon');await tap('bNext');
