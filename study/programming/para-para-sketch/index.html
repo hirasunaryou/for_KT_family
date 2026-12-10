@@ -650,6 +650,138 @@ body.gameOpen{overflow:hidden}
 #bounce input[type=range]{--tone:#008478;--progress:0%}
 #bounce input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#008478 var(--progress),#dfe9f0 var(--progress));border-radius:6px}
 @media(max-width:610px){.bExport{align-items:center}.bTip{font-size:11px;line-height:1.4}}
+/* Bounce lab. Keep flex fallbacks for iPads without grid or flex gap. */
+#bounce [hidden]{display:none!important}
+.bModes,.xKinds,.xLine,.xSwitch,#xPick,#xMeters,.xWork{display:flex;align-items:center}
+.bModes,.xSwitch{background:#dce8ef;padding:3px;border-radius:12px}
+.bModes{margin:0 auto}.bTitle{margin-left:auto}
+#bounce .bModes button,#bounce .xSwitch button{flex:1;background:transparent;border:0;color:#476074}
+#bounce .bModes [aria-pressed=true],#bounce .xSwitch [aria-pressed=true]{color:#fff;background:#106d69;box-shadow:0 2px 4px #16304a24}
+#xLab{font-variant-numeric:tabular-nums}
+#bounce #xLab button{min-height:40px}
+#bounce .bModes button,#bounce .xSwitch button,#bounce .xKinds button{transition:none}
+#bounce button:focus-visible{outline:3px solid #357cb6;outline-offset:2px}
+.xLine{justify-content:space-between}
+.xKinds{margin-bottom:10px}
+#bounce .xKinds button{flex:1;padding:7px 4px;font-size:15px}
+.xKinds button+button,.xSwitch button+button,#xPick button+button,.xTransport>*+*,.xJumps button+button{margin-left:7px!important}
+.xKinds svg{width:33px;height:30px;fill:none;stroke:#23536a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-right:6px}
+.xKinds circle{fill:#ff9156}.xKinds circle+circle,#xGravity circle{fill:#3cd2be}
+#bounce .xKinds [aria-pressed=true]{background:#183b54;border-color:#183b54;color:#fff}
+.xKinds [aria-pressed=true] svg{stroke:white}
+.xWork{align-items:stretch;flex-wrap:wrap}
+.xPanel{min-width:0;padding:13px 15px;border:1px solid #d6e4ec;border-radius:16px;background:white}
+.xObserve{flex:1 1 59%;min-width:0}.xSetup{flex:1 1 38%}.xRead,.xNotes{width:100%;margin-top:10px}
+@supports(display:grid){
+ .xWork{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);grid-gap:10px}
+
+}
+#xLive,#xFixed,#xSum,.xExport,#xTheory{font-size:13px;color:#456075}
+#xLive{background:#e6f6f2;color:#006d64;border-radius:15px;padding:3px 10px}
+#xClock{margin-left:7px;white-space:nowrap}
+#xCourt{display:block;width:100%;height:auto;margin:9px auto;border-radius:11px}
+#bounce #xRun,#bounce #xAdd{background:#00756b;border:0;color:white;font-size:15px}
+#bounce #xRun{min-width:114px}
+#bounce #xSeek{flex:1;width:0}
+#bounce #xPrev,#bounce #xNext{min-width:40px}
+.xJumps{margin-top:7px}
+#bounce .xJumps button{flex:1;padding:5px;color:#31556c;background:#f3f7fb}
+.xPanel b{font-size:16px;color:#183b54;font-weight:800}
+#xControls{margin:9px 0 6px}
+#xLab label{display:flex;align-items:center;justify-content:space-between;margin:0}
+#xLab label span{color:#007369;font-weight:bold}
+#xLab input[type=range]{height:32px}
+#xLab input[type=range]::-webkit-slider-thumb{width:19px;height:19px;margin-top:-6px}
+#xLab input[type=range]::-webkit-slider-runnable-track{height:7px}
+#xPredict{background:#fff6e6;border-radius:12px;padding:9px 11px;margin-top:12px}
+#xPredict b{color:#954313}
+#bounce #xAgain{font-size:12px;min-height:32px;padding:3px 7px;background:transparent;color:#894009;border-color:#efc59f}
+#xQuestion{margin:3px 0 8px}
+#bounce #xPick button{flex:1;padding:5px 2px;font-size:14px}
+#xPick label{flex:1}#xPick label input{flex:1;width:0!important}
+#xPick label span{min-width:66px;text-align:right;color:#944416}
+#bounce #xPick [aria-pressed=true]{background:#ffdeab;border-color:#cc7530;color:#733508;opacity:1}
+#xReport{margin-top:10px;line-height:1.6}
+#xReport p,#xTheory p{margin:6px 0}
+#xReport b{display:block;color:#006d63;font-size:15px}
+#xReport .xDetail{font-size:13px;color:#425d73}
+#xReport table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;text-align:right}
+#xReport th,#xReport td{padding:4px;border-bottom:1px solid #dfebf2}
+#xReport th:first-child,#xReport td:first-child{text-align:left}
+#xReport th{background:#edf4f8}
+#xMeters{align-items:stretch}
+.xMeter{flex:1;min-width:0;font-size:13px}
+.xMeter+.xMeter{padding-left:14px;margin-left:14px;border-left:1px solid #d7e6ef}
+.xMeter strong{display:block;color:#a3410c;margin:5px 0}
+.xMeter+.xMeter strong{color:#007569}
+.xMeter small{font-size:inherit}
+.xBar{height:6px;background:#e5edf3;border-radius:5px;overflow:hidden;margin:2px 0 6px}
+.xBar span{display:block;height:100%;background:#e67032}
+.xMeter+.xMeter .xBar span{background:#0b9c90}
+.xMetric{display:inline-block;width:48%;vertical-align:top}.xMetric:nth-child(even){margin-right:4%}
+.xMeter:not(:only-child) .xMetric{display:block;width:100%;margin-right:0}
+.xNotes{padding:8px 14px}
+#bounce #xWhy{padding:3px 0;border:0;color:#145675;background:transparent}
+#xTheory{line-height:1.7;max-width:72em}
+#xTheory b{font-size:14px}
+.xExport{border-top:1px solid #e0eaf1;padding-top:9px}
+#xAdd{flex:none;margin-left:8px!important}
+#bounce #xTry,#bounce #xResults{display:none}
+#xReport strong{color:#8d4419}
+#xLab input[type=range]{-webkit-appearance:none;background:transparent}
+#xLab input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;background:#007c73;border-radius:50%}
+@media(min-width:681px){
+ #xMeters{display:block}
+ .xMeter{display:flex;align-items:center}
+ .xMeter+.xMeter{padding:4px 0 0;margin:0;border-left:0;border-top:1px solid #dae6ee}
+ .xMeter strong{width:20%;padding:0 5px 0 0}
+ .xMeter .xMetric,.xMeter:not(:only-child) .xMetric{flex:1;width:auto;padding:0 5px;margin:0}
+ .xMetric .xLine{display:block}
+ .xMetric small{display:block}
+}
+@media(min-width:901px) and (max-height:800px){
+ #xCourt{max-width:calc(195vh - 735px);min-width:400px;margin:5px auto}
+ .xPanel{padding:8px 10px}.xKinds{margin-bottom:6px}
+ #bounce .xKinds button{padding:3px}
+ .xRead{margin-top:6px}
+}
+@media(max-width:900px){
+ .xWork{display:block}.xSetup,.xRead{margin-top:9px}
+ .xViewer,.xPanel{padding:10px 12px}
+ #xCourt{max-width:620px}
+ #bounce #xTry,#bounce #xResults{display:flex;width:100%;margin-top:7px}
+ #bounce #xTry{color:white;background:#00756b}
+ #bounce #xResults{background:#e8f6f5;color:#00665f}
+ #xControls{display:flex;flex-wrap:wrap;justify-content:space-between}
+ .xControl{width:48%;font-size:13px}.xControl label{flex-wrap:wrap}
+ .xControl span{margin-left:auto}
+}
+@media(min-width:681px) and (max-width:900px){
+ .xSetup{display:grid;grid-template-columns:1fr 1fr;grid-column-gap:16px}
+ #xPredict{margin:0}
+}
+@media(max-width:680px){
+ .xMeter .xMetric,.xMeter:only-child .xMetric{font-size:12px}
+ .xPanel .xLine{flex-wrap:wrap}
+ .bTop{flex-wrap:wrap}.bTitle{margin:0}
+ .bModes{order:5;width:100%;margin-top:5px}
+ #bounce .bModes button{min-height:36px}
+ #bounce .xKinds button{font-size:13px;flex-direction:column;padding:5px 0}
+ .xKinds svg{width:26px;height:22px;margin:0 0 3px}
+ .xKinds button+button,.xTransport>*+*,.xJumps button+button{margin-left:4px!important}
+ .xPanel{padding:9px}.xKinds{margin-bottom:6px}
+ .xTransport{flex-wrap:wrap}
+ #bounce #xSeek{order:5;flex-basis:100%;margin:0!important}
+ .xJumps{margin:0}.xMeter+.xMeter{padding-left:7px;margin-left:7px}
+ .xMeter{font-size:12px}.xMeter .xLine{flex-wrap:wrap}
+ .xMeter small{margin-left:auto}
+ .xPanel b{font-size:14px}
+ #xSum,#xLive,#xFixed,.xExport{font-size:12px}
+ #xClock{font-size:12px}
+ #bounce #xRun{min-width:100px;font-size:14px}
+ #bounce #xAdd{font-size:13px}
+ #xReport,#xQuestion{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -666,7 +798,7 @@ body.gameOpen{overflow:hidden}
  <button id="open"><i data-i="folder"></i>開く</button>
  <button id="save"><i data-i="save"></i>保存</button>
  <button class="dark" id="gif"><i data-i="download"></i>GIFにする</button>
- <button id="historyBtn" aria-haspopup="dialog" title="更新履歴を見る">v1.4.0</button><button class="icon" id="help" aria-label="使い方" title="使い方（?）"><i data-i="help"></i></button>
+ <button id="historyBtn" aria-haspopup="dialog" title="更新履歴を見る">v1.5.0</button><button class="icon" id="help" aria-label="使い方" title="使い方（?）"><i data-i="help"></i></button>
  </nav>
 </header>
 <main>
@@ -709,8 +841,13 @@ body.gameOpen{overflow:hidden}
   <div class="bTop">
    <button id="bBack">‹ まんがへ</button>
    <div class="bTitle"><svg viewBox="0 0 44 36" width="40" height="34" aria-hidden="true"><path d="M2 8 Q11 9 16 30 Q21 8 36 7" fill="none" stroke="#007b72" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 6"/><circle cx="35" cy="8" r="7" fill="#fb6239"/><path d="M9 33h14" stroke="#16304a" stroke-width="3" stroke-linecap="round"/></svg>バウンド研究所</div>
+   <div class="bModes" role="group" aria-label="あそび方">
+    <button id="bFree" aria-pressed="true">自由あそび</button>
+    <button id="bExperiment" aria-pressed="false">実験モード</button>
+   </div>
    <button id="bReset">↻ リセット</button>
   </div>
+  <div id="bPlayground">
   <div class="bWork">
    <div class="bStage">
     <div class="bInfo"><span id="bLive">スタンバイ</span><span id="bStats"></span></div>
@@ -735,6 +872,63 @@ body.gameOpen{overflow:hidden}
     <button id="bPeak">最大の衝突</button>
    </div>
    <div class="bRow bExport"><span id="bMsg" role="status"></span><button id="bAdd">まんがに追加</button></div>
+  </div>
+  </div>
+  <div id="xLab" hidden>
+   <div class="xKinds" role="group" aria-label="実験を選ぶ">
+    <button id="xDrop"><svg viewBox="0 0 40 34" aria-hidden="true"><circle cx="20" cy="8" r="6"/><path d="M20 18v9m-5-5 5 5 5-5M8 32h24"/></svg>自由落下</button>
+    <button id="xCompare"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M5 32h30M10 25V14m19 11v-3"/><circle cx="10" cy="7" r="6"/><circle cx="29" cy="16" r="5"/></svg>反発くらべ</button>
+    <button id="xGravity"><svg viewBox="0 0 40 34" aria-hidden="true"><circle cx="15" cy="18" r="12"/><path d="M9 8l6 7-4 4 7 3 1 7m0-22 1 6 6 3M34 6v19m-4-5 4 5 4-5"/></svg>重力くらべ</button>
+    <button id="xCrash"><svg viewBox="0 0 40 34" aria-hidden="true"><circle cx="8" cy="20" r="6"/><circle cx="29" cy="18" r="9"/><path d="M16 10l-3-5m6 4 2-6M5 32h30"/></svg>正面衝突</button>
+   </div>
+   <div class="xWork">
+    <div class="xObserve">
+    <div class="xPanel xViewer" id="xViewer">
+     <div class="xLine"><span id="xLive"></span><span id="xClock"></span></div>
+     <canvas id="xCourt" width="1000" height="490" aria-label="実験中のボール"></canvas>
+     <div class="xLine xTransport">
+      <button id="xRun">▶ 実験する</button>
+      <button id="xPrev" aria-label="実験を1コマ戻す">◀</button>
+      <button id="xNext" aria-label="実験を1コマ進める">▶</button>
+      <input id="xSeek" type="range" aria-label="実験の時間を動かす" min="0" max="1" value="0">
+      <button id="xSlow" aria-pressed="false">¼ スロー</button>
+     </div>
+     <div class="xLine xJumps"><button id="xBefore">衝突の直前</button><button id="xAfter">直後</button><button id="xPeakA">A の頂点</button><button id="xPeakB">B の頂点</button></div>
+    </div>
+    <div class="xPanel xRead">
+     <div class="xLine"><b>いまの動き</b><span id="xSum"></span></div>
+     <div id="xMeters"></div>
+     <button id="xResults" hidden>予想と結果を見る ↓</button>
+    </div>
+    </div>
+    <div class="xPanel xSetup">
+     <div class="xConditions">
+     <div class="xLine"><b>条件を変える</b><span id="xFixed"></span></div>
+     <div id="xControls"></div>
+     <div class="xSwitch" role="group" aria-label="減衰と低速停止の有無"><button id="xIdeal" aria-pressed="true">理想</button><button id="xDrag" aria-pressed="false">減衰・停止あり</button></div>
+     </div>
+     <div class="xAnswers">
+     <div id="xPredict">
+      <div class="xLine"><b>予想</b><button id="xAgain">予想し直す</button></div>
+      <div id="xQuestion"></div>
+      <div id="xPick" role="group" aria-labelledby="xQuestion"></div>
+     </div>
+     <button id="xTry">▶ 実験する</button>
+     <div id="xReport" role="status" tabindex="-1"></div>
+     </div>
+    </div>
+   </div>
+   <div class="xPanel xNotes">
+    <button id="xWhy" aria-expanded="false" aria-controls="xTheory">＋ 理想とシミュレーションの違い</button>
+    <div id="xTheory" hidden>
+     <p id="xLaw"></p>
+     <p><b>動いている分</b>が運動エネルギー（質量 × 速さ² ÷ 2）。<b>高い所にある分</b>が位置エネルギー（質量 × 重力加速度 × 高さ）。単位は J（ジュール）。床に触れたときの高さを 0 m とし、回転は考えないよ。</p>
+     <p><b>理想</b>では飛んでいる間にこの合計は変わらない。反発が 100% より小さいと、衝突で一部が熱や音などに変わるよ。床との垂直衝突では速さが反発の割合になり、運動エネルギーはその割合の2乗になる。</p>
+     <p><b>減衰・停止あり</b>では、自由あそびと同じように毎秒120回、速さを 0.9997 倍し、床に当たる直前が約 0.35 m/s 未満なら止めるよ。地球の重力を 9.8 m/s² として換算。実験ではぶつかる瞬間を計算し、自由あそびの速さの上限や棒人間の影響は入れない。実物の測定値とはちがうよ。</p>
+     <p>高さの目盛りはボールの下端で読むよ。つぶれる形は演出。ゲージは同じ種類なら A と B で同じ目盛り。直前・直後は同じ時刻の別のコマだよ。</p>
+    </div>
+    <div class="xLine xExport"><span id="xMsg"></span><button id="xAdd">まんがに追加</button></div>
+   </div>
   </div>
  </div>
 </div>
@@ -800,7 +994,10 @@ body.gameOpen{overflow:hidden}
   </div>
   <div id="stampPane" hidden><p>好きな絵を選んで、紙にポン！　指をすべらせると大きさが変わるよ。</p><div id="stampShelf"></div></div>
   <div id="logPane" hidden>
-    <div class="logCard"><b>v1.4.0　いまのバージョン</b><span>2026.12.08</span>
+    <div class="logCard"><b>v1.5.0　いまのバージョン</b><span>2026.12.10</span>
+    <h3>どこまではねる？　予想して実験！</h3>
+    <p>「物理あそび」→「実験モード」で高さや重さを変えてみよう。衝突の直前と直後で、エネルギーのゲージはどう動くかな？ 好きな瞬間はまんがに取り込めるよ。</p></div>
+    <div class="logCard"><b>v1.4.0</b><span>2026.12.08</span>
     <h3>つぶれて、はねて、まんがになる！</h3>
     <p>「物理あそび」で棒人間を投げたり、ボールを10連投したりしよう。ゴムとゼリーではどう変わる？ 「最大の衝突」で止めて、前後の動きをまんがに追加できるよ。</p></div>
     <div class="logCard"><b>v1.3.0</b><span>2026.12.06</span>
@@ -830,6 +1027,7 @@ body.gameOpen{overflow:hidden}
 <h1>パラパラまんがを作ろう</h1><p><a href="lite.html">動作が重いときは軽量版へ →</a>　作品は別々に保存されます。</p>
 <p><b>好きな絵を置いてみよう。</b><br>「スタンプ」で選んだら、紙をタップ。指を離す前に動かすと大きさを変えられるよ。</p>
 <p><b>ブロックで動きを作ろう。</b><br>「ブロック」→「見本を入れる」→「ためす」で見てみよう。「決定」で作品に記録。「最後にくり返す」を外すと1周で止まるよ。コマ飛ばしは各区間の最後の絵を必ず見せるよ。GIFにも順番と待ち時間が入るよ（毎秒50コマまで）。右上のバージョン番号から更新履歴を見られるよ。</p>
+<p><b>物理あそび</b>では棒人間を投げたり、ボールを連投したりできるよ。「実験モード」では予想を決めて、衝突前後の速さやエネルギーを比べよう。</p>
 <p><b>ゲーム工房</b>で絵を動かそう。「作品・見本」からゲームを選んで、キャラの「絵を替える」で自分のまんがを使えるよ。ゲームはまんがとは別に保存されるよ。</p><p class="touchHelp">指で紙をなぞると描けるよ。拡大したら「紙を動かす」を押して、見たいところまで紙をずらそう。もう一度押すと絵が描けるよ。</p>
 <p><b>線の終わりで、指を止めてみよう。</b><br>ペンで線を引き、離さずに約0.6秒待つと、直線に整うよ。そのまま動かして向きや長さを決めよう。丸や四角も一周して止めると形が整うよ。自由に描きたいときは「長押し補正」を外そう。</p>
 <p><b>星やハートも描けるよ。</b><br>「図形一覧」で「中もぬる」や「縦横をそろえる」を選んで、使いたい形を押そう。絵と同じ色が欲しいときは「スポイト」で今のコマの色を取れるよ。</p>
@@ -1790,7 +1988,7 @@ $('importFile').onclick=()=>{closeShelf();$('file').click()};
 // Keep the v1 envelope. Earlier projects default to sequential playback.
 const cache=new WeakMap();
 function pack(){
-  return {format:'ParaParaSketch',version:1,appVersion:'1.4.0',playback:plan,title:$('name').value,fps:+$('fps').value,at,
+  return {format:'ParaParaSketch',version:1,appVersion:'1.5.0',playback:plan,title:$('name').value,fps:+$('fps').value,at,
     frames:frames.map(c=>{if(!cache.has(c))cache.set(c,c.toDataURL('image/png'));return cache.get(c)})};
 }
 async function unpack(value){
@@ -2198,9 +2396,9 @@ function showStamps(){
 }
 $('stampBtn').onclick=showStamps;
 // バウンド研究所 — fixed 120 Hz joint solver, rewindable 60 Hz state (no bitmap recording).
-(function(){
+(function(limit,newPaper,appendClip){
  var root=$('bounce'),court=$('bCourt'),ctx=court.getContext('2d'),width=800,height=460,dt=1/120;
- var limit=MAX,open=false,running=false,handle=0,last=0,bank=0,slow=false,trail=true;
+ var open=false,running=false,handle=0,last=0,bank=0,slow=false,trail=true;
  var p=[],links=[],count=11,shots=0,queue=0,delay=0,hit=0,best=0,marks=[],tape=[],pos=0,grab=null;
  var gravity,bounce,soft,ink='#142e49',colors=['#ff6c36','#20c7b4','#ffce41','#a788ec','#54adfc'];
  var presets=[[100,88,65],[115,66,100],[15,96,40]],names=['bRubber','bJelly','bMoon'];
@@ -2337,7 +2535,7 @@ $('stampBtn').onclick=showStamps;
  $('bPrev').onclick=function(){jumpTo(pos-1)};
  $('bNext').onclick=function(){pause();advance();view()};
  $('bSeek').oninput=$('bSeek').onchange=function(){jumpTo(+this.value)};
- $('bReset').onclick=reset;
+ $('bReset').onclick=function(){if(lab){damped=false;setup(kind)}else reset()};
  $('bPeak').onclick=function(){
   var n=0;for(var i=1;i<tape.length;i++)if(tape[i].best>tape[n].best)n=i;
   jumpTo(n);
@@ -2356,7 +2554,7 @@ $('stampBtn').onclick=showStamps;
  // Touch events also work on iPads predating Pointer Events. Use a short history for flick velocity.
  function touch(e){
   var start=e.type==='touchstart'||e.type==='mousedown',move=e.type==='mousemove'||e.type==='touchmove';
-  if(!open||(!start&&!grab)||(start&&(grab||e.button>0)))return;
+  if(!open||lab||(!start&&!grab)||(start&&(grab||e.button>0)))return;
   var a=e.changedTouches?e.changedTouches[0]:e,id=a.identifier;
   if(!start&&grab.id!==id)return;
   if(e.cancelable)e.preventDefault();
@@ -2385,8 +2583,8 @@ $('stampBtn').onclick=showStamps;
  }
  ['mousedown','touchstart','touchmove','touchend','touchcancel'].forEach(function(n){court.addEventListener(n,touch,{passive:false})});
  window.addEventListener('mousemove',touch);window.addEventListener('mouseup',touch);
- window.addEventListener('blur',function(){if(open){pause();view()}});
- document.addEventListener('visibilitychange',function(){if(document.hidden&&open){pause();view()}});
+ window.addEventListener('blur',xBlur);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)xBlur()});
  function dot(c,x,y,r,col,edge){
   c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   if(edge){c.strokeStyle=ink;c.lineWidth=edge;c.stroke()}
@@ -2495,6 +2693,459 @@ $('stampBtn').onclick=showStamps;
   }
   c.restore();
  }
+ // Experiments use metres, seconds and kg. The model is independent of canvas size
+ // and playback rate. Only the first contact and first rebound are scored.
+ function experimentData(c,preview){
+  var crash=c.kind==='crash',t=0,film=[],events=[],bodies=[],tick=0;
+  function add(m,g,e,v,x){
+   bodies.push({m:m,g:g,e:e,v:v,x:x,h:crash?0:c.height,rest:false,impact:-1});
+   events.push({before:-1,after:-1,peak:-1});
+  }
+  if(crash){
+   add(c.mass,0,c.e,c.speed,0);add(c.other,0,c.e,0,3);
+  }else{
+   add(c.kind==='drop'?c.mass:1,9.8,c.e,0,0);
+   if(c.kind!=='drop')add(1,c.kind==='gravity'?c.gravity:9.8,c.kind==='compare'?c.eB:c.e,0,0);
+  }
+  function record(){
+   film.push({t:t,body:bodies.map(function(b){return {h:b.h,v:b.v,x:b.x,impact:b.impact}})});
+   return film.length-1;
+  }
+  record();
+  var result={film:film,events:events,params:bodies,crash:crash};
+  if(preview)return result;
+  // Split each 1/120 s interval at contact or apex. All balls share the same
+  // clock, including separate frames for incoming and outgoing velocities.
+  function fly(seconds){
+   bodies.forEach(function(b){
+    if(b.rest)return;
+    if(crash)b.x+=b.v*seconds;
+    else b.h=Math.max(0,b.h+(b.v-.5*b.g*seconds)*seconds);
+    b.v-=b.g*seconds;
+   });
+   t+=seconds;
+  }
+  function impact(indices){
+   var before=record();
+   if(crash){
+    var a=bodies[0],b=bodies[1],impulse=(1+c.e)*(a.v-b.v)/(1/a.m+1/b.m);
+    a.v-=impulse/a.m;b.v+=impulse/b.m;
+   }
+   indices.forEach(function(i){
+    var b=bodies[i],event=events[i];
+    b.impact=t;
+    if(!crash){
+     var stop=c.drag&&-b.v<43*9.8/1200;
+     b.v=stop?0:-b.v*b.e;
+     // Ignore sub-micrometre bounces in the finite-time tail.
+     if(b.v<1e-6&&event.after>=0)b.v=0;
+     b.rest=b.v===0;
+    }
+    if(event.after<0){
+     event.before=before;event.after=before+1;
+     if(b.rest)event.peak=event.after;
+    }
+   });
+   record();
+  }
+  while(true){
+   var end=++tick/120;
+   if(c.drag)bodies.forEach(function(b){b.v*=.9997});
+   if(crash){
+    if(events[0].after<0){
+     var contact=(3-bodies[0].x)/bodies[0].v;
+     if(contact<=end-t+1e-12){fly(contact);impact([0,1])}
+    }
+    if(events[0].after>=0&&end>=film[events[0].after].t+2/c.speed){
+     fly(film[events[0].after].t+2/c.speed-t);record();break;
+    }
+   }else{
+    while(t<end-1e-12){
+     var next=Infinity,floors=[],tops=[];
+     bodies.forEach(function(b,i){
+      if(b.rest)return;
+      var up=b.v>0;
+      // Rationalized root avoids cancellation for a ball just above the floor.
+      var sec=up?b.v/b.g:2*b.h/(Math.sqrt(b.v*b.v+2*b.g*b.h)-b.v);
+      if(sec<next-1e-12){next=sec;floors=[];tops=[]}
+      if(Math.abs(next-sec)<1e-12)(up?tops:floors).push(i);
+     });
+     if(next>end-t+1e-12)break;
+     fly(next);
+     tops.forEach(function(i){bodies[i].v=0});
+     floors.forEach(function(i){bodies[i].h=0});
+     if(tops.length){
+      var frame=record();
+      tops.forEach(function(i){if(events[i].peak<0)events[i].peak=frame});
+     }
+     if(floors.length)impact(floors);
+    }
+    if(events.every(function(event){return event.peak>=0}))break;
+   }
+   if(t<end-1e-12){fly(end-t);record()}
+  }
+  return result;
+ }
+ var lab=false,xRunning=false,xHandle=0,xLast=0,xTime=0,xPos=0,xSlow=false;
+ var trial,guess=-1,reportKey='',kind='drop',damped=false;
+ var specs={
+  drop:{id:'xDrop',fixed:'地球・9.8 m/s²',controls:['height','e','mass'],
+   question:'最初に何 m まで戻る？ 点線を動かそう。',
+   tip:'落ちるとき、位置エネルギーと運動エネルギーはどう変わる？',
+   law:'自由落下では、床に着くまでの時間は √(2 × 高さ ÷ 重力加速度)。重さを変えても、空気の抵抗がなければ同じ高さから同じ時間で落ちるよ。'},
+  compare:{id:'xCompare',fixed:'地球・各 1 kg',controls:['height','e','eB'],
+   question:'最初に高くはねるのは？',choices:['A','同じ','B'],
+   tip:'反発を半分にすると、戻る高さも半分かな？',
+   law:'反発とは、床に向かう速さに対して、はね返る速さがどれだけかを表す割合。減衰なしで真下に落とすと、戻る高さは「もとの高さ × 反発の割合²」。'},
+  gravity:{id:'xGravity',fixed:'各 1 kg・反発 88%',controls:['height','gravity'],
+   question:'先に床に着くのは？',choices:['A 地球','同時','B'],
+   tip:'B は月に近い重力からスタート。A と同じ 9.8 にしても試そう。',
+   law:'重力加速度が大きいほど、毎秒増える速さが大きくなるよ。空気の抵抗がなければ、床に着くまでの時間は √(2 × 高さ ÷ 重力加速度)。'},
+  crash:{id:'xCrash',fixed:'水平・B の初速 0',controls:['mass','other','speed','e'],
+   question:'ぶつかった直後、A はどう動く？',choices:['← 戻る','止まる','進む →'],
+   tip:'まずは反発 100% で質量を同じにしてみよう。どちらが動き出すかな？',
+   law:'右をプラスとして、質量 × 速度を運動量というよ。衝突の前後で2個の運動量の合計は同じ。ボール同士の反発は「離れる速さ ÷ 近づく速さ」。2個の運動エネルギーの合計には、床で使う反発の2乗をそのまま使えないよ。'}
+ };
+ var fields={
+  height:['落とす高さ',1,10,.5,8,' m'],mass:['A の質量',1,8,1,1,' kg'],
+  other:['B の質量',1,8,1,3,' kg'],gravity:['B の重力加速度',1,20,.1,1.6,' m/s²'],
+  speed:['A の初速',2,8,.5,5,' m/s'],e:['反発',0,100,1,88,'%'],eB:['B の反発',0,100,1,66,'%']
+ };
+ function fixed(x){return (Math.abs(x)<.005?0:x).toFixed(2)}
+ function pressed(id,value){$(id).setAttribute('aria-pressed',String(value))}
+ function range(id,min,max,step,value){
+  return '<input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">';
+ }
+ function progressRange(el){
+  el.style.setProperty('--progress',100*(el.value-el.min)/(el.max-el.min)+'%');
+ }
+ function config(){
+  var c={kind:kind,drag:damped};
+  specs[kind].controls.forEach(function(key){
+   var el=$('xC'+key);
+   progressRange(el);caption('xV'+key,el.value+fields[key][5]);
+   c[key]=+el.value;
+  });
+  c.e=kind==='gravity' ? .88:c.e/100;
+  if(kind==='compare')c.eB/=100;
+  return c;
+ }
+ function setup(k){
+  kind=k;
+  var spec=specs[k];
+  Object.keys(specs).forEach(function(key){pressed(specs[key].id,key===k)});
+  caption('xQuestion',spec.question);caption('xFixed',spec.fixed);caption('xLaw',spec.law);
+  $('xControls').innerHTML=spec.controls.map(function(key){
+   var f=fields[key],name=key==='e'?(k==='compare'?'A の反発':k==='crash'?'2個の反発':'床との反発'):f[0];
+   return '<div class="xControl"><label for="xC'+key+'">'+name+'<span id="xV'+key+'"></span></label>'+
+    range('xC'+key,f[1],f[2],f[3],k==='crash'&&key==='e'?100:f[4])+'</div>';
+  }).join('');
+  spec.controls.forEach(function(key){
+   var el=$('xC'+key);
+   el.oninput=el.onchange=function(){resetTrial()};
+  });
+  $('xPeakA').hidden=k==='crash';$('xPeakB').hidden=k==='drop'||k==='crash';
+  caption('xBefore',k==='gravity'?'A 着地直前':'衝突の直前');
+  caption('xAfter',k==='gravity'?'A 直後':'直後');
+  $('xMeters').innerHTML=(k==='drop'?['A']:['A','B']).map(function(name,i){
+   return '<div class="xMeter"><strong id="xName'+i+'"></strong>'+
+    ['速度','高さ','運動エネルギー','位置エネルギー'].map(function(title,j){
+     var id='x'+i+j;
+     return '<div class="xMetric"><div class="xLine">'+title+'<small id="'+id+'"></small></div>'+
+      '<div class="xBar"><span id="'+id+'Bar"></span></div></div>';
+    }).join('')+'</div>';
+  }).join('');
+  resetTrial();
+ }
+ function resetTrial(){
+  xPause();
+  var c=config(),spec=specs[kind];
+  trial=experimentData(c,true);trial.c=c;
+  xTime=xPos=0;guess=-1;reportKey='';
+  if(kind==='drop'){
+   guess=c.height/2;
+   $('xPick').innerHTML='<label for="xGuess">'+range('xGuess',0,c.height,.05,guess)+'<span id="xGuessV"></span></label>';
+   $('xGuess').setAttribute('aria-label','予想した高さ（m）');
+   $('xGuess').oninput=$('xGuess').onchange=function(){
+    guess=+this.value;caption('xGuessV',fixed(guess)+' m');progressRange(this);xDraw();
+   };
+   $('xGuess').oninput();
+  }else{
+   $('xPick').innerHTML=spec.choices.map(function(s,i){return '<button id="xPick'+i+'" aria-pressed="false">'+s+'</button>'}).join('');
+   spec.choices.forEach(function(_,i){$('xPick'+i).onclick=function(){
+    guess=i;spec.choices.forEach(function(_,j){pressed('xPick'+j,i===j)});xView();
+   }});
+  }
+  pressed('xIdeal',!damped);pressed('xDrag',damped);
+  xView();
+ }
+ function begin(){
+  if(trial.film.length>1)return;
+  var c=trial.c;
+  trial=experimentData(c,false);trial.c=c;
+  var children=$('xPick').querySelectorAll('button,input');
+  for(var i=0;i<children.length;i++)children[i].disabled=true;
+ }
+ function xPause(){
+  xRunning=false;cancelAnimationFrame(xHandle);xLast=0;
+ }
+ function xJump(n){
+  xPause();xPos=clampN(n,0,trial.film.length-1);xTime=trial.film[xPos].t;xView();
+ }
+ function xClock(now){
+  if(!lab||!xRunning)return;
+  if(xLast)xTime+=Math.min(100,now-xLast)*(xSlow ? .00025:.001);
+  xLast=now;
+  var old=xPos,film=trial.film;
+  while(xPos+1<film.length&&film[xPos+1].t<=xTime)xPos++;
+  if(xPos===film.length-1)xPause();
+  else xHandle=requestAnimationFrame(xClock);
+  if(old!==xPos)xView();
+ }
+ function xPlay(){
+  if(xRunning){xPause();xView();return}
+  begin();
+  if(xPos===trial.film.length-1)xPos=xTime=0;
+  xRunning=true;xHandle=requestAnimationFrame(xClock);xView();
+ }
+ function xToggle(on){
+  pause();xPause();lab=on;
+  $('bPlayground').hidden=on;$('xLab').hidden=!on;
+  pressed('bFree',!on);pressed('bExperiment',on);
+  if(on){if(!trial)setup(kind);else xView()}else view();
+  if(on&&document.activeElement!==$('bExperiment'))$('bExperiment').focus();
+  root.scrollTop=0;
+ }
+ $('bFree').onclick=function(){if(lab)xToggle(false)};
+ $('bExperiment').onclick=function(){if(!lab)xToggle(true)};
+ Object.keys(specs).forEach(function(key){
+  $(specs[key].id).onclick=function(){if(key!==kind)setup(key)};
+ });
+ $('xIdeal').onclick=function(){if(damped){damped=false;resetTrial()}};
+ $('xDrag').onclick=function(){if(!damped){damped=true;resetTrial()}};
+ $('xAgain').onclick=resetTrial;
+ $('xRun').onclick=xPlay;
+ $('xTry').onclick=function(){
+  $('xRun').focus();root.scrollTop+=$('xViewer').getBoundingClientRect().top-8;xPlay();
+ };
+ $('xResults').onclick=function(){
+  $('xReport').focus();root.scrollTop+=$('xReport').getBoundingClientRect().top-8;
+ };
+ $('xPrev').onclick=function(){xJump(xPos-1)};
+ $('xNext').onclick=function(){begin();xJump(xPos+1)};
+ $('xSeek').oninput=$('xSeek').onchange=function(){xJump(+this.value)};
+ $('xSlow').onclick=function(){xSlow=!xSlow;pressed('xSlow',xSlow)};
+ $('xBefore').onclick=function(){xJump(trial.events[0].before)};
+ $('xAfter').onclick=function(){xJump(trial.events[0].after)};
+ $('xPeakA').onclick=function(){xJump(trial.events[0].peak)};
+ $('xPeakB').onclick=function(){xJump(trial.events[1].peak)};
+ $('xWhy').onclick=function(){
+  var box=$('xTheory');box.hidden=!box.hidden;
+  this.setAttribute('aria-expanded',String(!box.hidden));
+  caption('xWhy',(box.hidden?'＋ ':'− ')+'理想とシミュレーションの違い');
+ };
+ function xBlur(){
+  if(!open)return;
+  if(lab){xPause();xView()}else{pause();view()}
+ }
+ function ballName(i){
+  var c=trial.c,name=i?'B':'A',p=trial.params[i];
+  if(kind==='gravity')return name+(i?'  ':' 地球  ')+p.g+' m/s²';
+  if(kind==='compare')return name+'  反発 '+Math.round(p.e*100)+'%';
+  return name+'  '+p.m+' kg';
+ }
+ function arrow(g,x,y,dx,dy,col){
+  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+  var d=len(dx,dy);
+  line(g,0,0,d,0,5,col);line(g,d-10,-8,d,0,5,col);line(g,d-10,8,d,0,5,col);g.restore();
+ }
+ function xPaint(g,n,stage){
+  var snap=trial.film[n],crash=trial.crash,one=snap.body.length===1;
+  var i,j,base=crash?255:350,r=crash?31:25,scale=26;
+  function textAt(str,x,y,color,align){
+   g.fillStyle=color;g.textAlign=align||'center';g.fillText(str,x,y);
+  }
+  function xOf(b,i){return crash?95+b.x*85+2*r*i:one?400:230+i*354}
+  function yOf(b){return base-r-b.h*scale}
+  g.save();g.lineJoin=g.lineCap='round';g.font='bold 22px sans-serif';
+  if(stage){
+   g.fillStyle='#eaf6fc';g.fillRect(0,0,800,392);
+   if(crash){
+    for(j=0;j<800;j+=34)line(g,j,54,j,base,1,'#d6ebf5');
+    for(j=54;j<base;j+=34)line(g,0,j,800,j,1,'#d6ebf5');
+    textAt('右向きを ＋ とする',400,311,'#365873');
+    textAt('高さはずっと 0 m',400,348,'#365873');
+   }else{
+    for(j=0;j<=10;j++){
+     var y=base-scale*j;
+     line(g,66,y,780,y,j%2?1:2,'#c6e1ed');
+     if(!(j%2))textAt(j+' m',56,j?y+7:y-5,'#41637b','right');
+    }
+    if(!one)line(g,407,20,407,base,2,'#fff');
+   }
+   line(g,0,base+3,800,base+3,6,ink);
+   for(j=0;j<800;j+=22)line(g,j,base+15,j+7,base+9,3,'#82b1c5');
+  }
+  for(i=0;i<snap.body.length;i++){
+   var b=snap.body[i],x=xOf(b,i),cy=yOf(b),tone=i?'#00746c':'#af430d';
+   var event=trial.events[i],age=b.impact<0?1:snap.t-b.impact;
+   if(stage){
+    textAt(ballName(i),crash?205+i*390:x,30,tone);
+    g.save();g.translate(x,base-2);g.scale(1,.13);dot(g,0,0,r+5,'rgba(25,65,90,.16)');g.restore();
+    if(one){
+     var pred=base-guess*scale;
+     for(j=90;j<710;j+=21)line(g,j,pred,j+10,pred,3,'#8755b1');
+     textAt('予想 '+fixed(guess)+' m',105,pred-10,'#6f3b96','left');
+    }
+    if(!crash&&event.peak>=0&&n>=event.peak){
+     var peak=trial.film[event.peak].body[i].h,py=base-peak*scale;
+     line(g,x+30,py,x+165,py,3,tone);
+     textAt('頂点 '+fixed(peak)+' m',x+37,py-10,tone,'left');
+    }
+    if(!crash&&Math.abs(b.v)>.05){
+     var dir=b.v>0?-1:1;
+     var length=15+Math.min(48,Math.abs(b.v)*3);
+     arrow(g,x-57,dir>0?Math.min(cy,base-length-4):cy,0,dir*length,tone);
+    }
+    if(crash){
+     var side=i?1:-1;
+     textAt(i?'B':'A',x+side*7,cy-55,tone);
+     if(Math.abs(b.v)>.005){
+      var dx=b.v*9+18*(b.v>0?1:-1);
+      arrow(g,clampN(x,14-Math.min(dx,0),786-Math.max(dx,0)),cy-(i?93:128),dx,0,tone);
+     }
+    }
+    for(j=4;j>0;j--){
+     var old=trial.film[n-j*5];
+     if(old){g.globalAlpha=.045*(5-j);dot(g,xOf(old.body[i],i),yOf(old.body[i]),r-2,colors[i])}
+    }
+    g.globalAlpha=1;
+   }
+   paintBall(g,{x:x,y:cy,r:r,color:colors[i],spin:crash?b.x*1.2:0,
+    age:age,soft:.77,force:900,nx:crash?(i?1:-1):0,ny:crash?0:-1});
+  }
+  g.restore();
+ }
+ function xDraw(){
+  var g=$('xCourt').getContext('2d');
+  g.setTransform(1.25,0,0,1.25,0,0);xPaint(g,xPos,true);
+ }
+ function speed(v){
+  return (Math.abs(v)<.005?'':trial.crash?(v>0?'→ ':'← '):(v>0?'↑ ':'↓ '))+fixed(Math.abs(v));
+ }
+ function xGauges(){
+  var snap=trial.film[xPos],c=trial.c,energy=0;
+  var maxG=Math.max(9.8,c.gravity||0),maxV=trial.crash?2*c.speed:Math.sqrt(2*maxG*c.height);
+  var maxE=trial.crash?c.mass*c.speed*c.speed/2:(c.mass||1)*maxG*c.height;
+  function meter(i,j,label,val,max){
+   var id='x'+i+j;
+   caption(id,label);$(id+'Bar').style.width=clampN(100*val/max,0,100)+'%';
+  }
+  snap.body.forEach(function(b,i){
+   var p=trial.params[i],ke=.5*p.m*b.v*b.v,pe=p.m*p.g*b.h;
+   energy+=ke+pe;
+   caption('xName'+i,ballName(i));
+   meter(i,0,speed(b.v)+' m/s',Math.abs(b.v),maxV);
+   meter(i,1,fixed(b.h)+' m',b.h,c.height||1);
+   meter(i,2,fixed(ke)+' J',ke,maxE);meter(i,3,fixed(pe)+' J',pe,maxE);
+  });
+  caption('xSum',(snap.body.length===1?'運動 ＋ 位置':'2個の合計')+'  '+fixed(energy)+' J');
+ }
+ function xReport(){
+  var spec=specs[kind],film=trial.film,c=trial.c,events=trial.events;
+  var landed=events.every(function(e){return e.after>=0&&xPos>=e.after});
+  var peaked=events.every(function(e){return e.peak>=0&&xPos>=e.peak});
+  var key=[kind,landed,peaked,guess,film.length].join('/');
+  if(key===reportKey)return;
+  reportKey=key;
+  var out='',choices=spec.choices;
+  function answer(i){
+   return '<b>'+(guess<0?'':('予想「'+choices[guess]+'」 → '))+'結果「'+choices[i]+'」'+(guess===i?'　的中！':'')+'</b>';
+  }
+  function table(title,rows){
+   return '<table><thead><tr><th>'+title+'</th><th>理想</th><th>今回</th></tr></thead><tbody>'+
+    rows.map(function(row){return '<tr><th>'+row[0]+'</th><td>'+row[1]+'</td><td>'+row[2]+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  function order(d){return Math.abs(d)<1e-9?1:d<0?0:2}
+  if(!landed){
+   out='<p>'+spec.tip+'</p>';
+   if(film.length===1&&guess<0)out+='<p class="xDetail">予想を選んで「実験する」を押そう。予想なしでも試せるよ。</p>';
+  }else if(trial.crash){
+   var before=film[events[0].before].body,after=film[events[0].after].body;
+   var vb=c.speed*(1+c.e)*c.mass/(c.mass+c.other),va=c.speed-vb*c.other/c.mass;
+   function momentum(pair){return fixed(pair[0].v*c.mass+pair[1].v*c.other)}
+   out=answer(order(after[0].v))+
+    table('直後（m/s）',[['A',speed(va),speed(after[0].v)],['B',speed(vb),speed(after[1].v)]])+
+    '<p>2個の運動量の合計は、直前 '+momentum(before)+' → 直後 '+momentum(after)+' kg·m/s。</p>'+
+    '<p class="xDetail">'+(c.e===1?'反発 100% なら、衝突で2個の運動エネルギーの合計も変わらないよ。':'反発を下げても、運動量の合計は衝突の前後で変わらないよ。')+'</p>';
+  }else{
+   if(kind==='gravity'){
+    var times=events.map(function(e){return film[e.before].t});
+    out=answer(order(times[0]-times[1]))+table('着地（秒）',times.map(function(t,i){
+     return [i?'B':'A',Math.sqrt(2*c.height/trial.params[i].g).toFixed(3),t.toFixed(3)];
+    }));
+   }
+   if(peaked){
+    var heights=events.map(function(e,i){return film[e.peak].body[i].h});
+    if(kind==='drop')out='<b>予想 '+fixed(guess)+' m → 結果 '+fixed(heights[0])+' m</b>';
+    if(kind==='compare')out=answer(order(heights[1]-heights[0]));
+    out+=table('初回の頂点（m）',heights.map(function(h,i){
+     var e=trial.params[i].e;
+     return [i?'B':'A',fixed(c.height*e*e),fixed(h)];
+    }));
+   }else if(kind!=='gravity')out='<b>着地！　最初の頂点を見よう。</b>';
+   if(kind==='gravity'){
+    out+='<p>重力を変えると落ちる時間は変わる。減衰なしで反発が同じなら、戻る高さは同じだよ。</p>';
+   }else{
+    out+='<p>衝突の直前を 100% とすると、直後の運動エネルギーは…</p>';
+    events.forEach(function(e,i){
+     var ratio=Math.abs(film[e.after].body[i].v/film[e.before].body[i].v);
+     out+='<div>'+(i?'B':'A')+'　'+ratio.toFixed(2)+' × '+ratio.toFixed(2)+' ＝ <strong>'+fixed(100*ratio*ratio)+'%</strong></div>';
+    });
+    if(peaked)out+='<p class="xDetail">減衰がなければ、戻る高さも同じ割合。A なら '+c.height+' m × '+fixed(100*c.e*c.e)+'% ≈ '+fixed(c.height*c.e*c.e)+' m。</p>';
+   }
+  }
+  if(c.drag)out+='<p class="xDetail">移動中も少しずつ減速するよ。'+(trial.crash?'':'床では弱い衝突を止めるよ。')+'</p>';
+  $('xResults').hidden=!landed;
+  $('xReport').innerHTML=out;
+ }
+ function xView(){
+  var film=trial.film,ev=trial.events[0],end=film.length-1,n=xCount();
+  var state=!end?'予想してみよう':xRunning?'実験中':xPos===end?'実験終了':'一時停止';
+  trial.events.forEach(function(event,i){
+   var name=trial.crash?'':(i?'B ':'A ');
+   if(i&&((event.before===ev.before&&xPos===event.before)||
+     (event.after===ev.after&&xPos===event.after)||(event.peak===ev.peak&&xPos===event.peak)))name='A・B ';
+   if(xPos===event.before)state=name+'衝突の直前';
+   if(xPos===event.after)state=name+'衝突の直後';
+   if(xPos===event.peak&&event.peak!==event.after)state=name+'最初の頂点';
+  });
+  caption('xLive',state);caption('xClock',film[xPos].t.toFixed(3)+' 秒');
+  caption('xRun',xRunning?'Ⅱ 一時停止':!end?'▶ 実験する':xPos===end?'↻ もう一度':'▶ 再開');
+  $('xPrev').disabled=!xPos;$('xNext').disabled=!!end&&xPos===end;
+  $('xTry').hidden=!!end;
+  $('xAgain').disabled=!end&&guess<0;
+  $('xSeek').disabled=!end;$('xSeek').max=end||1;$('xSeek').value=xPos;progressRange($('xSeek'));
+  $('xBefore').disabled=$('xAfter').disabled=!end;
+  $('xPeakA').disabled=$('xPeakB').disabled=!end;
+  $('xAdd').disabled=!n;
+  caption('xAdd',frames.length>=limit?'コマがいっぱい':'まんがに '+(n||Math.min(8,limit-frames.length))+' コマ追加');
+  caption('xMsg',frames.length>=limit?'まんがに戻って空きを作ろう。':'実験したら、好きな瞬間を選ぼう。ボールだけを作品の最後に追加できるよ。');
+  xDraw();xGauges();xReport();
+ }
+ function xCount(){return trial.film.length>1?Math.min(8,limit-frames.length):0}
+ $('xAdd').onclick=function(){
+  xPause();xView();
+  var n=xCount();
+  if(!n)return;
+  // Choose a short clip around the selected sample, always retaining that frame.
+  var step=6,prior=Math.min(Math.floor(xPos/step),Math.floor(n/2));
+  var following=Math.floor((trial.film.length-1-xPos)/step);
+  var start=xPos-Math.max(prior,n-1-following)*step;
+  addClip(n,'xMsg',function(g,i){
+   g.translate(0,34);xPaint(g,Math.max(0,start+i*step),false);
+  });
+ };
  function batch(){return Math.max(0,Math.min(8,limit-frames.length,tape.length))}
  function caption(id,value){var el=$(id);if(el.textContent!==value)el.textContent=value}
  function view(){
@@ -2513,6 +3164,7 @@ $('stampBtn').onclick=showStamps;
   caption('bMsg',n?'直近4秒を巻き戻せるよ。今の場面の前後を作品の最後に追加。取り消しは1回でOK。':'この作品は '+limit+' コマまで。まんがに戻って空きを作ろう。');
  }
  function leave(){
+  if(lab)xToggle(false);
   pause();open=false;root.hidden=true;popupKey='';document.body.classList.remove('gameOpen');$('physicsBtn').focus();
  }
  $('bAdd').onclick=function(){
@@ -2520,17 +3172,19 @@ $('stampBtn').onclick=showStamps;
   var stride=tape.length>=2*n?2:1,start=clampN(pos-Math.floor(n/2)*stride,0,tape.length-1-(n-1)*stride);
   // Include the exact selected frame even when the clip is clamped against the buffer's end.
   if((pos-start)%stride)start+=start===0?1:-1;
+  addClip(n,'bMsg',function(g,i){paint(g,start+i*stride,false)});
+ };
+ function addClip(n,message,drawFrame){
   var clip=[];
   try{
    for(var i=0;i<n;i++){
-    var c=paper(),g=c.getContext('2d');g.translate(0,(H-W*height/width)/2);g.scale(W/width,W/width);
-    paint(g,start+i*stride,false);clip.push(c);
+    var c=newPaper(),g=c.getContext('2d');g.translate(0,(H-W*height/width)/2);g.scale(W/width,W/width);
+    drawFrame(g,i);clip.push(c);
    }
-  }catch(err){caption('bMsg','コマを作れませんでした。作品を保存して、ほかのタブを閉じてみてね。');return}
+  }catch(err){caption(message,'コマを作れませんでした。作品を保存して、ほかのタブを閉じてみてね。');return}
   leave();
-  edit(function(){at=frames.length;frames=frames.concat(clip);box=null});
-  setTool('pen');note(n+' コマ追加したよ。ペンで描き足せるよ。');
- };
+  appendClip(clip);
+ }
  $('bBack').onclick=leave;
  $('physicsBtn').onclick=function(){
   if(blockModal()||popupKey)return;
@@ -2542,11 +3196,17 @@ $('stampBtn').onclick=showStamps;
   if(e.key==='Escape'){e.preventDefault();leave()}
   if(e.key==='Tab'){
    var lastButton=$('bAdd').disabled?($('bPeak').disabled?($('bSeek').disabled?$('bNext'):$('bSeek')):$('bPeak')):$('bAdd');
+   if(lab)lastButton=$('xAdd').disabled?$('xWhy'):$('xAdd');
    if(e.shiftKey&&e.target===$('bBack')){e.preventDefault();lastButton.focus()}
    else if(!e.shiftKey&&e.target===lastButton){e.preventDefault();$('bBack').focus()}
   }
  });
-})();
+// Editor adapter
+})(MAX,paper,function(clip){
+  var n=clip.length;
+  edit(function(){at=frames.length;frames=frames.concat(clip);box=null});
+  setTool('pen');note(n+' コマ追加したよ。ペンで描き足せるよ。');
+});
 
 // Game workshop: ES5, independent of the drawing timeline.
 (function(){
@@ -3401,6 +4061,7 @@ async function start(){
     else demo();
   }catch(error){demo();note('自動保存を開けませんでした。「保存」で作品を残してね。',4500)}
   finally{lock(false)}
+  if(location.hash==='#experiment'){$('physicsBtn').click();$('bExperiment').click()}
 }
 window.paraStarted=true;
 start();
@@ -3408,7 +4069,7 @@ start();
 <script>
 // A separate ES5 script still runs when the main editor cannot be parsed.
 if(!window.paraStarted && location.search.indexOf('full=1')<0){
-  location.replace('lite.html');
+  location.replace('lite.html'+(location.hash==='#experiment'?'#experiment':''));
 }
 </script>
 </body></html>
