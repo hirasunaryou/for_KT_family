@@ -5,6 +5,8 @@
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
 - [パラパラまんが工房・ParaParaSketch](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/)
+  - [バウンド研究所の実験モード](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/index.html#experiment) で、自由落下・反発・重力・正面衝突を試せます。予想を選び、直前・直後や頂点で止めてゲージを比べます。[軽量版で実験する](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html#experiment)
+  - 研究所は両版とも単体の HTML で動作します。共通部分は通常版の `index.html` で編集し、`node scripts/sync-bounce.cjs` で軽量版にも反映します。
   - [古い端末向け軽量版](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html) は640×400、24コマ。下書きと手動保存1件を通常版と別に保管します。
 - [AIで開発するためのメモ帳](https://hirasunaryou.github.io/for_KT_family/ai-development/)：AGENTS.md、アプリ改善、マニュアル作成の雛形を閲覧・コピー・ダウンロードできます。
 

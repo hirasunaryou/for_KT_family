@@ -62,7 +62,7 @@ async function checkBounce(page,selector) {
       }),[[...Array.from({length:30},(_,i)=>i%10+1),...Array.from({length:12},(_,i)=>i+1)],
         [10,7,4,1,10,7,4,1,10,7,4,1,1,4,7,10,12]]);
       await page.tap('#historyBtn');
-      assert.equal(await page.locator('.logCard').count(),5);
+      assert.equal(await page.locator('.logCard').count(),6);
       await page.tap('#dismiss');
       await page.tap('#blocksBtn');
       await page.tap('#example');
