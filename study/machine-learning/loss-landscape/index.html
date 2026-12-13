@@ -40,11 +40,11 @@
   </div>
   <div class="call" id="hint"></div>
  </div>
- <p class="small spaced">ここでは、追加した重みを 0 に戻すと元のモデルと一致します。図は教材用に作った数式の計算結果です。実際の深層学習の変化には、データとモデル構造も関わります。</p>
- <details><summary><span class="tag">初級</span>局所解・大域最適解・鞍点をどう見分ける？</summary>
+ <p class="print-note">重みを1個から順に増やすと、大域解は1点、2点、円周、球面と変わります。A は1個なら局所最小、2個以上なら鞍点です。新しい重みを 0 にすると元の断面が現れます。</p><p class="small spaced">ここでは、追加した重みを 0 に戻すと元のモデルと一致します。図は教材用に作った数式の計算結果です。実際の深層学習の変化には、データとモデル構造も関わります。</p>
+ <details open><summary><span class="tag">初級</span>局所解・大域最適解・鞍点をどう見分ける？</summary>
   <div class="text"><p><b>局所最小点</b>（局所解）は、近くのどの点に移っても損失を小さくできない点です。<b>大域最小点</b>（大域最適解）は、全域で最も損失が小さい点です。大域最小点も局所最小点に含まれます。ここでは比較のため、図中の「局所解」は大域最小でない谷底を指します。</p><p><b>鞍点（あんてん）</b>では、傾きがゼロなのに、すぐ近くに高い場所と低い場所があります。馬の鞍のように、方向によって反り方が逆になります。</p><p>動かせるパラメータが2個なら、座標は横と奥の2つ。高さは損失です。3個になると、パラメータ3軸と損失1軸を同時には描けないので、1個を固定して断面を見ます。</p></div>
  </details>
- <details><summary><span class="tag">上級</span>すべての図を生む一つの損失関数</summary>
+ <details open><summary><span class="tag">上級</span>すべての図を生む一つの損失関数</summary>
   <div class="text"><p>パラメータを θ = (x, y, z, u, …) ∈ ℝ<sup>D</sup> とします。入力 1 を重み θ で D 個のユニットに写し、同じ重みで読み出して出力 ‖θ‖² を得る、重み共有の線形ネットを考えます。もう一つの出力は先頭ユニット x です。この2出力をそれぞれ 1 と 1/2 に近づけます。</p>
    <div class="eq">L<sub>D</sub>(θ) = (‖θ‖² − 1)² + ½(x − ½)²<br>‖θ‖² = x² + y² + z² + u² + …</div>
    <p>D = 1 では L′ = 4x³ − 3x − ½。停留点は左から A ≈ −0.7660、山頂 ≈ −0.1736、B ≈ 0.9397 です。両端で損失が発散し、二つの谷のうち B の方が低いので B が大域最小です。</p>
@@ -74,11 +74,11 @@
     <p id="warn" role="alert" class="small"></p>
    </div>
   </div>
-  <div class="call" id="why"></div>
+  <p class="print-note" id="print-flow"></p><div class="call" id="why"></div>
  </div>
  <p class="small spaced">表示範囲は各軸 −1.4 〜 1.4。範囲を出た点はその時点で追跡を止めます。色は2種類の地形で共通です。高い損失は黄色にまとめています。再生中も更新回数を動かして戻れます。</p>
- <details><summary><span class="tag">初級</span>赤紫の点は、どうやって次の場所を決めている？</summary><div class="text"><p>勾配は、いまの場所から最も急に上る方向を向く矢印です。勾配降下法では、矢印の反対向きに、矢印の長さと学習率を掛けたぶんだけ動きます。学習率 0.08 で勾配の長さが 2 なら、1回の移動距離は 0.16 です。</p><p>「A ぴったり」から始めた場合は矢印の長さが 0 です。「奥にも下れる」を選んで「A から少しずらす」と、同じ A のすぐ近くからでも移動を始めます。</p></div></details>
- <details><summary><span class="tag">上級</span>更新式と、地形を替えても変わらない条件</summary><div class="text">
+ <details open><summary><span class="tag">初級</span>赤紫の点は、どうやって次の場所を決めている？</summary><div class="text"><p>勾配は、いまの場所から最も急に上る方向を向く矢印です。勾配降下法では、矢印の反対向きに、矢印の長さと学習率を掛けたぶんだけ動きます。学習率 0.08 で勾配の長さが 2 なら、1回の移動距離は 0.16 です。</p><p>「A ぴったり」から始めた場合は矢印の長さが 0 です。「奥にも下れる」を選んで「A から少しずらす」と、同じ A のすぐ近くからでも移動を始めます。</p></div></details>
+ <details open><summary><span class="tag">上級</span>更新式と、地形を替えても変わらない条件</summary><div class="text">
  <div class="eq">θ<sub>k+1</sub> = θ<sub>k</sub> − η∇L(θ<sub>k</sub>)</div>
  <p>「奥にも下れる」は第1節の L₂(x,y)、「浅い谷が残る」は L₁(x) + y² です。y = 0 の断面も、x 軸上の点 A、B も共通です。A の y 方向の曲率が −1.653 から +2 に変わります。y を固定した場合は、x だけを更新します。</p>
  <p>36点は x、y それぞれ6個の座標の組み合わせです。y 固定時は各点を x 軸に移すため、6組の点に重なります。計算では勾配の長さが 10⁻¹² 未満ならその位置で停止します。等高線は損失の刻みを低い位置ほど細かくしています。</p>
@@ -87,7 +87,7 @@
 <section id="slice">
  <div class="kicker">03 / SADDLE POINT</div>
  <h2>同じ点 A が、谷にも山にも見える</h2>
- <p class="lead">パラメータを2個に固定します。左の地図で A を通る白い直線を回すと、その方向に歩いたときの損失が右に現れます。<b>0° と 90°</b> を比べてください。</p>
+ <p class="lead">パラメータを2個に固定します。左の地図で A を通る白い直線を回すと、その方向に歩いたときの損失が隣の断面図に現れます。<b>0° と 90°</b> を比べてください。</p>
  <div class="panel">
   <div class="padded">
    <div class="rangeline underline"><label for="angle">断面の角度</label><output id="at"></output><input id="angle" type="range" min="0" max="90" value="0"><div class="toggles" id="snaps"><button data-deg="0">0°</button><button data-deg="45">45°</button><button data-deg="90">90°</button></div></div>
@@ -98,14 +98,14 @@
   </div>
   <div class="call"><b>勾配がゼロでも、谷底とは限りません。</b> ぴったり A で通常の勾配降下法を始めると、一歩も動きません。下り方向の存在と、学習が実際にそこへ進むことは別の問題です。</div>
  </div>
- <details><summary><span class="tag">上級</span>ヘッセ行列で判定する。なぜ断面だけでは危ない？</summary><div class="text">
+ <details open><summary><span class="tag">上級</span>ヘッセ行列で判定する。なぜ断面だけでは危ない？</summary><div class="text">
   <p>一次微分は傾き、二次微分は曲がり方を表します。ヘッセ行列 H は二次偏微分を並べた行列です。滑らかな内点の停留点で H が正定値なら狭義の局所最小、正と負の固有値が混在すれば鞍点です。ゼロ固有値があって符号が混在しない場合、二次の情報だけでは判定できないことがあります。</p>
   <div class="eq">H = 8θθᵀ + 4(‖θ‖² − 1)I + e₁e₁ᵀ<br>H(A) ≈ diag(4.042, −1.653, …, −1.653)</div>
   <p>この例では A に新しい座標を一つ足すごとに、負の固有値が一つ増えます。2次元で角度 φ に回した単位方向 v に沿う曲率は次の通りです。</p>
   <div class="eq">vᵀH(A)v ≈ 4.042 cos²φ − 1.653 sin²φ = <b id="curvature"></b></div>
   <p>符号の境は約 57.4°。符号は A のごく近くを判定します。少し離れた所までの形には三次・四次の項も効きます。<b>一つでも下り方向を見つければ局所最小を否定できますが、いくつかの断面が上向きでも全方向が上向きとは言えません。</b></p>
  </div></details>
- <details><summary><span class="tag orange">反例</span>パラメータを100万個に増やしても A が谷底に残る例</summary><div class="text"><p>追加したパラメータの使い方だけを変えます。各変数が 0 から離れるほど、損失が増えるようにします。</p><div class="eq">L̃<sub>D</sub>(θ) = L₁(x) + y² + z² + u² + …</div><p>A における新しい方向の曲率はすべて +2 です。D がいくつでも A は大域最小でない局所最小、B は大域最小です。パラメータ数だけでは局所解の運命は決まりません。福水・甘利の研究では、隠れユニットの追加によって局所最小になる条件と鞍点になる条件を調べています。<a href="#f1">[1]</a></p></div></details>
+ <details open><summary><span class="tag orange">反例</span>パラメータを100万個に増やしても A が谷底に残る例</summary><div class="text"><p>追加したパラメータの使い方だけを変えます。各変数が 0 から離れるほど、損失が増えるようにします。</p><div class="eq">L̃<sub>D</sub>(θ) = L₁(x) + y² + z² + u² + …</div><p>A における新しい方向の曲率はすべて +2 です。D がいくつでも A は大域最小でない局所最小、B は大域最小です。パラメータ数だけでは局所解の運命は決まりません。福水・甘利の研究では、隠れユニットの追加によって局所最小になる条件と鞍点になる条件を調べています。<a href="#f1">[1]</a></p></div></details>
 </section>
 <section id="path">
  <div class="kicker">04 / CONNECTED MINIMA</div>
@@ -119,7 +119,7 @@
   </div>
   <div class="padded"><div class="rangeline"><button id="play" class="primary">▶ 道をたどる</button><label for="pct" class="sub">P から Q へ</label><input type="range" min="0" max="1000" value="500" id="pct"><output id="pos"></output></div><p id="pathDesc" class="spaced"></p></div>
  </div>
- <details><summary><span class="tag">上級</span>円弧ではずっと 0。接線上でもずっと 0 になる？</summary><div class="text">
+ <details open><summary><span class="tag">上級</span>円弧ではずっと 0。接線上でもずっと 0 になる？</summary><div class="text">
   <p>R = √3/2、進行度 t ∈ [0, 1] とします。直線は (y,z) = (R(1−2t), 0)、円弧は (R cos πt, R sin πt)。直線の損失は 9t²(1−t)² で、円弧なら y² + z² が一定なので全区間で 0 です。2個のときは P と Q が孤立しており、ゼロを保つ連続な経路はありません。</p>
   <p>一方、P で円の接線をそのまま直進して (y,z) = (R,s) に移れば、L = s⁴ です。s = 0 で二次の曲率はゼロでも、有限距離をまっすぐ移動すると損失は増えます。この違いが「平坦な方向」と「同じ損失を保つ曲がった道」を読み分ける鍵です。</p>
   <p>大域解で H = 8θθᵀ + e₁e₁ᵀ。θ と e₁ は独立なので、正の固有値は2個、残る D−2 個は厳密に 0。この例は解の集合の次元と一致します。一般のネットでは、近似的にゼロの固有値から解集合の次元を断定できません。<a href="#f3">[3]</a> <a href="#f4">[4]</a></p>
@@ -142,15 +142,24 @@
    <figcaption class="legend"><span class="key line" style="--key:#bd5616">最大の曲率</span><span class="key line" style="--key:#007968">0 に最も近い曲率</span></figcaption><div class="small">縦軸は訓練誤差。試行ごとに目盛を調整します。</div></figure>
   </div>
   <div class="call note" id="rDesc" aria-live="polite"></div><p class="small spaced">ここで観測したのは学習の終了点です。誤差の大きい点を局所解、誤差の小さい点を大域最適解と認定したわけではありません。未知のデータでの性能も、この図からは判断できません。</p>
-  <details><summary><span class="tag">上級</span>全8条件の結果と、ヘッセ行列の読み方</summary><div class="text">
-   <div class="scroll"><table id="table"><thead><tr><th>幅</th><th>重み・バイアス数</th><th>誤差の中央値</th><th>10⁻⁶ 以下</th><th>上限到達</th><th>曲率がほぼ0の割合¹</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <details open><summary><span class="tag">上級</span>全8条件の結果と、ヘッセ行列の読み方</summary><div class="text">
+   <div class="scroll"><table id="table"><thead><tr><th>幅</th><th>重み・バイアス数</th><th>誤差の中央値</th><th>10⁻⁶ 以下</th><th>上限到達</th><th>曲率がほぼ0の割合¹</th></tr></thead><tbody id="tbody">
+<tr><td>1</td><td>6</td><td>3.88e−1</td><td>0 / 20</td><td>1 / 20</td><td>66.7%</td></tr>
+<tr><td>2</td><td>13</td><td>8.90e−2</td><td>0 / 20</td><td>6 / 20</td><td>61.5%</td></tr>
+<tr><td>3</td><td>22</td><td>1.80e−2</td><td>4 / 20</td><td>7 / 20</td><td>70.5%</td></tr>
+<tr><td>4</td><td>33</td><td>9.54e−5</td><td>9 / 20</td><td>9 / 20</td><td>66.7%</td></tr>
+<tr><td>6</td><td>61</td><td>7.53e−17</td><td>20 / 20</td><td>1 / 20</td><td>78.7%</td></tr>
+<tr><td>8</td><td>97</td><td>3.93e−17</td><td>18 / 20</td><td>2 / 20</td><td>86.6%</td></tr>
+<tr><td>12</td><td>193</td><td>1.82e−17</td><td>20 / 20</td><td>0 / 20</td><td>93.3%</td></tr>
+<tr><td>16</td><td>321</td><td>2.14e−17</td><td>20 / 20</td><td>0 / 20</td><td>96.0%</td></tr>
+</tbody></table></div>
    <p class="small">¹ 各終了点のヘッセ行列で |λ| ≤ 10⁻⁶ λ<sub>max</sub> を満たす固有値の割合を求め、20試行の中央値を表示しました。判定基準は教材上の便宜的な値です。</p>
    <p>幅16では321方向中、中央値で308方向がこの基準に入ります。なぜこれほど多いのでしょうか。13個の残差を r、重みに対するそのヤコビ行列を J とすると、平均二乗誤差（<a href="../norms/index.html">前回の L2 ノルム</a>の二乗をデータ数で割った量）のヘッセ行列は次のように書けます。</p>
    <div class="eq">H = (2/13) [ JᵀJ + Σᵢ rᵢ ∇²rᵢ ]</div>
    <p>厳密に補間して r = 0 なら rank(H) ≤ 13 なので、少なくとも 321 − 13 = 308 個の固有値が 0 です。今回の結果はこの計算と整合します。実測値の残差は有限で、幅が狭く誤差が大きい試行でも、活性化の飽和や尺度の影響で小さい固有値が現れます。</p>
    <p>損失断面は、最大固有値と絶対値最小の固有値に対応する単位固有ベクトル v を使った L(θ + sv) の再計算です。横軸 s は全パラメータ空間での符号付き移動量です。重みのスケールには依存します。<a href="#f5">[5]</a> <a href="#f6">[6]</a></p>
   </div></details>
-  <details><summary>実験条件と再現方法</summary><div class="text">
+  <details open><summary>実験条件と再現方法</summary><div class="text">
    <p>入力は [−1,1] の等間隔13点、目標は sin(2πt) + 0.32 cos(3.5πt − 0.2)。ネットは全結合 1 → h → h → 1、隠れ層は tanh、出力は線形。パラメータは h² + 4h + 1 個で、全層の重みとバイアスを同時に学習しました。</p>
    <p>各幅で seed 0〜19。重みの初期分布は平均0、分散 2/(入力数+出力数) の正規分布。隠れ層バイアスの標準偏差は 0.1、出力バイアスは 0。異なる幅では同一 seed でも異なる形状の重みを初期化しています。全点一括で正則化なしの MSE を SciPy の L-BFGS-B で最小化。上限1,800反復、gtol = 10⁻¹⁰、ftol = 10⁻¹⁵。上限到達も、幅2の seed 10 の異常終了も除外していません。</p>
    <p>解析的に計算した勾配を複素ステップ法で微分してヘッセ行列を計算し、対称化して固有値分解しました。実行時は NumPy 2.3.5、SciPy 1.17.0。浮動小数点演算や最適化ライブラリの違いで結果は変動し得ます。教材には学習済み重みを収録しており、下のボタンから再実験用の Python コードと結果一覧を取り出せます。</p>

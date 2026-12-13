@@ -439,6 +439,21 @@ function save(name,text,mime){let a=document.createElement('a');a.href=URL.creat
 $('py').onclick=()=>save('experiment.py',pySrc,'text/plain;charset=utf-8');
 $('csv').onclick=()=>save('runs.csv',['width,seed,n_params,train_mse,grad_inf,iterations,solver_success,near_zero_fraction,lambda_min,lambda_max',...data.map(r=>[r.h,r.seed,r.p,r.loss,r.grad,r.steps,r.success,r.flat,r.eig[0],r.eig[r.eig.length-1]].join(','))].join(String.fromCharCode(10)),'text/csv;charset=utf-8');
 function all(){hero();drawField();slices();routes();network()}
+// The source is expanded so that a no-script printout is complete.
+const notes=Array.from(document.querySelectorAll('main details'));
+if(!window.matchMedia || !window.matchMedia('print').matches)notes.forEach(el=>el.open=false);
+let noteState=null;
+window.addEventListener('beforeprint',()=>{
+ if(noteState===null)noteState=notes.map(el=>el.open);
+ notes.forEach(el=>el.open=true);
+ pauseFlow();halt();
+ txt('print-flow',(landscape==='free'?'奥にも下れる':'浅い谷が残る')+
+   ($('lock').checked?'・y 固定':'')+'　学習率 '+$('eta').textContent+'　'+$('steps').textContent+' 回　'+$('progress').textContent);
+});
+window.addEventListener('afterprint',()=>{
+ if(noteState!==null)notes.forEach((el,i)=>el.open=noteState[i]);
+ noteState=null;resized()
+});
 aggregate();selectDim(0);all();
 let observe=0;
 function resized(){cancelAnimationFrame(observe);observe=requestAnimationFrame(all)}

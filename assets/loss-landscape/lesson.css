@@ -46,7 +46,7 @@ footer{margin-top:30px;display:flex;align-items:center;justify-content:space-bet
 @media(max-width:850px){.split{grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr)}.controls{gap:14px;padding:15px}.words{gap:9px}.brand{display:none}aside nav{width:100%;justify-content:space-between}#nText{min-width:3ch}.controls .row{gap:5px}.controls button{padding:5px 9px}#hero{height:300px}.dark{padding:13px}}
 @media(max-width:720px){.col2,.split{grid-template-columns:1fr;gap:0}.col2{gap:18px}.shell{padding:0 14px}.controls{grid-template-columns:1fr auto;gap:6px 14px;padding:12px 17px}.bar{grid-column:1/-1;grid-row:2}.words{gap:9px}.words h3{font-size:20px}.words p{font-size:15px}.stats div{padding:5px 0}#hero{height:clamp(255px,70vw,325px)}.cit{grid-template-columns:1fr;gap:4px}.cit div:first-child b{display:inline;margin-right:12px}.call{padding:14px 16px}.padded{padding:15px}.lead{font-size:15px}section{margin-top:43px}aside nav a{font-size:12px;display:grid;gap:2px;padding:5px;text-align:center}aside nav b{font-size:11px}aside{padding:9px 0}h1{font-size:26px}.chart{height:230px}.bar{padding:0 5px}.ticks{margin:0 -4px}.ticks button{font-size:12px}.eq{font-size:16px}summary{padding:13px}.rangeline{gap:10px}.dark .top{gap:4px}.dark button{padding:5px 7px}#nnDots{height:275px}.sub{font-size:13px}.val{font-size:20px}.controls .sub{font-size:12px}.controls button{min-height:34px}.controls .ticks button{min-height:25px;padding:0 11px}#mp input{flex:1;min-width:75px}.dark .top strong{font-size:13px}.kicker{font-size:11px}}
 @media(max-width:410px){.shell{padding:0 10px}aside nav a{font-size:11px;padding:4px 2px}.rangeline .toggles{width:100%}.val{font-size:18px}.controls{padding:11px 12px}.top .row{gap:4px}.dark .top strong{font-size:12px}.controls .sub{font-size:11px}.controls button{font-size:13px}.key{font-size:12px}.controls .ticks button{font-size:11px}.small{font-size:12px}.dark{padding:11px 9px}.stats div{font-size:13px}h1{font-size:23px}}
-@media print{aside,button,footer{display:none!important}.shell{display:block;padding:0}body{background:white;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{break-before:page;margin:0}section:first-child{break-before:auto}.panel,details{break-inside:avoid}main{padding:0}summary{display:none}details:not([open]){display:none}}
+@media print{aside,button,footer{display:none!important}.shell{display:block;padding:0}body{background:white;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{break-before:page;margin:0}section:first-of-type{break-before:auto}main{padding:0}}
 .skip{position:fixed;left:6px;top:-100px;padding:8px 18px;background:white;z-index:50}.skip:focus{top:0}
 .flow-grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(289px,1fr)}
 #field{height:clamp(370px,40vw,564px);cursor:crosshair;touch-action:manipulation}
@@ -66,3 +66,23 @@ aside{top:46px;height:calc(100vh - 46px);overflow:auto}
 @media(max-width:610px){aside nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}aside nav a{font-size:13px;display:flex;justify-content:center;gap:4px;padding:6px 3px}.flow-side{padding:14px}#flowPanel .padded{padding:12px}.wide #field{height:90vw}#field{height:83vw}.brand{display:none}}
 @media(max-width:390px){aside nav a{font-size:11px}.flow-side{padding:11px}.custompoint input[type=number]{width:66px}}
 @media print{.flow-grid{display:block}.flow-side,.custompoint{display:none}#field{height:420px}.crumb{display:none}.site-return-nav{display:none}}
+
+.print-note{display:none}
+@media print{
+ @page{margin:14mm}
+ .print-note{display:block;margin:10px 0;font-size:11pt}
+ .skip,.controls button,.ticks,.bar,.rangeline input,.toggles,input[type=range],#mp select{display:none!important}
+ .controls{display:block;padding:8px 0}
+ .panel,details,.scroll{overflow:visible;display:block;box-shadow:none;break-inside:auto}
+ details::details-content{display:block!important;content-visibility:visible!important}
+ details .text{font-size:10.5pt;padding:0 12px 10px}
+ summary{display:flex;font-size:11pt;padding:10px 12px;break-after:avoid}
+ summary:after{display:none}
+ .split,.col2,figure,.eq,h1,h2,h3,table,.cit{break-inside:avoid}
+ .col2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+ #table{white-space:normal;font-size:10pt}
+ #table th,#table td{font-size:9pt;padding:4px}
+ .eq{font-size:12pt}
+ #field,.wide #field{height:420px}
+ .wide .flow-side{display:none}
+}
