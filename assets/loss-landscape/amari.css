@@ -1,0 +1,88 @@
+html{scroll-padding-top:60px}
+#main{padding-top:24px}
+#main section:first-of-type{margin-top:12px}
+#main h1{font-size:clamp(26px,2.55vw,37px)}
+.jump,.barline,.routeLabels{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.jump{font-size:14px;font-weight:600;margin:14px 0 18px}
+.video,.times a{background:#e5f1ec;padding:7px 12px;border-radius:9px;text-decoration:none}
+.video:hover,.times a:hover{text-decoration:underline}
+.times{margin-bottom:0}
+.barline{gap:9px 12px}
+.barline.padded{padding-block:16px}
+.barline .sub,.barline label[for=route],.barline label[for=mix]{margin-left:auto}
+.barline input[type=range]{flex:1;min-width:108px}
+output{color:var(--teal);font-size:19px;font-weight:750;min-width:3em;display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+.landgrid,.neuron,.atlas{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(257px,1fr)}
+.neuron{grid-template-columns:1.24fr 1fr}
+.landgrid>*,.atlas>*,.neuron>*{min-width:0}
+#depth{height:clamp(257px,24vw,340px)}
+.readings{border-top:1px solid #e2e8ea;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:12px}
+.readings h3{font-size:21px}
+.readings p{font-size:15px}
+.scores{width:100%}
+.scores div{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e2eaec}
+.scores dt{font-size:14px}.scores dd{font-variant-numeric:tabular-nums;font-size:20px;font-weight:bold;color:var(--orange)}
+.scores .hit{color:var(--teal)}
+.atlas{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:19px 22px}
+.atlas figure{display:flex;flex-direction:column}
+.atlas canvas,#twins{height:clamp(243px,21vw,316px)}
+#topview,#both{height:clamp(286px,26vw,375px)}
+.atlas figcaption{margin-top:6px}
+.routeLabels{padding:17px 20px;gap:12px}
+.routeLabels div{flex:1 1 252px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.routeLabels span{font-variant-numeric:tabular-nums;font-size:14px}
+.routeLabels b:first-child{color:#b14719}.routeLabels div+div b{color:#006959}
+.col2 label output{float:right}
+.metrics{display:flex;gap:6px;margin:17px 10px 0}
+.metrics div{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.metrics div+div{border-left:1px solid var(--line)}
+.metrics span{font-size:14px;color:var(--muted)}
+.metrics strong,#nowDist,#pairDist{color:var(--teal);font-variant-numeric:tabular-nums}
+.metrics strong{font-size:clamp(19px,2vw,26px)}
+.subhead{margin-top:32px;font-size:21px}
+#special:not(:empty){margin-top:8px;color:#9a430a}
+#formula{font-size:16px}
+#same .call,#near .call{margin-top:12px}
+@media(max-width:1120px){
+ aside nav{display:flex;flex-wrap:wrap;justify-content:space-around}
+ aside nav a{padding:6px 4px;font-size:13px}
+}
+@media(max-width:850px){
+ .landgrid{grid-template-columns:1fr}
+ .scores{display:flex;gap:12px;justify-content:space-between}
+ .scores div{display:block;text-align:center;flex:1}
+ .readings{gap:8px}
+ .barline .sub{margin-left:0}
+ .neuron{grid-template-columns:1fr}
+ .atlas{padding:14px;gap:16px}
+}
+@media(max-width:720px){
+ .atlas{grid-template-columns:1fr}
+ .atlas figure+figure{border-top:1px solid #2c475b;padding-top:14px}
+ .barline.padded,.routeLabels{padding:13px}
+ .barline{gap:8px}
+ .barline input[type=range]{flex-basis:100%}
+ .jump{font-size:13px}
+ .metrics span,.scores dt{font-size:12px}
+ .metrics strong{font-size:18px}
+ .readings h3{font-size:18px}
+ .readings p,.call,.lead{font-size:15px}
+ .barline label[for=route],.barline label[for=mix]{margin-left:0}
+ .barline button{font-size:13px;padding:6px 10px}
+ #main h1{font-size:25px}
+ .atlas canvas,#twins{height:219px}
+ #topview{height:293px}#both{height:196px}
+ #depth{height:235px}
+ .col2{gap:10px}
+}
+@media print{
+ aside,.site-return-nav,.jump:not(.times),button,.barline input{display:none!important}
+ .panel{break-inside:auto}
+ .landgrid,.atlas,.neuron,.metrics{break-inside:avoid}
+ .landgrid,.atlas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dark{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .barline.padded,.padded{padding:8px}
+ .atlas canvas,#depth,#twins{height:225px}
+ .times{display:block}
+ .times a{display:block}
+}

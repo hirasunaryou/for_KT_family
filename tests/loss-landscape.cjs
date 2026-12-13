@@ -143,6 +143,57 @@ const errors=[];
   const noJS=await browser.newPage({javaScriptEnabled:false});
   await noJS.goto(url);assert.match(await noJS.innerText('body'),/最適解は2点/);
   assert.equal(await noJS.locator('#tbody tr').count(),8);
+  const special=new URL('amari.html',url).href;
+  await page.locator('a[href="amari.html"]').first().click();
+  await page.waitForURL(special);
+  assert(await page.locator('a[href="https://www.youtube.com/watch?v=eIeeFVaAxaM&t=1952s"]').count()>=1);
+  assert.equal(await read('scoreA'),'0.64');
+  await snap('amari');
+  await page.click('[data-d="3"]');
+  for(const pt of 'ABC')assert.equal(await read('score'+pt),'0.00');
+  assert.match(await read('depthNote'),/高さ 1/);
+  await page.click('[data-d="4"]');
+  assert.match(await read('depthTitle'),/つながる/);
+  await set('route',-50);
+  assert.match(await read('straight'),/1[.]000/);
+  assert.match(await read('curved'),/損失 0[.]000/);
+  await page.click('[data-x="100"]');
+  assert.match(await read('straight'),/損失 0[.]000/);
+  await page.click('aside a[href="#near"]');
+  for(const [p,rms,count] of [[4,'1.404',0],[64,'0.352',22],[1024,'0.088',100]]){
+   await page.click('[data-p="'+p+'"]');
+   assert.equal(await read('rms'),rms);
+   assert.equal(await read('inRange'),count+' / 100');
+   assert.equal(await read('freeDims'),String(p-4));
+  }
+  await snap('amari-near');
+  await page.check('#outlier');assert.match(await read('special'),/集計には含めません/);
+  await set('travel',100);
+  assert.match(await read('nowLoss'),/0[.]0000$/);
+  await set('observations',10);
+  assert.equal(await read('freeDims'),'0');
+  assert.match(await read('holdout'),/未使用の問題はありません/);
+  await page.click('#pairPreset');
+  await set('mix',0);
+  const firstAnswer=await read('holdout');
+  for(const share of [17,50,81,100]){
+   await set('mix',share);
+   assert.match(await read('maxErr'),/0（丸め誤差/);
+   assert.notEqual(await read('holdout'),firstAnswer);
+  }
+  await set('share',80);
+  assert.equal(await read('formula'),'0.80 g(t) + 0.20 g(t) = g(t)');
+  await page.click('#playBridge');
+  await page.waitForFunction(()=>Number(document.querySelector('#route').value)<0);
+  await page.click('#playBridge');
+  await page.click('aside a[href="#valleys"]');
+  for(const width of [1366,768,390,320]){
+   await page.setViewportSize({width,height:844});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'amari overflow at '+width);
+   if(width===390)await snap('amari-mobile');
+  }
+  await noJS.goto(special);assert.match(await noJS.innerText('body'),/初期値は独立/);
+  assert.deepEqual(errors,[]);
   console.log('Loss landscape interaction and responsive layout checks passed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
