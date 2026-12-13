@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谷底がそろうと、正解はどこにある？ | 家族のまなび帳</title>
+<meta name="description" content="甘利俊一先生の講演を手がかりに、窪地の高さ、ランダムな初期値から解までの距離、重みと出力の関係を動かして調べる。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/loss-landscape/lesson.css?v=2">
+<link rel="stylesheet" href="../../../assets/loss-landscape/amari.css">
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動"><a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="index.html">機械学習 02</a></nav>
+<noscript><style>.interactive,button,input,select,.display{display:none!important}</style><p class="call">図を動かすには JavaScript を有効にしてください。各実験の考え方と計算例はこのまま読めます。</p></noscript>
+<div class="shell">
+<aside>
+ <div class="brand"><svg viewBox="0 0 40 42" aria-hidden="true" fill="none" stroke-width="2"><g stroke="#007462"><path d="M3 12Q9 27 17 14T36 9"/><path d="M3 18Q9 33 17 20T36 15"/><path d="M3 24Q9 39 17 26T36 21"/></g><circle cx="16" cy="15" r="3.4" fill="#f39951"/></svg><span>家族のまなび帳<br>機械学習 02 特別編</span></div>
+ <nav aria-label="この教材の目次">
+ <a class="active" href="#valleys"><b>01</b>三つの窪地</a>
+ <a href="#bridge"><b>02</b>底を結ぶ道</a>
+ <a href="#near"><b>03</b>初期値と解の距離</a>
+ <a href="#same"><b>04</b>違う重みと出力</a>
+ <a href="#sources"><b>05</b>参考動画と論文</a>
+ </nav>
+ <div class="sidefoot"><b>講演に戻る</b><a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">32:32　局所解 ↗</a><br><a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">36:41　初期値 ↗</a><br><br><a href="index.html#rates">← 学習率の実験</a></div>
+</aside>
+<main id="main">
+<div class="crumb"><a href="../index.html">機械学習</a>　/　<a href="index.html">02 損失地形</a>　/　甘利先生の講演から</div>
+<section id="valleys">
+ <div class="kicker">01 / LOSS LANDSCAPE</div>
+ <h1>谷底がそろうと、正解はどこにある？</h1>
+ <p class="lead">三つの窪地 A・B・C。最初は B だけが正解です。重みを一つずつ増やすと、浅い窪地はどうなるでしょう。<b>底の高さと、間にある山</b>を見比べてください。</p>
+ <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 参考動画　甘利俊一「人工知能と数理脳科学」32:32 から</a><a href="#near">ランダムな初期値の実験へ ↓</a></div>
+ <div class="panel interactive">
+  <div class="barline padded">
+   <button id="playDepth" class="primary">▶ 順に増やす</button>
+   <div class="toggles" id="depthSteps" role="group" aria-label="重みの個数"><button data-d="1">1個</button><button data-d="2">2個</button><button data-d="3">3個</button><button data-d="4">4個</button></div>
+   <label class="row sub"><input id="showBase" type="checkbox" checked>最初の形を残す</label>
+  </div>
+  <div class="landgrid">
+   <figure class="dark">
+    <div class="row between"><strong>横から見た損失</strong><span class="small" id="axisTitle"></span></div>
+    <canvas id="depth" role="img" aria-label="横軸は重み x、縦軸は他の重みを調節したときの最小損失"></canvas>
+    <figcaption>緑は今の谷底の線。破線は重みが x だけのときの形です。</figcaption>
+   </figure>
+   <div class="padded readings">
+    <div class="tag" id="activeWeights"></div>
+    <h3 id="depthTitle"></h3>
+    <dl class="scores"><div><dt>A の損失</dt><dd id="scoreA"></dd></div><div><dt>B の損失</dt><dd id="scoreB"></dd></div><div><dt>C の損失</dt><dd id="scoreC"></dd></div></dl>
+    <p id="depthNote" aria-live="polite"></p>
+   </div>
+  </div>
+  <div class="call" id="depthHint"></div>
+ </div>
+ <p class="small spaced">講演をもとに作った計算例です。横軸の x を一つ決めるごとに、使える他の重みを最もよい値に調整した結果を結んでいます。再生中の点の移動は、その調整の途中を示します。</p>
+ <details open><summary><span class="tag">初級</span>3個のときと4個のとき、何が違う？</summary>
+ <div class="text"><p>重みが1個のとき、A と C では近くのどちらへ動いても少し高くなります。でも B まで行くともっと低い。A と C を局所解、B を大域解と呼びます。</p><p>2個目で A のずれ、3個目で C のずれも直せます。ここまでで3か所とも損失はゼロ。4個目を使うと、途中のずれも直せるため、三つの底をつなぐ平らな道ができます。この教材でいう「台地」は、この低くて平らな部分です。</p></div></details>
+ <details open><summary><span class="tag">上級</span>重みを増やすと、どうして底だけが下がるのか</summary>
+ <div class="text"><p>三つの目標出力をすべて 0 にする模型です。x の表示範囲は −1.35 から 1.35。s = sin(πx/2) として、三つのずれを次のように作ります。</p>
+ <div class="eq">a = 0.8 max(−s, 0)　　b = 0.6 max(s, 0)<br>c = sin(πx)<br>L = (a − u)² + (b − v)² + (c − z)²</div>
+ <p>初めは u = v = z = 0。左の A（x = −1）で a = 0.8、中央 B（0）では全部 0、右の C（1）で b = 0.6。したがって損失は 0.64、0、0.36 です。</p>
+ <p>u、v、z の順に調整を許し、その都度 u = a、v = b、z = c と置けば該当する二乗項を消せます。各 x での最小値を並べた曲線は <b>プロファイル損失</b>です。3個では sin²(πx)、4個では 0 になります。動画のイメージを分けて確かめるために設計した例で、一般のネットの学習過程を測った結果ではありません。</p></div></details>
+</section>
+<section id="bridge">
+ <div class="kicker">02 / TWO ROUTES</div>
+ <h2>平らに見えた谷を、上から見てみよう</h2>
+ <p class="lead">今度は重みを4個に固定。A から C まで、<b>z を 0 に固定する道</b>と、<b>z も調整しながら進む道</b>を同時にたどります。どちらも u と v は最適な値に保ちます。</p>
+ <div class="panel interactive">
+  <div class="barline padded"><button class="primary" id="playBridge">▶ 2点を動かす</button><div class="toggles" id="marks"><button data-x="-100">A</button><button data-x="-50">山の上</button><button data-x="0">B</button><button data-x="100">C</button></div>
+   <label for="route">重み x</label><output id="where"></output><input type="range" id="route" min="-100" max="100" step="1" value="-50"></div>
+  <div class="atlas dark">
+   <figure><strong>上から　重み x と z の地図</strong><canvas id="topview" role="img" aria-label="低い損失を青、高い損失を黄で表した等高線と二つの経路"></canvas><figcaption>青いほど低く、黄色いほど高い。縦軸は重み z。</figcaption></figure>
+   <figure><strong>横から　同じ x での損失</strong><canvas id="both" role="img" aria-label="直進すると二つの山があり、曲線に沿うと損失はゼロ"></canvas><figcaption>縦軸は損失。点の色は左の地図と共通です。</figcaption></figure>
+  </div>
+  <div class="routeLabels"><div><b>●　z を固定</b><span id="straight"></span></div><div><b>◆　z を調整</b><span id="curved"></span></div></div>
+ </div>
+ <p class="call note">例えば x = −0.5 のとき、直進すると損失は 1。z = −1 に変えると 0 です。<b>横からの平らな線は、曲がりくねった谷底をたどった結果</b>です。谷を横切る方向には、まだ上り坂があります。</p>
+ <details open><summary><span class="tag">上級</span>平坦な方向と、曲率のある方向</summary>
+ <div class="text"><p>u、v を調整した地図は L(x,z) = (sin(πx) − z)²。直進は z = 0、谷底の道は z = sin(πx) です。解上でのヘッセ行列は 2ggᵀ、g = (π cos(πx), −1)ᵀ。接線方向の曲率は 0、直交方向の曲率は正です。</p><p>すべての谷底が同じ深さであること、最小値を保つ経路でつながること、どの方向にも平らなことは、それぞれ別の性質です。第1節の3個の段階では、すでに底の深さは等しくても、損失ゼロで渡る道はありません。</p></div></details>
+</section>
+<section id="near">
+ <div class="kicker">03 / RANDOM STARTS</div>
+ <h2>当てずっぽうで始めても、すぐ近くに解がある？</h2>
+ <p class="lead">今度は、決めた N 個の答えに出力を合わせる線形モデル。<b>100個のランダムな出発点</b>を用意しました。問題を4問のままにして、重み P だけを増やしてみましょう。</p>
+ <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">▶ 36:41　ランダムに選んだ初期値の近くに ↗</a></div>
+ <div class="panel interactive">
+  <div class="padded">
+   <div class="barline" id="presets"><button id="grow" class="primary">▶ P を増やす</button><button data-p="4">P = 4</button><button data-p="64">64</button><button data-p="1024">1,024</button><button id="redraw">100点を引き直す</button></div>
+   <div class="col2 spaced">
+   <label for="power">パラメータ数 P <output id="pNum"></output><input type="range" id="power" min="2" max="10" value="4"></label>
+   <label for="observations">訓練データ数 N <output id="nNum"></output><input type="range" id="observations" min="0" max="4" value="2"></label>
+   </div>
+   <p class="small">P と N は2倍ずつ変わります。N ≤ P の範囲で比較し、P を N より小さくすると N も合わせて減らします。初期値の長さは全点で 1 です。</p>
+  </div>
+  <div class="atlas dark">
+   <figure><strong>一つずつ、最も近い解までの距離</strong><canvas id="starts100" role="img" aria-label="100個の初期値について解までの距離を縦棒で比較"></canvas><figcaption>横軸は出発点の番号。白丸が出発時、色のついた点が今の距離。下端はそれぞれの解です。</figcaption></figure>
+   <figure><strong>重みを増やすとどう変わる？</strong><canvas id="sweep" role="img" aria-label="重みの数と最短距離の二乗平均平方根の実測と理論値"></canvas><figcaption>実線は100点の代表距離、破線は理論値。横軸を一目盛進むと P は2倍です。</figcaption></figure>
+  </div>
+  <div class="metrics">
+   <div><span>出発時の代表距離</span><strong id="rms"></strong></div><div><span>距離 0.25 以内</span><strong id="inRange"></strong></div><div><span>解の自由度 P − N</span><strong id="freeDims"></strong></div>
+  </div>
+  <div class="padded">
+   <div class="barline"><button class="primary" id="toward">▶ 各自の解へ</button><button id="again">出発点へ</button><label for="travel">移動</label><output id="pct"></output><input type="range" id="travel" min="0" max="100" value="0"></div>
+   <div class="row between spaced"><b id="nowDist"></b><span id="nowLoss"></span></div>
+   <p class="call note" id="nearInfo"></p>
+   <label class="row sub spaced"><input type="checkbox" id="outlier">あえて解から遠い初期値を1つ追加して比べる</label>
+   <p id="special" class="small"></p>
+   <p class="small spaced">P のボタンと自動再生は N を4問にそろえます。移動は最短経路の表示です。出発時の3つの数値と右のグラフは動かしません。代表距離は、距離を二乗して平均し、平方根を取った値です。</p>
+  </div>
+ </div>
+ <details open><summary><span class="tag">初級</span>どうして、少し動かすだけで正解に届くの？</summary>
+ <div class="text"><p>まず1問だけ。合計があと 1 足りないとします。1個の重みで直すなら +1。100個に分ければ、1個あたり +0.01 です。重み全体が動く距離も √(100 × 0.01²) = 0.1 で済みます。</p>
+ <p>この図では、別々の問題への修正が互いに邪魔をしないように入力を選びました。P を4倍にすると、出発点から解までの理論上の代表距離は半分になります。反対に、P と N を同じ倍率で増やしてみるとどうでしょう？</p>
+ <p><a href="index.html#sphereLab">前の球面の例</a>とは球の役割が違います。前の球面は正解の集まり。ここで球面に散らしたのは、学習前の出発点です。正解はその近くを通る平らな集合にあります。</p></div></details>
+ <details open><summary><span class="tag">上級</span>距離の式と「どんなランダムな初期値」の条件</summary>
+ <div class="text"><p>甘利先生の幾何学的な説明を計算しやすくした独自の設定です。P 次のシルベスター型アダマール行列の先頭 N 行を H とします。成分は ±1、HHᵀ = P I。出力は Hθ、正解 y は +1 と −1 を交互に並べたベクトルです。N ≤ P なら行は独立で、厳密解の集合 S は P − N 次元のアフィン部分空間です。</p>
+ <div class="eq">S = { θ | Hθ = y }<br>θ* = θ₀ + Hᵀ(y − Hθ₀) / P<br>d² = ‖θ* − θ₀‖² = ‖y − Hθ₀‖² / P</div>
+ <p>θ* は初期値 θ₀ から S へ垂線を下ろした足です。出発点のうち、出力に効く N 方向の成分だけを直します。残りはそのまま。移動率 t の点は (1−t)θ₀ + tθ* で、平均二乗誤差は初めの (1−t)² 倍です。</p>
+ <p>初期値は独立な標準正規乱数を長さ1に正規化。回転対称性から E[θ₀θ₀ᵀ] = I/P。‖y‖² = N かつ E‖Hθ₀‖² = N なので、<b>√E[d²] = √(2N/P)</b>。例えば N = 4 で P が 4 → 64 → 1,024 なら、1.414 → 0.354 → 0.088 です。</p>
+ <p>確率についての主張です。任意の位置での保証ではありません。例えば θ₀ = −Hᵀy/√(PN) を意図的に選ぶと、距離は 1 + √(N/P) です。さらに出力を Hθ/√P に変更すると、同じ初期分布・同じ目標でも E[d²] = N + N/P。重みと出力の尺度、入力の独立性、N と P の比が重要です。</p>
+ <p>比較には同じ乱数列の先頭 P 成分を直交基底で正規化して使います。深層ネットでの NTK（ニューラルタンジェントカーネル）は初期値付近の出力の変化を勾配の内積で扱います。この線形例ではヤコビ行列は常に H で線形化が厳密です。一般の非線形ネットではこの近似がどこまで成り立つかが別の問題になります。</p></div></details>
+</section>
+<section id="same">
+ <div class="kicker">04 / SAME OUTPUT</div>
+ <h2>重みが違うのに、同じ答えになる？</h2>
+ <p class="lead">第3節の1番と2番の出発点から求めた最寄りの解を、ここでは解 A と解 B と呼びます。二つの解を混ぜながら、重みの模様と出力を見比べてください。</p>
+ <div class="panel interactive">
+  <div class="padded barline"><button id="mixPlay" class="primary">▶ A から B へ</button><button id="pairPreset">P = 64、N = 4 で試す</button><label for="mix">B の割合</label><output id="ratio"></output><input id="mix" type="range" min="0" max="100" value="35"></div>
+  <div class="dark atlas">
+   <figure><strong id="weightHeader">重みの模様</strong><canvas id="weights" role="img" aria-label="二つの最適解と、その間のモデルの各重み"></canvas><figcaption>左上から横に順に並べた全成分。橙は負、青緑は正。白っぽいほど 0 に近い値です。</figcaption></figure>
+   <figure><strong>出力と答えの照合</strong><canvas id="answers" role="img" aria-label="訓練した問題への出力と、訓練に使わない次の入力での出力"></canvas><figcaption>白い輪は訓練の正解。緑は現在の出力。未使用の入力があるときは、その出力を右端に橙で示します。</figcaption></figure>
+  </div>
+  <div class="padded"><div class="row between"><b id="pairDist"></b><b id="maxErr"></b></div><p id="pairInfo" class="call note"></p><p class="small spaced" id="holdout"></p></div>
+ </div>
+ <p class="spaced">この模型では Hθ<sub>A</sub> = Hθ<sub>B</sub> = y です。二つをどんな割合で混ぜても、訓練した N 問の答えは一致します。練習していない入力では、解ごとに答えが違うことがあります。</p>
+ <h3 class="subhead">すべての入力で、まったく同じ出力にするには？</h3>
+ <p class="lead">同じ働きをするニューロンを二つ並べて、出力を足してみます。二つの担当分を入れ替えたとき、合計の線は動くでしょうか。</p>
+ <div class="panel neuron">
+  <figure class="dark interactive"><strong>入力 t に対する出力</strong><canvas id="twins" role="img" aria-label="二つのニューロンの出力と、合計の曲線"></canvas>
+  <figcaption>青と橙はそれぞれの出力。緑の太線が合計です。</figcaption></figure>
+  <div class="padded"><div class="interactive"><div class="row between"><label for="share">一方の担当分</label><output id="part"></output></div><input id="share" type="range" min="0" max="100" value="25"><p id="formula" class="eq"></p></div>
+  <p>二つとも同じ信号 g(t) = tanh(2t) を受け取ります。どんな入力でも、合計はいつも g(t) です。</p>
+  <p class="small">例　0.25 × g(t) + 0.75 × g(t) = g(t)</p></div>
+ </div>
+ <details open><summary><span class="tag">上級</span>例題上の一致と関数としての同値</summary><div class="text"><p>上の線形模型では θ<sub>A</sub> − θ<sub>B</sub> が H の零空間に入ります。解の違いは訓練した入力には現れません。新しい入力が H の行空間の外にあると、その違いが出力に現れ得ます。</p><p>下の例では二つのユニットの入力側の重みとバイアスが同じで、出力側の重みの和を固定しています。そのため任意の t について関数が一致します。一般のネットで訓練誤差がともにゼロでも、これだけでは関数の同値や未知データでの正しさを保証できません。</p></div></details>
+</section>
+<section id="sources">
+ <div class="kicker">05 / REFERENCES</div>
+ <h2>講演と論文に戻る</h2>
+ <div class="panel padded">
+  <h3>参考動画　甘利俊一「人工知能と数理脳科学」</h3>
+  <p class="sub">理化学研究所　2024年ノーベル物理学賞に関する特別講演　<a href="https://cbs.riken.jp/jp/videos/20250424.html">理研の紹介ページ ↗</a></p>
+  <div class="jump times">
+   <a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 32:32　局所解と大域解</a>
+   <a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2048s" target="_blank" rel="noopener">▶ 34:08　複数の谷底</a>
+   <a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">▶ 36:41　初期値の近くにある解</a>
+   <a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2316s" target="_blank" rel="noopener">▶ 38:36　違う重みと同じ関数</a>
+  </div>
+ </div>
+ <p class="spaced">34分台の図は、山を残したまま谷底の高さがそろうイメージです。第1節の4個目と第2節では、そこからさらに、谷底を結ぶ経路の有無を調べています。掲載した式と数値は説明用に作ったもので、講演中の実測値ではありません。</p>
+ <div class="cit"><div><b>甘利俊一</b><small>2020 · 初期値の幾何</small></div><div><a href="https://arxiv.org/abs/2001.06931">Any Target Function Exists in a Neighborhood of Any Sufficiently Wide Random Network: A Geometrical Perspective</a><p>ランダムな初期値の近傍を高次元球面の射影で考える、第3節の参考論文です。</p></div></div>
+ <div class="cit"><div><b>Kawaguchi ほか</b><small>2019 · 幅と深さ</small></div><div><a href="https://doi.org/10.1162/neco_a_01195">Effect of Depth and Width on Local Minima in Deep Learning</a><p>深さや幅と局所最小値の質の関係を研究。すべての構造に共通する個数の境目はありません。</p></div></div>
+ <div class="cit"><div><b>Nguyen</b><small>2019 · 谷の連結性</small></div><div><a href="https://proceedings.mlr.press/v97/nguyen19a.html">On Connected Sublevel Sets in Deep Learning</a><p>特定の構造と区分線形活性化関数のもとで、損失が一定以下の領域の連結性を調べています。</p></div></div>
+ <div class="cit"><div><b>福水・甘利</b><small>2000 · ユニットの追加</small></div><div><a href="https://doi.org/10.1016/S0893-6080(00)00009-5">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</a><p>隠れユニットを増やすと、もとの解の近くで何が起こるかを扱っています。</p></div></div>
+ <footer><a href="index.html#real">← 実際のネットで640試行</a><a href="#main">ページ先頭 ↑</a></footer>
+</section>
+</main></div>
+<script src="../../../assets/loss-landscape/amari.js"></script>
+</body></html>
