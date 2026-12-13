@@ -4,6 +4,7 @@
 
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
+- [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)
 - [パラパラまんが工房・ParaParaSketch](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/)
   - [バウンド研究所の実験モード](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/index.html#experiment) で、自由落下・反発・重力・正面衝突を試せます。予想を選び、直前・直後や頂点で止めてゲージを比べます。[軽量版で実験する](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html#experiment)
   - 研究所は両版とも単体の HTML で動作します。共通部分は通常版の `index.html` で編集し、`node scripts/sync-bounce.cjs` で軽量版にも反映します。
@@ -35,6 +36,7 @@
 | `ai-development/index.html` | AI開発のプロンプト・AGENTS.mdを探してコピーするメモ帳 |
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
+| `study/machine-learning/loss-landscape/index.html` | 局所解・鞍点・大域解の連結性と、隠れ層の幅を変えた160試行。実験コードとCSVはページ内で保存可能 |
 | `study/machine-learning/norms/index.html` | L1・L2・L∞ の5つの対話実験と初級・上級解説 |
 | `study/math/index.html` | 数学の単元一覧 |
 | `study/math/square-roots/index.html` | 平方根の教材 |
@@ -209,3 +211,4 @@ python3 -m http.server 8000
 ホーム以外の全16 HTMLページに、上端に残る「サイトのトップ」を配置。単元内では数学／プログラミングの教材一覧も併記し、ページ内の先頭への移動と区別する。JavaScriptに依存せず、章の再描画でも消えない。印刷には出さない。
 
 共通生成処理は `scripts/site_navigation.py`、見た目は `assets/family/navigation.css`。4つの数学ビルダーから呼び出し、直接編集するページには `python3 scripts/site_navigation.py` で反映する。サイコロの単体HTMLは `python3 scripts/build-python-dice-portable.py` でCSSを埋め込み、公開サイトへの絶対URLを保持する。検証は `tests/site-navigation.cjs` と `tests/python-skip-links.cjs`。
+
