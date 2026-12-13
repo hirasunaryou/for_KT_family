@@ -493,7 +493,7 @@ function train(m){
 // training trajectory. It isolates why small per-unit movements matter.
 function probeDraw(){
  const m=+$('probeSize').value,root=Math.sqrt(m),w=.98/root,u=Math.tanh(w),answer=root*u;
- for(const b of $('probeButtons').children)press(b,+b.dataset.probe===m);
+ for(const b of $('probeButtons').querySelectorAll('button[data-probe]'))press(b,+b.dataset.probe===m);
  txt('sizeProbe',m+' 個');
  txt('combineRule',m===1?'1個の信号がそのまま答え':m+'個の信号を足して '+(Number.isInteger(root)?String(root):'√'+m)+' で割る');
  txt('probeW',fixed(w,5)+' 動かす');
@@ -522,7 +522,7 @@ function probeDraw(){
  s.label('実際の信号',X(.98),Y(.46),well,12,'right',700,4)
 }
 const probeDial=dial('probeSize',probeDraw,'probePlay',9800,{min:()=>1,log:true});
-for(const b of $('probeButtons').children)b.onclick=()=>probeDial.seek(+b.dataset.probe);
+for(const b of $('probeButtons').querySelectorAll('button[data-probe]'))b.onclick=()=>probeDial.seek(+b.dataset.probe);
 let metricN='answer';
 const distanceN=z=>Math.abs(z.f-z.linear);
 function peakStep(series){
