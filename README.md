@@ -4,7 +4,7 @@
 
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
-- [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)
+- [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)　[3通りの学習率を比べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#rates)
 - [パラパラまんが工房・ParaParaSketch](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/)
   - [バウンド研究所の実験モード](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/index.html#experiment) で、自由落下・反発・重力・正面衝突を試せます。予想を選び、直前・直後や頂点で止めてゲージを比べます。[軽量版で実験する](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html#experiment)
   - 研究所は両版とも単体の HTML で動作します。共通部分は通常版の `index.html` で編集し、`node scripts/sync-bounce.cjs` で軽量版にも反映します。
@@ -36,7 +36,7 @@
 | `ai-development/index.html` | AI開発のプロンプト・AGENTS.mdを探してコピーするメモ帳 |
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
-| `study/machine-learning/loss-landscape/index.html` | 局所解・鞍点・大域解の連結性と、隠れ層の幅を変えた160試行。実験コードとCSVはページ内で保存可能 |
+| `study/machine-learning/loss-landscape/index.html` | 球面の輪切り、学習率の途中変更、重みと観測数の比較、局所解・鞍点・大域解の連結性。訓練点4通りと隠れ層幅8通りで計640試行。実験コードとCSVはページ内で保存可能 |
 | `study/machine-learning/norms/index.html` | L1・L2・L∞ の5つの対話実験と初級・上級解説 |
 | `study/math/index.html` | 数学の単元一覧 |
 | `study/math/square-roots/index.html` | 平方根の教材 |
