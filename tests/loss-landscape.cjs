@@ -322,13 +322,19 @@ assert.match(await noJS.innerText('body'),/初期値は独立/);
   assert.match(await read('values'),/0[.]16588/);assert.match(await read('values'),/0[.]00205/);
   await snap('talk-curve');await page.click('#play');
   await page.waitForFunction(()=>Number(document.querySelector('#steps').value)>5);
-  await page.click('#prev');await page.waitForURL(talk+'#distance');assert(await page.isVisible('#think'));
+  await page.click('#prev');await page.waitForURL(talk+'#distance');
+  // The URL can update before the hashchange listener has rendered the previous question.
+  await page.locator('#distance[aria-current="page"]').waitFor();
+  await page.locator('#think').waitFor();
+  assert.match(await read('question'),/全体も近く/);
+  assert.equal(await page.isVisible('#answer'),false);
   await page.goto(talk+'#curve');await page.reload();
   assert(!await page.isVisible('#answer'));assert.match(await read('question'),/5回目/);
   for(const width of [768,390,320]){
    await page.setViewportSize({width,height:844});
    for(const key of ['price','data','distance','curve']){
-    await page.click('#'+key);await page.locator('#think').waitFor();
+    await page.click('#'+key);await page.locator('#'+key+'[aria-current="page"]').waitFor();
+    await page.locator('#think').waitFor();
     await within(key+' before '+width);
     if(width===390)await page.locator('#room').screenshot({path:path.join(root,'test-results','landscape-talk-'+key+'-ask.png')});
     await page.click('#reveal');assert(!await page.isVisible('#think'));await page.click('#whyTitle');await page.click('#mathTitle');
