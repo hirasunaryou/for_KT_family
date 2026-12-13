@@ -42,8 +42,8 @@ function firstGuess(){
  }
  return svg(420,242,`<path d="M44 33H388M44 33V186H388" stroke="#658092" fill="none"/>
  <g font-size="16" fill="#e6f4f9"><text x="44" y="21">目標 0.98</text><text x="18" y="192">0</text><text x="175" y="238">更新回数</text></g>
- ${steps}<text x="372" y="98" text-anchor="end" fill="#ffc389" font-size="19" font-weight="bold">直線の模型　0.81529</text>
- <text x="372" y="147" text-anchor="end" fill="#68e7c3" font-size="20" font-weight="bold">実際の答えは？</text>`)
+ ${steps}<text x="381" y="129" text-anchor="end" fill="#ffc389" font-size="19" font-weight="bold">直線の模型　0.81529</text>
+ <text x="381" y="164" text-anchor="end" fill="#68e7c3" font-size="20" font-weight="bold">実際の答えは？</text>`)
 }
 const rounds=[
  {
@@ -79,12 +79,12 @@ const rounds=[
  link:'same',more:'同じ訓練結果で新しい入力を試す',render:showData
  },
  {
- key:'distance',title:'1個ずつは近い。全体でも近い？',
- intro:'すべての重みが0から出発し、同じだけ重みを動かして答えを1にします。1個ならそのまま、100個なら合計を10で割って答えます。100個のとき、出発点からの直線距離は？',
+ key:'distance',title:'1個ずつの動きが小さくなれば、全体も近くなる？',
+ intro:'すべての重みを0から同じだけ動かして答えを1にします。1個ならそのまま、100個なら合計を10で割って答えます。100個のとき、出発点からの直線距離は？',
  preview:knobs(),caption:'各つまみが重みです。全体の距離は、各移動量を二乗して足し、平方根を取ります。横3・縦4なら距離は5です。',
  options:['1個のときより近くなる','距離は同じ','遠くなる','まだ決められない'],
  prompts:['1個の移動を何個分、どうまとめましたか？','「10で割る」をやめても同じでしょうか？','100個の移動を足していますか？','1個あたりの量と、全体の量を分けてみましょう。'],
- reactions:['1個の動きへの直感が手がかりです。全体の距離にも同じことが言えるか、2本の棒を見比べましょう。','「そのまま足す」に変えると、同じ距離のままでしょうか？','各移動量の合計なら確かに増えます。ここで測る直線距離と比べましょう。','4個で試せば、1個の動きと全体の距離を手計算できます。'],
+ reactions:['1個ずつなら確かに近くなります。全体の距離にも同じことが言えるか、2本の棒を見比べましょう。','「そのまま足す」に変えると、同じ距離のままでしょうか？','各移動量の合計なら確かに増えます。ここで測る直線距離と比べましょう。','4個で試せば、1個の動きと全体の距離を手計算できます。'],
  fallback:'青の棒は重み1個分、緑の棒は全部をまとめた移動距離。二つの変化を別々に読んでみましょう。',
  debate:'「大きなモデルは少し動けば済む」と聞いたら、どの距離を測ったのか、どう聞き返す？',
  basic:'なぜ1個の動きと全体の距離が違う？',
@@ -134,10 +134,10 @@ function axes(xs,ys,xTitle,yTitle){
 function moneyPlot(x,fn,ref,name){
  const a=axes([0,100,200,300,400,500],[0,100,200,300],'パンの単価（円）',name);
  const samples=f=>Array.from({length:501},(_,i)=>[i,f(i)]);
- const xx=a.X(x),yy=a.Y(fn(x));
+ const xx=a.X(x);
  html('graph',svg(460,302,a.grid+line(xx,40,xx,236,gray,1.6,'3 5')+
    a.path(samples(fn),mint,5)+a.path(samples(ref),orange,2.5,'6 5')+a.point(x,fn(x),white,7)+
-   label(x>=380?xx-10:xx+10,yy<76?yy+29:yy-14,fn(x)+'円',white,x>=380?'end':'start',18)))
+   label(430,22,'今のずれ  '+fn(x)+'円',white,'end',17)))
 }
 function control(id,title,min,max,init,stops){
  return `<div class="control"><label for="${id}">${title}<output id="${id}Out" for="${id}"></output></label>
@@ -203,9 +203,9 @@ function showDistance(){
    `<rect x="22" y="${y+18}" width="416" height="21" rx="3" fill="#2b475c"/><rect x="22" y="${y+18}" width="${416*v}" height="21" fill="${color}"/>`;
   let grid='';
   for(const i of [0,.25,.5,.75,1])grid+=line(22+i*416,72,22+i*416,237,'#476177')+label(22+i*416,262,i);
-  html('graph',svg(460,286,grid+bar(53,one,blue,'1個の重みの移動量')+bar(159,all,mint,'全体の直線距離')));
+  html('graph',svg(460,286,grid+bar(53,one,blue,'1個の重みの移動量')+'<rect x="6" y="115" width="446" height="55" fill="#0b2232"/>'+bar(159,all,mint,'全体の直線距離')));
   text('caption','横軸は移動量。2本とも同じ目盛りです。まず1個と100個を比べ、次に出力の作り方を変えてください。');
-  stats([['出力','合計'+(mode.scale?'':' ÷ √'+m)+' ＝ 1'],['1個ずつ',num(one)],['全体',`√(${m} × 1個分²) ≈ ${num(all)}`]]);
+  stats([['出力','合計'+(mode.scale?'':' ÷ √'+m)+' ＝ 1'],['1個ずつ',num(one)],['全体',`√(${m} × (1個分)²) ≈ ${num(all)}`]]);
   text('result',m===1?'重みが1個なら、どちらの計算でも距離は1です。':mode.scale?'そのまま足すと、1個も全体も小さくなります。出力は同じ1です。':'個数の平方根で割ると、1個の動きが小さくなっても、全体の距離は1のままです。')
  }
 }
@@ -262,7 +262,7 @@ function predict(r){
  text('phase','0'+(current+1)+'　/　予想する');
  html('preview',r.preview+'<figcaption>'+r.caption+'</figcaption>');
  html('choices',r.options.map((v,i)=>`<button aria-pressed="false"><span>${String.fromCharCode(65+i)}</span>${v}</button>`).join(''));
- text('reason','選ばずに、思いついた理由を話しても構いません。');
+ text('reason','まず一人で予想しましょう。選ばずに、理由を話し合うだけでも構いません。');
  const buttons=Array.from($('choices').querySelectorAll('button'));
  buttons.forEach((b,i)=>b.onclick=()=>{
    choice=i;buttons.forEach(el=>pressed(el,el===b));text('reason',r.prompts[i])

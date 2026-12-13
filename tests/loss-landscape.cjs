@@ -297,7 +297,7 @@ assert.match(await noJS.innerText('body'),/初期値は独立/);
   await snap('talk-start');
   await page.locator('#choices button').last().press('Enter');
   assert.match(await read('reason'),/値段/);
-  await page.click('#reveal');assert.match(await read('result'),/150〜450円の301通り/);
+  await page.click('#reveal');assert(!await page.isVisible('#think'));assert.match(await read('result'),/150〜450円の301通り/);
   assert.match(await read('feedback'),/まだ決められない/);
   await snap('talk-price');
   await page.click('[data-set="roomY"][data-value="0"]');
@@ -331,7 +331,7 @@ assert.match(await noJS.innerText('body'),/初期値は独立/);
     await page.click('#'+key);await page.locator('#think').waitFor();
     await within(key+' before '+width);
     if(width===390)await page.locator('#room').screenshot({path:path.join(root,'test-results','landscape-talk-'+key+'-ask.png')});
-    await page.click('#reveal');await page.click('#whyTitle');await page.click('#mathTitle');
+    await page.click('#reveal');assert(!await page.isVisible('#think'));await page.click('#whyTitle');await page.click('#mathTitle');
     assert(await page.isVisible('#mathText'));await within(key+' after '+width);
     if(width===390)await page.locator('#room').screenshot({path:path.join(root,'test-results','landscape-talk-'+key+'-show.png')});
    }
