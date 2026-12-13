@@ -141,3 +141,76 @@ output{color:var(--teal);font-size:19px;font-weight:750;min-width:3em;display:in
  #ntk .metrics div{min-width:0}
 }
 @media print{.tempo,.track,.bands,#lastHill{display:none}#hillFrames button{display:grid;color:#006851;background:white}#hillFrames,.story{break-inside:avoid}}
+#floorView{height:clamp(245px,22vw,307px)}
+#floorLab .readings{gap:8px}
+#floorLab .scores div{padding:1px 0}
+#floorLab .scores dd{font-size:18px}
+.countZero{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font-size:14px}
+.countZero strong{font-size:19px;color:var(--teal);font-variant-numeric:tabular-nums}
+#tipF{min-height:3.6em}
+#floorLab .barline,#probeButtons,#ntkSet{gap:8px}
+#floorLab .inset{padding-bottom:12px}
+#budgetN{font-size:17px}
+#playFloor,#probePlay{min-width:9em}
+#valleys .subhead{margin-top:40px}
+.waypoint{margin-top:36px;scroll-margin-top:15px}
+.waypoint h3{font-size:clamp(19px,1.65vw,23px);margin-bottom:14px}
+#probeN{margin-top:20px}
+#ntk .waypoint+.panel{margin-top:17px}
+#ntk .panel .padded{padding-block:17px}
+#probePanel .probeGrid{grid-template-columns:1.12fr 1fr;border-top:1px solid var(--line)}
+#responseN{height:clamp(290px,24vw,340px)}
+.guideNumbers{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.calcRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.calcRow strong{font-size:20px;font-variant-numeric:tabular-nums}
+.calcRow:nth-child(3){color:var(--orange)}
+.calcRow:nth-child(4){color:var(--teal)}
+#probeWhy{margin:0;font-weight:650}
+#ntk .twoPens,.curvesN{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-block:15px}
+#ntk .twoPens div{border-inline-start:4px solid var(--teal);background:#e7f3ee;padding:12px 15px;border-radius:0 9px 9px 0}
+#ntk .twoPens b{display:block;color:var(--teal)}
+#ntk .twoPens div+div{border-color:var(--orange);background:#fff0df}
+#ntk .twoPens div+div b{color:var(--orange)}
+#ntk .twoPens span{font-size:15px}
+#storyN{margin-top:14px;gap:8px}
+#storyN button{font-size:13px;min-height:33px;padding:5px 10px}
+.keyN{font-size:14px;font-weight:650}
+.keyN span:first-child{color:#68e9c4}.keyN span+span{color:#ffb067}
+.curvesN canvas{height:clamp(220px,18.5vw,277px)}
+.curvesN figure{min-width:0}
+.curvesN figcaption{color:#e3f0f6;font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
+.axisN{color:#bad0dd;font-size:13px}
+#ledgerN .row a{font-size:14px;align-self:center;margin-left:8px}
+.factsN{margin:16px 0}
+.factsN>div{display:grid;grid-template-columns:minmax(170px,1fr) 130px minmax(0,2.6fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.factsN dt{font-weight:650;font-size:15px}
+.factsN dd:first-of-type{font:bold 17px var(--mono);color:var(--teal)}
+.factsN dd+dd{color:var(--muted);font-size:14px}
+@media(max-width:850px){
+ #probePanel .probeGrid{grid-template-columns:1fr}
+ .factsN>div{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ .factsN dd+dd{grid-column:1/-1}
+}
+@media(max-width:720px){
+ #floorView{height:239px}
+ #tipF{min-height:auto}
+ #ntk .twoPens,.curvesN{grid-template-columns:1fr;gap:12px}
+ .curvesN canvas{height:185px}
+ .curvesN figure+figure{border-top:1px solid #294359;padding-top:9px}
+ .curvesN figcaption,.keyN{font-size:12px}
+ #graphN{gap:4px}
+ #graphN button{padding:5px 7px;font-size:11px}
+ #ledgerN .row>.toggles{row-gap:12px}
+ .factsN dd:first-of-type{font-size:15px}
+ #ntk .dark{padding:13px}
+ .calcRow strong{font-size:18px}
+ .guideNumbers{gap:7px}
+ #responseN{height:268px}
+ #budgetDial label{font-size:13px}
+ #floorLab .barline{padding-bottom:10px}
+ #levelStops button{padding:6px 8px}
+}
+@media print{
+ #ntk .twoPens,.curvesN,.factsN>div{break-inside:avoid}
+ .curvesN canvas,#floorView,#responseN{height:215px}
+}
