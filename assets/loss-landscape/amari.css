@@ -86,3 +86,58 @@ output{color:var(--teal);font-size:19px;font-weight:750;min-width:3em;display:in
  .times{display:block}
  .times a{display:block}
 }
+.inset,.story{padding:0 clamp(15px,2vw,27px) 15px}
+.tempo{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.tempo select{font:inherit;font-weight:650;color:var(--ink);padding:5px 9px}
+.dial{min-width:0}
+.dial .readout{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;font-weight:600;line-height:1.5}
+.track{display:grid;align-items:center;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;margin-top:3px}
+.track button{min-width:46px;padding:6px 10px;color:var(--teal);font-variant-numeric:tabular-nums;font-size:14px;border-color:#bcd4cf}
+.track input[type=range]{min-width:0;width:100%;height:34px}
+.barline+.dial,.barline+.col2{margin-top:14px}
+.bands{display:grid;grid-template-columns:repeat(3,1fr);margin:2px 62px 0;font-size:12px;font-weight:600;color:var(--muted);text-align:center}
+.bands span{border-left:1px solid #c8d4da;line-height:1.25;padding:2px}
+.bands span:last-child{border-right:1px solid #c8d4da}
+#ridgeLine{display:flex;align-items:center;gap:4px;justify-content:space-between;width:100%;font-size:14px}
+#ridgeLine strong{color:var(--orange);font-size:19px;font-variant-numeric:tabular-nums}
+#valleys .readings{gap:9px}
+#valleys .scores div{padding-block:2px}
+#depthNote{min-height:3.6em}
+#playDepth,#grow,#playBridge,#mixPlay,#toward,#playN,#splitPlay{min-width:8.2em}
+.story{padding-top:17px}
+#hillFrames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 9px}
+#hillFrames button{background:#f1f7f5;color:#006851;display:grid;padding:6px 8px;justify-items:center;min-width:0;font-size:15px;gap:5px;position:relative;border:1px solid #d3e5df}
+#hillFrames button[aria-pressed=true]{background:#006555;color:#fff;border-color:#006555}
+#hillFrames button:hover{box-shadow:inset 0 0 0 2px #5dafa0}
+#hillFrames svg{max-width:134px;display:block;width:100%;overflow:visible}
+#hillFrames b{font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+#near .col2,#ntk .col2{margin-bottom:9px}
+#near .dial+.row{margin-top:9px}
+#ntk .call{margin:0}
+#ntk .atlas canvas{height:clamp(245px,21vw,298px)}
+#shareDial{margin-top:15px}
+#depthTimeDial .track{position:relative}
+#depthTimeDial .track::before,#depthTimeDial .track::after{content:"";width:1px;background:#a6bcb6;height:8px;bottom:0;position:absolute;pointer-events:none}
+#depthTimeDial .track::before{left:calc(33.3333% + 21px)}
+#depthTimeDial .track::after{right:calc(33.3333% + 21px)}
+@media(max-width:720px){
+ .inset{padding:0 13px 11px}
+ .story{padding:12px}
+ .track{gap:6px}
+ .track button{padding:6px;min-width:41px;font-size:13px}
+ .bands{margin-inline:47px;font-size:11px}
+ #hillFrames{gap:4px}
+ #hillFrames button{padding:6px 2px;font-size:13px}
+ #hillFrames b{font-size:clamp(10px,3vw,13px)}
+ .dial .readout{font-size:14px}
+ .dial output{font-size:17px}
+ .tempo select{padding:5px 6px}
+ .tempo{gap:4px}
+ #depthNote{min-height:0}
+ #depthTimeDial .track::before{left:calc(33.3333% + 18px)}
+ #depthTimeDial .track::after{right:calc(33.3333% + 18px)}
+ #ntk .metrics strong{font-size:clamp(14px,4.45vw,18px)}
+ #ntk .metrics span{font-size:11px}
+ #ntk .metrics div{min-width:0}
+}
+@media print{.tempo,.track,.bands,#lastHill{display:none}#hillFrames button{display:grid;color:#006851;background:white}#hillFrames,.story{break-inside:avoid}}
