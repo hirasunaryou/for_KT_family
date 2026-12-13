@@ -477,18 +477,7 @@ function neuronDraw(){
  s.poly(curve(1),well,4);s.poly(curve(w),main,2.6);s.poly(curve(1-w),rise,2.4,null,1,[6,4]);
  s.label('入力 t',s.W-9,12,ink,12,'right')
 }
-// One training example, m identical tanh units, fixed output weights 1/sqrt(m).
-// Symmetric initialization keeps the trainable weights identical at every step.
-function train(m){
- const root=Math.sqrt(m),series=[];
- let w=0;
- for(let epoch=0;epoch<=60;epoch++){
-  const signal=Math.tanh(w),f=root*signal,slope=1-signal*signal;
-  series.push({w,f,total:root*w,kernel:slope*slope,linear:.98*(1-.7**epoch)});
-  w+=.3*(.98-f)*slope/root
- }
- return series
-}
+const train=window.lessonWidthSeries;
 // One forward evaluation at weights chosen by the tangent. This is not a
 // training trajectory. It isolates why small per-unit movements matter.
 function probeDraw(){

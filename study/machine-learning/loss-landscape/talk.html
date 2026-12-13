@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>500円のレシートから、深層学習へ | 家族のまなび帳</title>
+<meta name="description" content="パンと紅茶の単価を予想し、平らな谷底、データの違い、重みの距離、NTKを4つの実験で話し合う。印刷用の問いと解説付き。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/loss-landscape/talk.css?v=1">
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動"><a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="amari.html">講演の教材</a></nav>
+<main id="main">
+<noscript><style>header button{display:none}</style></noscript>
+<header>
+ <div><p class="label">家族のまなび帳　 /　 機械学習 02　勉強会</p>
+ <h1>500円のレシートから、深層学習へ</h1></div>
+ <div class="row"><button id="guideButton" aria-expanded="false" aria-controls="guide">進め方</button><button id="print">問いと解説を印刷</button></div>
+</header>
+<div id="guide" hidden>
+ <h2>1問だけでも、4問を順に進めても</h2>
+ <p>最初の2問は買い物、後の2問はニューラルネットの話です。各問の目安は3分。予想は口頭でも、紙に書いても構いません。画面上の選択はこの端末だけに表示されます。</p>
+ <ol><li><b>一人で予想する</b>　まず20秒、理由を一つ考えます。「まだ決められない」なら、知りたい条件を一つ挙げます。</li>
+ <li><b>違う予想を聞く</b>　「何を固定して考えましたか？」と聞き、二人の見方を並べてから「実験を開く」を押します。</li>
+ <li><b>一つだけ変える</b>　図を動かす人と、変わらない量を読む人を交代します。「私ならこう説明する」で締めくくります。</li></ol>
+ <p>「問いのリンクをコピー」で同じ問題から始められます。選択や答えはリンクに含みません。印刷は1枚目が参加者用、2枚目が進行用です。</p>
+</div>
+<div id="activity" hidden>
+ <nav id="chapters" aria-label="問いを選ぶ">
+  <a id="price" href="#price"><b>01</b> 平らな谷底</a><a id="data" href="#data"><b>02</b> データの違い</a>
+  <a id="distance" href="#distance"><b>03</b> 「近い」の意味</a><a id="curve" href="#curve"><b>04</b> 学習の予想</a>
+ </nav>
+ <article id="room" aria-labelledby="question">
+  <div class="row spread"><span class="label" id="phase"></span><button class="link" id="copy">問いのリンクをコピー</button></div>
+  <div id="copyResult" role="status"></div>
+  <input id="shareURL" readonly hidden aria-label="この問いのリンク">
+  <h2 id="question" tabindex="-1"></h2>
+  <p id="setup"></p>
+  <div id="think" class="split">
+   <figure id="preview" class="dark"></figure>
+   <div class="side">
+    <h3 id="prompt">どの考えに近いですか？</h3>
+    <div id="choices" role="group" aria-labelledby="prompt"></div>
+    <p id="reason" aria-live="polite"></p>
+    <button id="reveal" class="primary">実験を開く　→</button>
+   </div>
+  </div>
+  <div id="answer" hidden>
+   <div class="split">
+    <figure class="dark" id="figure">
+     <h3 id="plotTitle"></h3>
+     <div id="graph"></div>
+     <figcaption id="caption"></figcaption>
+    </figure>
+    <div class="side">
+     <div id="controls"></div>
+     <div id="values"></div>
+     <p id="result" role="status"></p>
+    </div>
+   </div>
+   <div id="finding">
+    <div><h3>予想と比べる</h3><p id="feedback"></p></div>
+    <div><h3>もう一人に聞いてみよう</h3><p id="debate"></p></div>
+   </div>
+   <details id="why"><summary id="whyTitle"></summary><div id="whyText"></div></details>
+   <details id="math"><summary id="mathTitle"></summary><div id="mathText"></div></details>
+   <div class="row spread foot"><a id="source"></a><button id="back">予想に戻る</button></div>
+  </div>
+ </article>
+ <div class="row spread move"><button id="prev">← 前の問い</button><span id="progress"></span><button id="next">次の問い →</button></div>
+ <section id="finish" hidden>
+  <p class="label">最後に、自分の言葉で</p><h2>「重みが多いと、何がうれしい？」</h2>
+  <p>「＿＿を固定すると、＿＿が変わった。でも、＿＿までは言えない」。一人ずつ別の実験を使って説明してみましょう。</p>
+  <p><b>次に確かめたいこと</b>　<a href="amari.html#bridge">平らな底をまっすぐ渡れる？</a>　<a href="amari.html#near">ランダムな初期値でも近い？</a>　<a href="index.html#real">実際のネットを640回学習させると？</a></p>
+ </section>
+</div>
+<noscript><p>下の問いを紙で試し、後半で確かめられます。スライダーを動かすには JavaScript を有効にしてください。</p></noscript>
+<footer><a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">参考動画　甘利俊一「人工知能と数理脳科学」32:32 ↗</a>
+ <a href="amari.html#sources">講演の他の場面と論文 →</a>
+ <p>講演を手がかりに作った教材です。買い物と数値の例は説明用の模型です。前半は正解を作れる組み合わせ、後半は重みの動きと学習の途中を調べます。</p></footer>
+</main>
+<div id="paper">
+ <section>
+  <p class="label">家族のまなび帳　 /　 機械学習 02　　　参加者用　1 / 2</p>
+  <h2>500円のレシートから、深層学習へ</h2>
+  <p>予想と、そう考えた理由を書きましょう。迷ったら「何が分かれば決められるか」でも構いません。</p>
+  <div><h3>01　パンと紅茶で500円。単価の組み合わせは何通り？</h3>
+  <p>パン1個と紅茶1杯。値段は整数円です。紅茶を200円に固定した場合と、50〜350円にした場合を考えます。合計が500円になるパンの最安値と最高値は？</p>
+  <p class="line">固定したとき　　　　　　　　　　　変えられるとき</p><p class="line">理由</p></div>
+  <div><h3>02　もう1枚レシートがあれば、単価が決まる？</h3>
+  <p>同じ店で、単価は変わりません。1枚目はパン1個と紅茶1杯で500円。追加のレシートで、単価を一つに絞れるのはどれでしょう。</p>
+  <p>ア　パン2個と紅茶2杯で1,000円　　　イ　パン2個と紅茶1杯で800円</p>
+  <p class="line">予想と理由</p><p class="line">自分なら、どんな注文を追加する？</p></div>
+  <div><h3>03　1個の動きが小さくなれば、全体も近くなる？</h3>
+  <p>重みをすべて0から同じだけ動かし、答えを1にします。100個の重みの合計を10で割って答えるとき、1個の移動量と、全体の直線距離を予想してください。全体の距離は各移動量の二乗を足した値の平方根です。</p>
+  <p class="line">1個　　　　　　　　　　　　　　　全体</p><p class="line">10で割らず、合計で答えると？</p></div>
+  <div><h3>04　5回後の答えを予想しやすいのは、幅1と幅100のどっち？</h3>
+  <p>目標は0.98。初めの傾きで作った直線の模型は、0から毎回、残りの30%だけ進みます。実際の部品は大きく動かすほど信号が頭打ちになります。幅は部品の個数です。</p>
+  <p class="line">予想と理由</p><p class="line">最後の答えが同じなら、途中も同じと言える？</p></div>
+  <h3>誰かの説明を聞いて、考えが変わったこと・まだ残る疑問</h3><p class="line"></p>
+  <p class="address">https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/talk.html</p>
+ </section>
+ <section>
+  <p class="label">家族のまなび帳　 /　 機械学習 02　　　進行用　2 / 2</p>
+  <h2>予想が分かれたら、何を固定したか聞いてみる</h2>
+  <p>一人で予想 → 異なる理由を二つ聞く → 一つ動かす → 別の人が結果を説明。1問約3分。用語は現象を言葉にした後で紹介します。</p>
+  <div><h3>01　合計が正しくても単価は一つとは限らない</h3>
+  <p>紅茶が200円ならパンは300円だけ。紅茶が50〜350円ならパンは150〜450円で、両端を含め301通り。例えばパンが180円なら紅茶320円。パンが1円高くなっても、紅茶を1円安くすれば合計は変わりません。</p>
+  <p><b>深掘り</b>　横軸はパンの値段、縦軸は紅茶の値段を範囲内で調整した後の絶対誤差。平らな底は、単価を二つとも動かせる方向に現れます。損失が非負という条件だけでは説明できません。</p></div>
+  <div><h3>02　追加する情報によって、残る自由が変わる</h3>
+  <p>アは1枚目を2倍しただけ。イは1枚目との差がパン1個分で300円。紅茶は200円です。「同じ組み合わせで回数だけ増やすと何が分かる？」と問い返してください。</p>
+  <p><b>深掘り</b>　係数行列のランクはアで1、イで2。誤差のない同じ値段を想定しています。測定ノイズがある場面では、繰り返し測ると平均のばらつきを減らせる場合があります。</p></div>
+  <div><h3>03　近さの単位をそろえる</h3>
+  <p>重みが1個なら移動量も距離も1。100個なら1個は0.1、全体は √(100 × 0.1²) = 1。合計をそのまま使えば1個は0.01、全体は0.1です。</p>
+  <p><b>深掘り</b>　同じ答えでも、出力の尺度を変えると最短距離が変わります。100人で分担する例を出したら「何を足して、何で割った？」と尋ねます。</p></div>
+  <div><h3>04　最後の一致と途中の予測を分ける</h3>
+  <p>直線の予想は 0.98 × (1 − 0.7⁵) ≈ 0.81529。実際は幅1で0.64941、幅100で0.81324。質問は正解までの誤差と、模型どうしの差のどちらを指していたでしょうか。</p>
+  <p><b>深掘り</b>　各部品の信号を tanh(w) とし、合計を幅の平方根で割ります。初期値は0、学習率は0.3。1問の対称な教材例です。NTKの理論には初期化や幅などの条件があります。</p></div>
+  <p><b>締めくくり</b>　解の個数、解までの距離、学習の予測しやすさ。どの話をしていたか、問いごとに振り返ります。</p>
+  <p class="address">参考　甘利俊一「人工知能と数理脳科学」　https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s</p>
+ </section>
+</div>
+<script src="../../../assets/loss-landscape/width-model.js?v=1"></script>
+<script src="../../../assets/loss-landscape/talk.js?v=1"></script>
+</body></html>

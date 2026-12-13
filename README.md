@@ -5,6 +5,7 @@
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
 - [機械学習 02 特別編 · 甘利先生の講演から、谷底と初期値の関係を調べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html)　[100個の初期値から解までの距離](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#near)　[高次元の祝福と NTK](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#ntk)
+- [勉強会の4問 · 500円のレシートから、深層学習へ](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/talk.html)
 - [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)　[3通りの学習率を比べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#rates)
 - [パラパラまんが工房・ParaParaSketch](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/)
   - [バウンド研究所の実験モード](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/index.html#experiment) で、自由落下・反発・重力・正面衝突を試せます。予想を選び、直前・直後や頂点で止めてゲージを比べます。[軽量版で実験する](https://hirasunaryou.github.io/for_KT_family/study/programming/para-para-sketch/lite.html#experiment)
@@ -38,6 +39,7 @@
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
 | `study/machine-learning/loss-landscape/amari.html` | 損失ゼロの範囲が広がる模型、300コマでたどる谷底の変化、100個の初期値と最適解の距離、訓練出力の一致と関数の同値、幅と NTK。曲線と接線、幅1との学習比較、出力・損失・出力差を切り替えて検証。重み・データを1個ずつ変え、速度調節・コマ送りで比較。甘利俊一先生の参考動画へ時刻別にリンク |
+| `study/machine-learning/loss-landscape/talk.html` | 単価と損失の底、追加データの独立性、重み1個と全体の距離、初期線形化による予測を4問で検証。予想に応じた問い返し・初級と上級の補足・参加者と進行役用の印刷シート。各問に #price / #data / #distance / #curve で直接移動可能 |
 | `study/machine-learning/loss-landscape/index.html` | 球面の輪切り、学習率の途中変更、重みと観測数の比較、局所解・鞍点・大域解の連結性。訓練点4通りと隠れ層幅8通りで計640試行。実験コードとCSVはページ内で保存可能 |
 | `study/machine-learning/norms/index.html` | L1・L2・L∞ の5つの対話実験と初級・上級解説 |
 | `study/math/index.html` | 数学の単元一覧 |
