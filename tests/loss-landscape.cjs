@@ -287,6 +287,60 @@ const errors=[];
   }
   await noJS.goto(special);assert.match(await noJS.innerText('body'),/最初の傾き|初めの傾き/);
 assert.match(await noJS.innerText('body'),/初期値は独立/);
+  // Short discussion lesson. Each fragment starts at a question, not its answer.
+  const talk=new URL('talk.html',special).href;
+  const within=async tag=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag);
+  await page.setViewportSize({width:1366,height:900});
+  await page.click('a[href="talk.html"]');await page.waitForURL(talk);
+  assert.equal(await page.isVisible('#answer'),false);
+  await page.click('#guideButton');assert(await page.isVisible('#guide'));await page.click('#guideButton');
+  await snap('talk-start');
+  await page.locator('#choices button').last().press('Enter');
+  assert.match(await read('reason'),/値段/);
+  await page.click('#reveal');assert.match(await read('result'),/150〜450円の301通り/);
+  assert.match(await read('feedback'),/まだ決められない/);
+  await snap('talk-price');
+  await page.click('[data-set="roomY"][data-value="0"]');
+  assert.match(await read('result'),/300円の1通り/);
+  assert.match(await read('values'),/120円/);
+  await set('roomY',150);await set('bread',149);assert.match(await read('values'),/499円/);
+  await page.focus('#bread');await page.keyboard.press('ArrowRight');
+  assert.equal(await page.inputValue('#bread'),'150');assert.match(await read('values'),/500円/);
+  await page.click('#back');assert(!await page.isVisible('#answer'));
+  assert.equal(await page.locator('#choices [aria-pressed=true]').count(),0);
+  await page.click('#next');await page.waitForURL(talk+'#data');
+  await page.click('#reveal');assert.match(await read('result'),/アは/);
+  await page.click('[data-mode="bill"][data-value="1"]');
+  assert.match(await read('values'),/700円/);
+  await snap('talk-data');
+  await set('cost',300);assert.match(await read('values'),/800円/);
+  await page.click('#distance');await page.click('#reveal');
+  assert.match(await read('values'),/0[.]1\s*全体/);
+  await snap('talk-distance');
+  await page.click('[data-mode="scale"][data-value="1"]');assert.match(await read('values'),/0[.]01/);
+  await page.click('#curve');await page.click('#reveal');
+  assert.match(await read('values'),/0[.]16588/);assert.match(await read('values'),/0[.]00205/);
+  await snap('talk-curve');await page.click('#play');
+  await page.waitForFunction(()=>Number(document.querySelector('#steps').value)>5);
+  await page.click('#prev');await page.waitForURL(talk+'#distance');assert(await page.isVisible('#think'));
+  await page.goto(talk+'#curve');await page.reload();
+  assert(!await page.isVisible('#answer'));assert.match(await read('question'),/5回目/);
+  for(const width of [768,390,320]){
+   await page.setViewportSize({width,height:844});
+   for(const key of ['price','data','distance','curve']){
+    await page.click('#'+key);await page.locator('#think').waitFor();
+    await within(key+' before '+width);
+    if(width===390)await page.locator('#room').screenshot({path:path.join(root,'test-results','landscape-talk-'+key+'-ask.png')});
+    await page.click('#reveal');await page.click('#whyTitle');await page.click('#mathTitle');
+    assert(await page.isVisible('#mathText'));await within(key+' after '+width);
+    if(width===390)await page.locator('#room').screenshot({path:path.join(root,'test-results','landscape-talk-'+key+'-show.png')});
+   }
+  }
+  await page.emulateMedia({media:'print'});
+  assert(!await page.isVisible('#activity'));assert(await page.isVisible('#paper'));
+  await page.pdf({path:path.join(root,'test-results','landscape-talk.pdf'),preferCSSPageSize:true});
+  await page.emulateMedia({media:'screen'});
+  await noJS.goto(talk);assert.match(await noJS.innerText('body'),/進行用/);
   assert.deepEqual(errors,[]);
   console.log('Loss landscape interaction and responsive layout checks passed.');
  }finally{await browser.close()}

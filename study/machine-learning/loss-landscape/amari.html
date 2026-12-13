@@ -27,6 +27,7 @@
 </aside>
 <main id="main">
 <div class="crumb"><a href="../index.html">機械学習</a>　/　<a href="index.html">02 損失地形</a>　/　甘利先生の講演から</div>
+<div class="jump"><a class="video" href="talk.html">勉強会で試す　500円のレシートから、深層学習へ →</a><span>予想して話し合う4問・印刷用シート付き</span></div>
 <section id="valleys">
  <div class="kicker">01 / LOSS LANDSCAPE</div>
  <h1>谷底がそろうと、正解はどこにある？</h1>
@@ -133,7 +134,7 @@
  <div class="kicker">03 / RANDOM STARTS</div>
  <h2>当てずっぽうで始めても、すぐ近くに解がある？</h2>
  <p class="lead">今度は、決めた N 個の答えに出力を合わせる線形モデル。<b>100個のランダムな出発点</b>を用意しました。問題を4問のままにして、重み P だけを増やしてみましょう。</p>
- <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">▶ 36:41　ランダムに選んだ初期値の近くに ↗</a></div>
+ <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">▶ 36:41　ランダムに選んだ初期値の近くに ↗</a><a href="talk.html#distance">1個の動きと全体の距離を比べる →</a></div>
  <div class="panel interactive">
   <div class="padded">
    <div class="barline" id="presets"><button id="grow" class="primary">▶ P を増やす</button><label class="tempo">速さ<select id="powerSpeed" aria-label="重みの追加の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button data-p="4">P = 4</button><button data-p="64">64</button><button data-p="1024">1,024</button><button id="redraw">100点を引き直す</button></div>
@@ -177,7 +178,7 @@
 <section id="same">
  <div class="kicker">04 / SAME OUTPUT</div>
  <h2>重みが違うのに、同じ答えになる？</h2>
- <p class="lead">第3節の1番と2番の出発点から求めた最寄りの解を、ここでは解 A と解 B と呼びます。二つの解を混ぜながら、重みの模様と出力を見比べてください。</p>
+ <p class="lead">第3節の1番と2番の出発点から求めた最寄りの解を、ここでは解 A と解 B と呼びます。二つの解を混ぜながら、重みの模様と出力を見比べてください。<a href="talk.html#data">レシート2枚の例から考える →</a></p>
  <div class="panel interactive">
   <div class="padded"><div class="barline"><button id="mixPlay" class="primary">▶ B へ進む</button><label class="tempo">速さ<select id="mixSpeed" aria-label="解の混合の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="mixZero">A へ戻す</button><button id="pairPreset">P = 64、N = 4 で試す</button></div><div class="dial" id="mixDial"><div class="readout"><label for="mix">B の割合</label><output id="ratio" for="mix"></output></div>
     <div class="track"><button id="mixMinus" aria-label="B の割合を0.1戻す">−0.1</button><input type="range" id="mix" min="0" max="100" value="35" step="0.1"><button id="mixPlus" aria-label="B の割合を0.1進める">＋0.1</button></div></div></div>
@@ -205,7 +206,7 @@
  <h2>学習を始める前に、その後の答えが読める？</h2>
  <p class="lead">問題は一つだけ。ネットに「1」を入れたら、<b>「0.98」と答えてほしい</b>。最初の答えは 0 です。初めの傾きだけで、5回後の答えをどこまで言い当てられるでしょう？</p>
  <p class="small">0.98 は実験用に決めた正解です。正解率の 98% という意味ではありません。幅1の信号が上限の 1 に近づくときの曲がり方がよく見えるように選びました。</p>
- <div class="jump"><a href="#probeN">① 重みを分ける ↓</a><a href="#lessonN">② 学習の途中を比べる ↓</a><a href="#numbersN">③ 数字の意味を読む ↓</a></div>
+ <div class="jump"><a href="#probeN">① 重みを分ける ↓</a><a href="#lessonN">② 学習の途中を比べる ↓</a><a href="#numbersN">③ 数字の意味を読む ↓</a><a class="video" href="talk.html#curve">この図の答えを隠して、みんなで予想する →</a></div>
  <div id="probeN" class="waypoint">
   <h3>① 一つの重みを大きく動かすか、100個を少しずつ動かすか</h3>
   <p>ニューロンは、入力を受けて信号を一つ出す計算部品です。ここでは、横に並べた個数を<b>幅</b>、各部品の調整つまみを<b>重み</b>と呼びます。幅100なら、つまみも100個です。</p>
@@ -329,5 +330,6 @@
  <footer><a href="index.html#real">← 実際のネットで640試行</a><a href="#main">ページ先頭 ↑</a></footer>
 </section>
 </main></div>
-<script src="../../../assets/loss-landscape/amari.js?v=3"></script>
+<script src="../../../assets/loss-landscape/width-model.js?v=1"></script>
+<script src="../../../assets/loss-landscape/amari.js?v=4"></script>
 </body></html>
