@@ -6,7 +6,7 @@
 <link rel="icon" href="../../../assets/icon.svg">
 <link rel="stylesheet" href="../../../assets/family/navigation.css">
 <link rel="stylesheet" href="../../../assets/loss-landscape/lesson.css?v=2">
-<link rel="stylesheet" href="../../../assets/loss-landscape/amari.css?v=2">
+<link rel="stylesheet" href="../../../assets/loss-landscape/amari.css?v=3">
 </head>
 <body class="has-site-navigation">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -16,7 +16,7 @@
 <aside>
  <div class="brand"><svg viewBox="0 0 40 42" aria-hidden="true" fill="none" stroke-width="2"><g stroke="#007462"><path d="M3 12Q9 27 17 14T36 9"/><path d="M3 18Q9 33 17 20T36 15"/><path d="M3 24Q9 39 17 26T36 21"/></g><circle cx="16" cy="15" r="3.4" fill="#f39951"/></svg><span>家族のまなび帳<br>機械学習 02 特別編</span></div>
  <nav aria-label="この教材の目次">
- <a class="active" href="#valleys"><b>01</b>三つの窪地</a>
+ <a class="active" href="#valleys"><b>01</b>ゼロの底が広がる</a>
  <a href="#bridge"><b>02</b>底を結ぶ道</a>
  <a href="#near"><b>03</b>初期値と解の距離</a>
  <a href="#same"><b>04</b>違う重みと出力</a>
@@ -30,8 +30,44 @@
 <section id="valleys">
  <div class="kicker">01 / LOSS LANDSCAPE</div>
  <h1>谷底がそろうと、正解はどこにある？</h1>
- <p class="lead">三つの窪地 A・B・C。最初は B だけが正解です。重みを一つずつ増やすと、浅い窪地はどうなるでしょう。<b>底の高さと、間にある山</b>を見比べてください。</p>
- <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 参考動画　甘利俊一「人工知能と数理脳科学」32:32 から</a><a href="#near">100個の初期値 ↓</a><a href="#ntk">高次元の祝福と NTK ↓</a></div>
+ <p class="lead">山も谷も同じだけ下がり、<b>先にゼロに届いたところから、平らな底が左右に広がる。</b> どんな条件なら、そう見えるでしょう？</p>
+ <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 参考動画　甘利俊一「人工知能と数理脳科学」32:32 から</a><a href="#near">100個の初期値 ↓</a><a href="#hillLab">前の300コマ ↓</a><a href="#ntk">高次元の祝福を体験 ↓</a></div>
+ <div class="panel interactive" id="floorLab">
+  <div class="barline padded">
+   <button class="primary" id="playFloor">▶ 全体を下げる</button><label class="tempo">速さ<select id="budgetSpeed" aria-label="地形全体の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label>
+   <div class="toggles" id="levelStops" role="group" aria-label="谷底が変わる場面">
+    <button data-k="0">最初</button><button data-k="20">底に届く</button><button data-k="100">底が広がる</button><button data-k="140">二つつながる</button><button data-k="155">全部つながる</button>
+   </div>
+  </div>
+  <div class="inset"><div class="dial" id="budgetDial"><div class="readout"><label for="budget">追加した重みの数</label><output id="budgetN" for="budget"></output></div>
+    <div class="track"><button id="budgetMinus" aria-label="追加した重みの数を1戻す">−1</button><input type="range" id="budget" min="0" max="160" value="0" step="1"><button id="budgetPlus" aria-label="追加した重みの数を1進める">＋1</button></div></div></div>
+  <div class="landgrid">
+   <figure class="dark">
+    <div class="row between"><strong>損失の地形</strong><span class="small">破線は出発時の形</span></div>
+    <canvas id="floorView" role="img" aria-label="調整する重みを増やしたときに、損失ゼロになる範囲が横に広がる様子"></canvas>
+    <figcaption>横軸は今見ている重み x。縦軸は、他の重みで直せるだけ直した後に残るずれです。太い緑の線が正解の範囲です。</figcaption>
+   </figure>
+   <div class="padded readings">
+    <span class="tag" id="limitF"></span>
+    <h3 id="titleF"></h3>
+    <dl class="scores"><div><dt>A の損失</dt><dd id="aF"></dd></div><div><dt>B の損失</dt><dd id="bF"></dd></div><div><dt>C の損失</dt><dd id="cF"></dd></div></dl>
+    <div class="countZero"><span>損失ゼロの地点</span><strong id="zeroF"></strong></div>
+    <p id="tipF"></p>
+   </div>
+  </div>
+  <div class="call" id="calcF"></div>
+ </div>
+ <p class="spaced"><b>どうして横に広がる？</b> この模型では、重みを1個足すたびに、ずれを最大 0.01 だけ直せます。例えば 0.20 ずれた場所なら、20個でぴったり。21個目は使わずに済み、代わりに隣の少し高い場所でも正解を作れるようになります。</p>
+ <p>大事なのは、<b>隣の点でも、重みの組み合わせを選び直せる</b>ことです。損失が負にならないだけなら、たとえば x² の底は 0 の一点です。平らな幅ができるには、異なる x でも同じ正解を出せる仕組みが必要です。</p>
+ <details open><summary><span class="tag">上級</span>下にずらしてゼロで止まる形を、最適化から作る</summary><div class="text">
+ <p>元の非負のずれを h(x) とし、各追加パラメータ aᵢ で 0 から 0.01 の範囲を補正します。横軸の x を固定し、その都度 k 個の aᵢ を最適に選ぶと、絶対誤差の最小値は次のとおりです。</p>
+ <div class="eq">Lₖ(x) = min |h(x) − Σᵢ aᵢ| = max(h(x) − 0.01k, 0)</div>
+ <p>補正の合計を 0 から 0.01k まで自由に選べるため、h(x) ≤ 0.01k なら残りはゼロです。絶対値の中身が負になってもよい一方、誤差そのものは負になりません。損失から同じ定数を引くだけでは、最小点の位置も個数も変わりません。</p>
+ <p>h(x) は下の例の最初の曲線に 0.20 を足したものです。高さの単位はこの例での絶対誤差。A から C の区間を 0.01 間隔で調べ、端を含めた201地点で正解の数を表示します。全パラメータ空間での面積や体積ではありません。</p>
+ <p>この例では追加した変数は合計だけで効き、調整できる上限が増えます。深層学習で一般に全体が均等に沈むという法則はありません。次の例では、追加する変数ごとに直せる誤差の種類を変えます。</p>
+ </div></details>
+ <h2 class="subhead">もう一つの模型　谷を一つずつ直すと？</h2>
+ <p class="lead">こちらは、初めから B だけが正解の例です。A、C、間の山の順に別々のずれを直すと、先ほどとは違う形で谷がつながります。</p>
  <div class="panel interactive" id="hillLab">
   <div class="barline padded">
    <button id="playDepth" class="primary">▶ 順に増やす</button><label class="tempo">速さ<select id="depthTimeSpeed" aria-label="谷の変化の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label>
@@ -165,32 +201,103 @@
  <details open><summary><span class="tag">上級</span>例題上の一致と関数としての同値</summary><div class="text"><p>上の線形模型では θ<sub>A</sub> − θ<sub>B</sub> が H の零空間に入ります。解の違いは訓練した入力には現れません。新しい入力が H の行空間の外にあると、その違いが出力に現れ得ます。</p><p>下の例では二つのユニットの入力側の重みとバイアスが同じで、出力側の重みの和を固定しています。そのため任意の t について関数が一致します。一般のネットで訓練誤差がともにゼロでも、これだけでは関数の同値や未知データでの正しさを保証できません。</p></div></details>
 </section>
 <section id="ntk">
- <div class="kicker">05 / NEURAL TANGENT KERNEL</div>
- <h2>高次元の祝福　小さな動きが集まると？</h2>
- <p class="lead">入力が 1 のとき、出力を 0 から 0.98 に近づけます。<b>学習を12回で止めたまま、幅を 1 → 4 → 64 → 1,024 に変えて</b>みましょう。一つの重みはどれだけ動くでしょうか。</p>
- <div class="panel interactive">
-  <div class="padded">
-   <div class="barline" id="ntkSet"><button data-m="1">幅 1</button><button data-m="4">4</button><button data-m="64">64</button><button data-m="1024">1,024</button><button id="playN" class="primary">▶ 学習を再生</button><label class="tempo">速さ<select id="learnSpeed" aria-label="学習の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="zeroN">最初へ</button></div>
-   <div class="col2"><div class="dial" id="widthNDial"><div class="readout"><label for="widthN">幅 m</label><output id="mNum" for="widthN"></output></div>
-    <div class="track"><button id="widthNMinus" aria-label="幅 mを1戻す">−1</button><input type="range" id="widthN" min="1" max="1024" value="1" step="1"><button id="widthNPlus" aria-label="幅 mを1進める">＋1</button></div></div><div class="dial" id="learnDial"><div class="readout"><label for="learn">学習の更新回数</label><output id="epochN" for="learn"></output></div>
-    <div class="track"><button id="learnMinus" aria-label="学習の更新回数を1戻す">−1</button><input type="range" id="learn" min="0" max="60" value="12" step="1"><button id="learnPlus" aria-label="学習の更新回数を1進める">＋1</button></div></div></div>
-  </div>
-  <div class="atlas dark">
-   <figure><strong>今までにどれだけ動いた？</strong><canvas id="movesN" role="img" aria-label="重み1個の変化、重み全体の移動距離、出力の変化を同じ目盛で比較"></canvas><figcaption>青は1個分。白はすべての重みをまとめた移動距離。緑はネットの出力です。目盛は全幅で共通です。</figcaption></figure>
-   <figure><strong>どこまで予測が合う？</strong><canvas id="linesN" role="img" aria-label="実際に学習した出力と初期値での一次近似モデルの学習曲線"></canvas><figcaption>緑は実際に学習した出力。橙の破線は、最初の傾きを使い続けたモデルの出力。薄い線はこの先の計算結果です。</figcaption></figure>
-  </div>
-  <div class="metrics"><div><span>重み1個の移動量</span><strong id="oneN"></strong></div><div><span>実際の出力</span><strong id="outN"></strong></div><div><span>線形近似との差</span><strong id="gapN"></strong></div></div>
-  <div class="padded"><p class="call" id="noteN"></p><p class="small spaced">同じ働きのニューロンを横に m 個並べ、1問だけで比べた教材用のネットです。位置を戻すと、その回数までの勾配降下を再計算します。</p></div>
+ <div class="kicker">05 / 高次元の祝福</div>
+ <h2>学習を始める前に、その後の答えが読める？</h2>
+ <p class="lead">問題は一つだけ。ネットに「1」を入れたら、<b>「0.98」と答えてほしい</b>。最初の答えは 0 です。どのように 0.98 へ近づくかを、初めの傾きだけでどこまで言い当てられるでしょう？</p>
+ <div class="jump"><a href="#probeN">① 重みを分ける ↓</a><a href="#lessonN">② 学習の途中を比べる ↓</a><a href="#numbersN">③ 数字の意味を読む ↓</a></div>
+ <div id="probeN" class="waypoint">
+  <h3>① 一つの重みを大きく動かすか、100個を少しずつ動かすか</h3>
+  <p>ニューロンは、入力を受けて信号を一つ出す計算部品です。ここでは、横に並べた個数を<b>幅</b>、各部品の調整つまみを<b>重み</b>と呼びます。幅100なら、つまみも100個です。</p>
+  <p>まず、学習前の計算を一度だけ試します。つまみを 0 から少し回すと、信号もほぼ同じだけ増えます。<b>ずっと同じペースで増える</b>と仮定したのが橙の直線。実際の緑の曲線は、途中から増え方が鈍ります。</p>
  </div>
- <details open><summary><span class="tag">初級</span>一つひとつは小さく動くのに、なぜ答えは大きく変わる？</summary>
- <div class="text"><p>幅が100なら、100個の信号を足して10で割るのがこのネットの決め方です。一つの信号が 0.098 増えると、全体では 100 × 0.098 ÷ 10 = 0.98 増えます。全員が少しずつ動けば、答えを大きく変えられます。</p>
- <p>それぞれの動きが小さいと、曲線のごく短い部分だけを使うので、初めに引いた接線で出力をよく予測できます。幅を1に戻し、緑の線が橙の破線から離れる様子も見てみましょう。</p>
- <p><b>「高次元の祝福」</b>は、次元が増えることでかえって解きやすくなる現象の呼び名です。第3節では解までの距離が縮まり、ここでは一つずつの負担が小さくなります。白い棒を見ると、全員をまとめた移動距離は小さくなるとは限らないことも分かります。</p></div></details>
+ <div class="panel interactive" id="probePanel">
+  <div class="padded">
+   <div class="barline" id="probeButtons"><button id="probePlay" class="primary">▶ 幅を増やす</button><label class="tempo">速さ<select id="probeSizeSpeed" aria-label="信号の分担の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button data-probe="1">1個</button><button data-probe="4">4個</button><button data-probe="100">100個</button></div>
+   <div class="dial" id="probeSizeDial"><div class="readout"><label for="probeSize">並べる個数（幅）</label><output id="sizeProbe" for="probeSize"></output></div>
+    <div class="track"><button id="probeSizeMinus" aria-label="並べる個数（幅）を1戻す">−1</button><input type="range" id="probeSize" min="1" max="100" value="1" step="1"><button id="probeSizePlus" aria-label="並べる個数（幅）を1進める">＋1</button></div></div>
+  </div>
+  <div class="landgrid probeGrid">
+   <figure class="dark">
+    <strong>1個のつまみを回すと、信号はいくつ？</strong>
+    <canvas id="responseN" role="img" aria-label="横軸は重み1個の値、縦軸はその信号。原点に近づくと曲線と直線の差が小さくなる"></canvas>
+    <figcaption>横軸は重みの値です。時間は進んでいません。縦に並ぶ2点の間隔が、1個の信号の読み違いです。</figcaption>
+   </figure>
+   <div class="padded guideNumbers">
+    <b id="combineRule"></b>
+    <div class="calcRow"><span>重みを1個あたり</span><strong id="probeW"></strong></div>
+    <div class="calcRow"><span>橙の直線で見積もった答え</span><strong>0.9800</strong></div>
+    <div class="calcRow"><span>緑の曲線で計算した答え</span><strong id="probeY"></strong></div>
+    <p id="probeMath" class="small"></p>
+    <p id="probeWhy"></p>
+   </div>
+  </div>
+  <div class="call" id="probeNote"></div>
+ </div>
+ <p class="spaced"><b>なぜ100個なら、10で割るの？</b> このネットの出力は「信号の合計 ÷ 個数の平方根」と決めています。幅だけを変えても、最初の学習で答えが動く勢いをそろえるためです。100個なら 10 で割ります。全体で 0.98 と出すには、一つの信号が 0.098 で済みます。</p>
+ <p>直線を信じて重みを決めたとき、1個だと実際の答えは約 0.753。100個なら約 0.977。1個ずつが曲線の曲がり始める前に仕事を分け合えるからです。このように、<b>次元が増えるおかげでかえって簡単になること</b>を「高次元の祝福」と呼ぶことがあります。</p>
+ <div id="lessonN" class="waypoint">
+  <h3>② では、何度も学習している途中も当てられる？</h3>
+  <p>今度は、重みを全部 0 に戻して始めます。「今の答えを出す → 正解とのずれを測る → 重みを少し直す」で更新1回。この繰り返しが<b>学習</b>です。</p>
+  <div class="twoPens">
+   <div><b>緑の実線　実際のネット</b><span>毎回、曲線の今いる場所で傾きを調べ、重みを直す。</span></div>
+   <div><b>橙の破線　初めの直線で作った模型</b><span>初めに引いた直線を使い続け、こちらも自分の答えを使って学習する。</span></div>
+  </div>
+  <p>どちらにも正解 0.98 を教えます。<b>予想したいのは「何回目に、緑がいくつと答えるか」</b>です。左右で、同じ5回目の緑と橙の離れ具合を比べてください。</p>
+ </div>
+ <div class="panel interactive" id="comparePanel">
+  <div class="padded">
+   <div class="barline" id="ntkSet"><button data-m="1">幅 1</button><button data-m="4">4</button><button data-m="20">20</button><button data-m="64">64</button><button data-m="100">100</button><button data-m="1024">1,024</button><button id="playN" class="primary">▶ 学習を再生</button><label class="tempo">速さ<select id="learnSpeed" aria-label="学習の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="zeroN">最初へ</button></div>
+   <div class="col2"><div class="dial" id="widthNDial"><div class="readout"><label for="widthN">右のネットの幅</label><output id="mNum" for="widthN"></output></div>
+    <div class="track"><button id="widthNMinus" aria-label="右のネットの幅を1戻す">−1</button><input type="range" id="widthN" min="1" max="1024" value="100" step="1"><button id="widthNPlus" aria-label="右のネットの幅を1進める">＋1</button></div></div><div class="dial" id="learnDial"><div class="readout"><label for="learn">学習の更新回数</label><output id="epochN" for="learn"></output></div>
+    <div class="track"><button id="learnMinus" aria-label="学習の更新回数を1戻す">−1</button><input type="range" id="learn" min="0" max="60" value="5" step="1"><button id="learnPlus" aria-label="学習の更新回数を1進める">＋1</button></div></div></div>
+   <div class="barline" id="storyN"><button id="guideN">幅100・5回目</button><button id="exampleN">幅20・44回目</button><button id="peakN">2本が最も離れる回へ</button></div>
+  </div>
+  <div class="dark">
+   <div class="row between">
+    <div class="toggles" id="graphN"><button data-view="answer">答えの推移</button><button data-view="loss">損失の推移</button><button data-view="gap">2本の答えの差</button></div>
+    <div class="keyN" id="pensN"><span>━ 実際のネット</span>　<span>┄ 初めの直線の模型</span></div>
+   </div>
+   <div class="curvesN">
+    <figure><strong>幅 1　比較の基準</strong>
+     <canvas id="singleN" role="img" aria-label="幅1のネットと初期の直線で作った模型を同じ回数まで学習した結果"></canvas>
+     <figcaption id="readSingle"></figcaption>
+    </figure>
+    <figure><strong id="headWide"></strong>
+     <canvas id="linesN" role="img" aria-label="選んだ幅のネットと初期の直線で作った模型を同じ回数まで学習した結果"></canvas>
+     <figcaption id="readWide"></figcaption>
+    </figure>
+   </div>
+   <p class="axisN" id="axisN"></p>
+  </div>
+  <div class="call" id="noteN"></div>
+ </div>
+ <p class="spaced"><b>なぜ途中に注目する？</b> 最後に両方が正解に着けば、途中でずっと違う道を通っていても、最後の差はゼロに近づきます。「幅20・44回目」から「2本が最も離れる回へ」を押すと、見えなかった差を確かめられます。</p>
+ <div id="numbersN" class="waypoint">
+  <h3>③ 重みの移動、答え、NTK。どの数字が何を測っている？</h3>
+  <p>②の右側と連動しています。ここでは一つの数字ずつ、単位と計算を追います。</p>
+ </div>
+ <div class="panel padded interactive" id="ledgerN">
+  <div class="row between"><strong id="readN"></strong><div class="toggles"><button id="recallN">幅20・44回目を読む</button><a href="#lessonN">②へ戻る ↑</a></div></div>
+  <dl class="factsN">
+   <div><dt>重み1個の移動量</dt><dd id="oneN"></dd><dd id="whyOne"></dd></div>
+   <div><dt>重み全体の移動距離</dt><dd id="distN"></dd><dd id="whyDist"></dd></div>
+   <div><dt>ネットの答え（出力）</dt><dd id="outN"></dd><dd id="whyOut"></dd></div>
+   <div><dt>正解とのずれ</dt><dd id="errN"></dd><dd>実際の答えと 0.98 がどれだけ離れているか。小さいほど、この1問に正しく答えています。</dd></div>
+   <div><dt>直線の模型との出力差</dt><dd id="gapN"></dd><dd id="whyGap"></dd></div>
+   <div><dt>答えの動きやすさ（NTK）</dt><dd id="kernelN"></dd><dd id="whyK"></dd></div>
+  </dl>
+  <p class="small">表示は丸めています。距離や差は丸める前の値で計算します。</p>
+ </div>
+ <p class="spaced"><b>NTK のどこが面白い？</b> 教材のこの1問では、NTK は「重みをまとめて調整したとき、答えをどのくらい動かせるか」を表す一つの数です。これがほぼ一定なら、複雑な計算を毎回やり直さなくても、初めに調べた数から答えの変化を追えます。</p>
+ <p><b>谷の話とどうつながる？</b> 重みが多いことの利点を、別の角度から見ています。<a href="#valleys">第1節</a>では、正解を作れる場所が増える様子。<a href="#near">第3節</a>では、最寄りの解までの距離。ここでは、学習中の答えの予測しやすさです。三つの現象が必ず同時に起こるわけではありません。</p>
+ <details open><summary><span class="tag">初級</span>「1個の動き」と「全体の動き」はどう違う？</summary>
+ <div class="text"><p>2個のつまみをそれぞれ 3、4 動かすと、横に3、縦に4進んだ点までの直線距離は5です。20個なら20方向で同じ計算をします。20個をすべて 0.22275 動かすと、直線距離は √(20 × 0.22275²) ≈ 0.996 です。</p>
+ <p>単純な足し算で 1 を作るなら、100個の重みはそれぞれ 0.01、全体の距離は 0.1。ここで使った「足して10で割る」直線の模型なら、それぞれ 0.1、全体の距離は 1。1個あたりが小さくても、全体の距離まで小さくなるかは、出力の作り方によります。</p></div></details>
  <details open><summary><span class="tag">上級</span>NTK が一定に近づくことと、平らな谷底の関係</summary>
  <div class="text"><p>Jacot ら（2018）の NTK（ニューラルタンジェントカーネル）は、出力の重みに対する勾配どうしの内積 K = JJᵀ です。適切な初期化・スケーリングと無限幅極限のもとで、学習中の K が一定になる場合があります。ここでは、その仕組みを追うため、初期値をすべて 0 にした対称な例を使います。論文のランダム初期化とは設定が異なります。</p>
  <div class="eq">f = Σᵢ tanh(wᵢ) / √m　　L = (f − 0.98)² / 2<br>Δwᵢ = 0.3 (0.98 − f) (1 − tanh²(wᵢ)) / √m<br>K = Σᵢ (1 − tanh²(wᵢ))² / m　　K₀ = 1</div>
- <p>対称性から wᵢ はすべて同じ w です。青は |w|、白は √m |w|、緑は √m tanh(w)。各更新で全ニューロンが同じ式に従うため、1個分を計算して全体を求められます。橙は初期値で一次近似したモデルを同じ学習率で訓練した出力で、更新 t 回で 0.98 [1 − (1 − 0.3 K₀)ᵗ] です。</p>
- <p>線形化した模型では、重みの和を固定したまま動ける方向が m − 1 個あり、二乗損失の底は平らです。和を変える方向では放物線になります。凸関数にも局所最小点はあり、そのすべてが大域最小点です。元の非線形損失が全域で凸になるとは言えません。</p>
+ <p>①は直線の模型がちょうど正解するように wᵢ = 0.98 / √m を手で設定し、同じ重みで二つの出力を比べています。②は両者をそれぞれゼロから学習します。対称性から各モデル内では wᵢ がすべて同じ w です。③の1個の移動量は |w|、全体の距離は √m |w|、ネットの答えは √m tanh(w)。各更新で全ニューロンが同じ式に従うため、1個分を計算して全体を求められます。橙は初期値で一次近似したモデルを同じ学習率で訓練した出力で、更新 t 回で 0.98 [1 − (1 − 0.3 K₀)ᵗ] です。</p>
+ <p>NTK は Neural Tangent Kernel の略で、日本語ではニューラル接線カーネルとも呼ばれます。この例では K は一つの数。出力の変化は一次近似で Δf ≈ 0.3 K (0.98 − f) です。各重みの初期の傾きが 1/√m なので、K₀ = m × (1/√m)² = 1。一般の複数例では K は行列で、ある例を直すと他の例がどう変わるかも示します。</p><p>線形化した模型では、重みの和を固定したまま動ける方向が m − 1 個あり、二乗損失の底は平らです。和を変える方向では放物線になります。凸関数にも局所最小点はあり、そのすべてが大域最小点です。元の非線形損失が全域で凸になるとは言えません。</p>
  <p>複数の訓練例で二乗損失を使うとき、固定した K が正定値で、離散更新の学習率が適切なら訓練誤差はゼロに向かいます。平坦さだけで未知データへの強さは決まりません。<a href="#same">第4節の「新」</a>で、訓練損失ゼロのまま新しい入力の出力が変わる例を確認できます。</p></div></details>
 </section>
 <section id="sources">
@@ -206,7 +313,7 @@
    <a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2316s" target="_blank" rel="noopener">▶ 38:36　違う重みと同じ関数</a>
   </div>
  </div>
- <p class="spaced">34分台の図は、山を残したまま谷底の高さがそろうイメージです。第1節の4個目と第2節では、そこからさらに、谷底を結ぶ経路の有無を調べています。掲載した式と数値は説明用に作ったもので、講演中の実測値ではありません。</p>
+ <p class="spaced">34分台の図は、山を残したまま谷底の高さがそろうイメージです。冒頭の「全体が下がる」模型は、補正量に上限を設けた独自の例です。第1節の後半と第2節では、そこからさらに、谷底を結ぶ経路の有無を調べています。掲載した式と数値は説明用に作ったもので、講演中の実測値ではありません。</p>
  <div class="cit"><div><b>甘利俊一</b><small>2020 · 初期値の幾何</small></div><div><a href="https://arxiv.org/abs/2001.06931">Any Target Function Exists in a Neighborhood of Any Sufficiently Wide Random Network: A Geometrical Perspective</a><p>ランダムな初期値の近傍を高次元球面の射影で考える、第3節の参考論文です。</p></div></div>
  <div class="cit"><div><b>Kawaguchi ほか</b><small>2019 · 幅と深さ</small></div><div><a href="https://doi.org/10.1162/neco_a_01195">Effect of Depth and Width on Local Minima in Deep Learning</a><p>深さや幅と局所最小値の質の関係を研究。すべての構造に共通する個数の境目はありません。</p></div></div>
  <div class="cit"><div><b>Nguyen</b><small>2019 · 谷の連結性</small></div><div><a href="https://proceedings.mlr.press/v97/nguyen19a.html">On Connected Sublevel Sets in Deep Learning</a><p>特定の構造と区分線形活性化関数のもとで、損失が一定以下の領域の連結性を調べています。</p></div></div>
@@ -218,5 +325,5 @@
  <footer><a href="index.html#real">← 実際のネットで640試行</a><a href="#main">ページ先頭 ↑</a></footer>
 </section>
 </main></div>
-<script src="../../../assets/loss-landscape/amari.js?v=2"></script>
+<script src="../../../assets/loss-landscape/amari.js?v=3"></script>
 </body></html>

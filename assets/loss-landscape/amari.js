@@ -114,6 +114,61 @@ function profile(x,d){
  return sq(.8*Math.max(-s,0)*clamp(2-d,0,1))+
         sq(.6*Math.max(s,0)*clamp(3-d,0,1))+sq(wave(x)*clamp(4-d,0,1))
 }
+// Residual h(x) >= 0, each new coefficient has a correction budget of 0.01.
+// Minimize absolute error for each x separately, with the same original h.
+function floorLoss(x,k){return Math.max(0,.2+profile(x,1)-k/100)}
+function floorDraw(){
+ const k=+$('budget').value;
+ const stops=[0,20,56,84,139,155];
+ const state=stops.reduce((i,start,index)=>k>=start?index:i,0);
+ for(const el of $('levelStops').children)press(el,+el.dataset.k===k);
+ txt('budgetN',k+' / 160 個');
+ txt('limitF','直せるずれ　最大 '+fixed(k/100));
+ txt('titleF',['最初に届くのはどこ？','B がゼロに届く','C もゼロに届く','三つの底が広がる','B と C がつながる','A から C まで平らに'][state]);
+ txt('tipF',[
+  '三つの底のうち、B のずれが最小。20個まで増やしてみましょう。',
+  'B の近くにも、ずれを完全に直せる場所が増えます。',
+  'B と C の間には、まだ直しきれない山が残っています。',
+  '三つの谷がどれも正解に。残る二つの山を見比べましょう。',
+  '右の山の頂上もゼロに。左の山はまだ少し高いままです。',
+  'この区間では、どの x を選んでも補正が足ります。'
+ ][state]);
+ let count=0;
+ for(let j=-100;j<=100;j++)if(floorLoss(j/100,k)<1e-12)count++;
+ txt('zeroF',count+' / 201');
+ const pick=k<=20?0:k<=56?1:k<=84?-1:k<139?.5:-.5;
+ const name=pick===0?'B':pick===1?'C':pick===-1?'A':pick>0?'右の山の途中':'左の山の途中';
+ const h=floorLoss(pick,0),used=Math.min(h,k/100);
+ txt('calcF',name+'では、元のずれ '+fixed(h)+' − 使った補正 '+fixed(used)+' ＝ 残り '+fixed(floorLoss(pick,k))+'。'+(h<k/100?'余った分は使いません。':''));
+ const s=plot('floorView');if(!s)return;
+ const {X,Y}=chart(s,[-1.35,1.35],[-.115,1.77],[],[0,.5,1,1.5],'残ったずれ');
+ const path=n=>seq(540,t=>{const x=t*2.7-1.35;return [X(x),Y(floorLoss(x,n))]});
+ const line=path(k);
+ s.poly([...line,[X(1.35),Y(0)],[X(-1.35),Y(0)]],null,0,s.grad(0,Y(1.6),0,Y(0),[[0,'#65b5ff66'],[1,'#3590be0d']]));
+ if(k>0)s.poly(path(0),faint,1.6,null,.85,[5,5]);
+ s.poly(line,main,2.7);
+ // Draw the actual zero intervals, independent of the 201-point count.
+ let last=null;
+ for(let i=0;i<line.length;i++){
+  const zero=Math.abs(line[i][1]-Y(0))<1e-9;
+  if(zero&&last===null)last=i;
+  if(last!==null&&(!zero||i===line.length-1)){
+   const end=zero?i:i-1;
+   s.line([line[last][0],Y(0)],[line[end][0],Y(0)],well,7);last=null
+  }
+ }
+ for(let i=0;i<3;i++){
+  const x=i-1,v=floorLoss(x,k),a=X(x),b=Y(v),c=v<1e-12?well:rise;
+  const id=['aF','bF','cF'][i];
+  txt(id,fixed(v));$(id).className=v<1e-12?'hit':'';
+  if(k>0)s.line([a,Y(floorLoss(x,0))],[a,b],faint,1,.85,[3,4]);
+  mark(s,a,b,false,c);
+  s.label('ABC'[i],a,b-20,c,15,'center',700,4);s.label(x,a,s.H-14,faint,12)
+ }
+ s.label('x',s.W-12,s.H-14,ink,13);
+}
+const floorDial=dial('budget',floorDraw,'playFloor',15800);
+for(const b of $('levelStops').children)b.onclick=()=>floorDial.seek(+b.dataset.k);
 let stage=1;
 const timeline=dial('depthTime',()=>{stage=1+$('depthTime').value/100;depthDraw()},'playDepth',15000,{rest:100});
 function lossLabel(v){return v<1e-12?'0.00':v<.01?fixed(v,6).replace(/0+$/,''):v<1?fixed(v,4).replace(/(\.\d\d.*?)0+$/,'$1'):fixed(v,2)}
@@ -434,44 +489,112 @@ function train(m){
  }
  return series
 }
-function ntkDraw(){
- const m=+$('widthN').value,t=+$('learn').value,series=train(m),now=series[t];
- for(let b of $('ntkSet').querySelectorAll('[data-m]'))press(b,+b.dataset.m===m);
- txt('mNum',m.toLocaleString('ja-JP')+' 個');txt('epochN',t+' / 60');
- txt('outN',fixed(now.f,5));txt('oneN',fixed(now.w,5));
- const gap=Math.abs(now.linear-now.f);
- txt('gapN',gap>0&&gap<1e-5?'<0.00001':fixed(gap,5));
- txt('noteN','幅 '+m+'、更新 '+t+' 回。'+(t===0?'出力はどちらも 0。再生して初めの数回を比べましょう。':
-  '重み全体の移動距離は '+fixed(now.total,4)+'。初めは 1 だった NTK の値は '+fixed(now.kernel,5)+' です。'));
- const s=plot('movesN'),r=plot('linesN');if(!s||!r)return;
- const X=v=>18+v*(s.W-38)/2;
- for(let a of [0,.5,1,1.5,2]){
-  s.line([X(a),12],[X(a),s.H-32],grid,1);
-  s.label(a,X(a),s.H-15,faint,12)
+// One forward evaluation at weights chosen by the tangent. This is not a
+// training trajectory. It isolates why small per-unit movements matter.
+function probeDraw(){
+ const m=+$('probeSize').value,root=Math.sqrt(m),w=.98/root,u=Math.tanh(w),answer=root*u;
+ for(const b of $('probeButtons').children)press(b,+b.dataset.probe===m);
+ txt('sizeProbe',m+' 個');
+ txt('combineRule',m===1?'1個の信号がそのまま答え':m+'個の信号を足して '+(Number.isInteger(root)?String(root):'√'+m)+' で割る');
+ txt('probeW',fixed(w,5)+' 動かす');
+ txt('probeY',fixed(answer,4));
+ const factor=Number.isInteger(root)?String(root):'√'+m;
+ txt('probeMath',m===1?'1個の信号は '+fixed(u,5)+'。':fixed(u,5)+' × '+m+' ÷ '+factor+' ≈ '+fixed(answer,4));
+ txt('probeWhy','正解 0.98 とのずれは '+fixed(.98-answer,4)+'。');
+ txt('probeNote',m===1?'直線を信じてつまみを 0.98 回すと、曲線の曲がった先まで進みます。次は「100個」を押してください。':
+  'つまみ1個は '+fixed(w,4)+' だけ回します。原点に近いところでは、緑の曲線は橙の直線にほぼ重なります。');
+ const s=plot('responseN');if(!s)return;
+ const size=Math.min(s.W-54,s.H-75),left=(s.W-size)/2+6,top=34;
+ const X=a=>left+size*a/1.065,Y=b=>top+size*(1-b/1.065);
+ for(const a of [0,.25,.5,.75,1]){
+  s.line([X(a),Y(0)],[X(a),Y(1.05)],a===0?faint:grid);
+  s.line([X(0),Y(a)],[X(1.05),Y(a)],a===0?faint:grid);
+  s.label(a,X(a),Y(0)+14,faint,11);s.label(a,X(0)-6,Y(a),faint,11,'right')
  }
- const gapY=(s.H-39)/3;
- [now.w,now.total,now.f].forEach((v,i)=>{
-  const color=[main,ink,well][i],y=8+(i+.63)*gapY;
-  s.label(['重み1個','全体の距離','出力'][i],X(0),y-21,color,13,'left',600,3);
-  s.label(fixed(v,5),X(2),y-21,color,13,'right',700,3);
-  s.g.fillStyle=grid;s.g.fillRect(X(0),y,X(2)-X(0),11);
-  s.g.fillStyle=color;s.g.fillRect(X(0),y,X(v)-X(0),11)
- });
- const c=chart(r,[-1,61],[-.06,1.12],[0,10,20,30,40,50,60],[0,.25,.5,.75,1],'出力',{left:35,base:39});
- const path=(key,limit)=>series.slice(0,limit+1).map((a,i)=>[c.X(i),c.Y(a[key])]);
- r.label('目標 0.98',r.W-12,12,ink,12,'right');
- r.line([c.X(0),c.Y(.98)],[c.X(60),c.Y(.98)],ink,1,.65,[2,4]);
- r.line([c.X(t),c.Y(0)],[c.X(t),c.Y(1.08)],faint,1,.8,[3,3]);
- r.poly(path('f',60),well,2.7,null,.28);r.poly(path('linear',60),hi,2,null,.35,[5,5]);
- r.poly(path('f',t),well,4);r.poly(path('linear',t),hi,2.4,null,1,[5,5]);
- r.dot(c.X(t),c.Y(now.linear),7,hi,paper,1);mark(r,c.X(t),c.Y(now.f),true,well,4.7);
- r.label('更新回数',r.W/2,r.H-8,faint,11)
+ s.label('1個の信号',X(0),13,ink,12,'left',600);
+ s.label('重みを動かす量',s.W/2,s.H-9,ink,12);
+ s.poly(seq(160,x=>[X(x*1.04),Y(Math.tanh(x*1.04))]),well,3.2);
+ s.line([X(0),Y(0)],[X(1.04),Y(1.04)],hi,2.4,1,[6,4]);
+ s.line([X(w),Y(0)],[X(w),Y(w)],ink,1,.72,[3,3]);
+ s.line([X(w),Y(u)],[X(w),Y(w)],ink,1.8);
+ s.dot(X(w),Y(w),6.8,hi,paper,1.2);mark(s,X(w),Y(u),true,well,4.8);
+ s.label('直線で見積もる',X(.57),Y(.94),hi,12,'right',700,4);
+ s.label('実際の信号',X(.98),Y(.46),well,12,'right',700,4)
+}
+const probeDial=dial('probeSize',probeDraw,'probePlay',9800,{min:()=>1,log:true});
+for(const b of $('probeButtons').children)b.onclick=()=>probeDial.seek(+b.dataset.probe);
+let metricN='answer';
+const distanceN=z=>Math.abs(z.f-z.linear);
+function peakStep(series){
+ return series.reduce((j,z,i)=>distanceN(z)>distanceN(series[j])?i:j,0)
+}
+function smallN(x,places=5){
+ if(x===0)return '0.'+'0'.repeat(places);
+ if(x<1e-8)return '<0.00000001';
+ return fixed(x,x<.00001?8:places)
+}
+function drawHistory(id,series,t){
+ const s=plot(id);if(!s)return;
+ const isLoss=metricN==='loss',isGap=metricN==='gap';
+ const labels=isLoss?[0,.1,.2,.3,.4,.5]:isGap?[0,.05,.1,.15,.2]:[0,.25,.5,.75,1];
+ const level=v=>isLoss?sq(.98-v)/2:v;
+ const c=chart(s,[-1.5,61.5],[-.06*labels[labels.length-1],1.12*labels[labels.length-1]],[0,10,20,30,40,50,60],labels,isLoss?'損失':isGap?'答えの差':'答え（出力）',{left:35,base:40});
+ const path=key=>series.map((a,i)=>[c.X(i),c.Y(isGap?distanceN(a):level(a[key]))]);
+ s.label('更新 '+t+' 回目',s.W-10,12,ink,12,'right');
+ if(!isGap)s.line([c.X(0),c.Y(level(.98))],[c.X(60),c.Y(level(.98))],ink,1,.58,[2,4]);
+ s.line([c.X(t),c.Y(0)],[c.X(t),c.Y(1.05*labels[labels.length-1])],faint,1.2,.85,[3,3]);
+ const real=path('f'),simple=path('linear');
+ s.poly(real,well,3.7,null,.35);
+ s.poly(real.slice(0,t+1),well,3.9);
+ if(!isGap){
+  s.poly(simple,hi,2.3,null,.38,[5,5]);s.poly(simple.slice(0,t+1),hi,2.4,null,1,[5,5]);
+  s.line(real[t],simple[t],ink,1.7);s.dot(...simple[t],6.7,hi,paper,1)
+ }
+ mark(s,...real[t],true,well,4.6);
+ s.label('更新回数',s.W/2,s.H-9,faint,11)
+}
+function ntkDraw(){
+ const m=+$('widthN').value,t=+$('learn').value,series=train(m),now=series[t],single=train(1),first=single[t],gap=distanceN(now),peak=peakStep(series);
+ for(const b of $('ntkSet').querySelectorAll('[data-m]'))press(b,+b.dataset.m===m);
+ for(const b of $('graphN').children)press(b,b.dataset.view===metricN);
+ txt('mNum',m.toLocaleString('ja-JP')+' 個');txt('epochN',t+' / 60');
+ txt('headWide','幅 '+m.toLocaleString('ja-JP')+'　今選んだネット');
+ const loss=metricN==='loss',diff=metricN==='gap';
+ txt('axisN','横軸は学習で重みを直した回数。'+(loss?'縦軸は正解からのずれを二乗して2で割った損失。0 に近いほど正解です。':diff?'縦軸は緑と橙の答えの差の絶対値。0 なら二つの答えは一致します。':'縦軸はネットの答え。0.98 が正解です。')+' 薄い線はこの先の計算結果です。');
+ $('pensN').hidden=diff;
+ function describe(z){
+  if(diff)return '答えの差　'+smallN(distanceN(z));
+  const a=loss?sq(.98-z.f)/2:z.f,b=loss?sq(.98-z.linear)/2:z.linear;
+  return '実際 '+smallN(a)+'　直線 '+smallN(b)+'　差 '+smallN(Math.abs(a-b))
+ }
+ txt('readSingle',describe(first));txt('readWide',describe(now));
+ txt('noteN',t===0?'どちらも答えは 0。最初に「＋1」で1回だけ重みを直してみましょう。':
+  loss?'損失は、各モデルが正解 0.98 からどれだけ外れたかを測ります。上の「答えの推移」に切り替えると、同じ学習を答えの値で追えます。':
+  m===1?'両方とも幅1です。幅100を選ぶと、左をそのままにして右の幅だけが変わります。':
+  (t+' 回目の答えの差は、幅1で '+smallN(distanceN(first))+'、幅'+m+'で '+smallN(gap)+'。'+(t>peak?'幅'+m+'では '+peak+' 回目に最も離れ、差は '+smallN(distanceN(series[peak]))+' でした。':'幅を増やすと、初めの直線で学習の途中をどこまで言い当てられるかに注目しましょう。')));
+ drawHistory('singleN',single,t);drawHistory('linesN',series,t);
+ txt('readN','幅 '+m+'　更新 '+t+' 回目');
+ txt('outN',fixed(now.f,5));txt('oneN',fixed(now.w,5));txt('gapN',smallN(gap));
+ txt('distN',fixed(now.total,5));txt('errN',smallN(Math.abs(.98-now.f)));
+ txt('kernelN',fixed(now.kernel,5));
+ txt('whyOne','最初の値は 0。'+(m===1?'1個の重みを':'この例では '+m+' 個の重みを同じだけ')+'動かし、今は '+fixed(now.w,5)+' です。');
+ txt('whyDist','出発点から今いる場所までの直線距離。各方向の移動量を二乗して足し、平方根を取ります。√('+m+' × '+fixed(now.w,5)+'²) ≈ '+fixed(now.total,5)+'。');
+ txt('whyOut','今の重みを緑の曲線に入れると、1個の信号は '+fixed(Math.tanh(now.w),5)+'。'+(m===1?'これがそのまま答えです。':m+' 個の信号を足して √'+m+' で割ると、答えは約 '+fixed(now.f,5)+' です。'));
+ txt('whyGap','橙の模型の答えは '+fixed(now.linear,8)+'、緑は '+fixed(now.f,8)+'。ここで比べるのは二つのモデルです。');
+ txt('whyK','初めは 1。今の傾きで見積もると、次の1回で正解までの残りの約 '+fixed(now.kernel*30,2)+'% を詰められます（学習率 0.3 × NTK）。')
 }
 const widthDial=dial('widthN',ntkDraw);
-const stepsN=dial('learn',ntkDraw,'playN',13800);
-for(let b of $('ntkSet').querySelectorAll('[data-m]'))b.onclick=()=>widthDial.seek(+b.dataset.m);
+const stepsN=dial('learn',ntkDraw,'playN',19000);
+for(const b of $('ntkSet').querySelectorAll('[data-m]'))b.onclick=()=>widthDial.seek(+b.dataset.m);
 $('zeroN').onclick=()=>stepsN.seek(0);
-function drawAll(){ntkDraw();depthDraw();bridgeDraw();distanceDraw();sweepDraw();pairDraw();neuronDraw()}
+function lessonExample(m,t){
+ metricN='answer';$('widthN').value=m;widthDial.refresh();stepsN.seek(t)
+}
+$('guideN').onclick=()=>lessonExample(100,5);
+$('exampleN').onclick=$('recallN').onclick=()=>lessonExample(20,44);
+$('peakN').onclick=()=>{metricN='gap';stepsN.seek(peakStep(train(+$('widthN').value)))};
+for(const b of $('graphN').children)b.onclick=()=>{metricN=b.dataset.view;ntkDraw()};
+function drawAll(){floorDraw();probeDraw();ntkDraw();depthDraw();bridgeDraw();distanceDraw();sweepDraw();pairDraw();neuronDraw()}
 const sections=Array.from(document.querySelectorAll('main section')),details=Array.from(document.querySelectorAll('main details'));
 function highlight(){
  const current=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).pop()||sections[0];
@@ -494,5 +617,5 @@ window.addEventListener('afterprint',()=>{
 window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('resize',resize);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe($('main'));
-updateCloud();depthDraw();bridgeDraw();neuronDraw();ntkDraw();highlight();
+updateCloud();depthDraw();bridgeDraw();neuronDraw();floorDraw();probeDraw();ntkDraw();highlight();
 })();

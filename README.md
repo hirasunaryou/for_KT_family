@@ -37,7 +37,7 @@
 | `ai-development/index.html` | AI開発のプロンプト・AGENTS.mdを探してコピーするメモ帳 |
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
-| `study/machine-learning/loss-landscape/amari.html` | 300コマでたどる谷底の変化、100個の初期値と最適解の距離、訓練出力の一致と関数の同値、幅と NTK。重み・データを1個ずつ変え、速度調節・コマ送りで比較。甘利俊一先生の参考動画へ時刻別にリンク |
+| `study/machine-learning/loss-landscape/amari.html` | 損失ゼロの範囲が広がる模型、300コマでたどる谷底の変化、100個の初期値と最適解の距離、訓練出力の一致と関数の同値、幅と NTK。曲線と接線、幅1との学習比較、出力・損失・出力差を切り替えて検証。重み・データを1個ずつ変え、速度調節・コマ送りで比較。甘利俊一先生の参考動画へ時刻別にリンク |
 | `study/machine-learning/loss-landscape/index.html` | 球面の輪切り、学習率の途中変更、重みと観測数の比較、局所解・鞍点・大域解の連結性。訓練点4通りと隠れ層幅8通りで計640試行。実験コードとCSVはページ内で保存可能 |
 | `study/machine-learning/norms/index.html` | L1・L2・L∞ の5つの対話実験と初級・上級解説 |
 | `study/math/index.html` | 数学の単元一覧 |
