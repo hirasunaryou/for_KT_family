@@ -44,38 +44,68 @@ function mark(s,x,y,diamond=false,color=well,r=6){
  if(!diamond){s.dot(x,y,r,color,ink,1.5);return}
  s.poly([[x-r,y],[x,y-r],[x+r,y],[x,y+r],[x-r,y]],ink,1.4,color)
 }
-const animations=[];
-function player(id){
- const b=$(id),original=b.textContent;
- let frame=0,started=0,elapsed=0,run=null;
- function stop(){cancelAnimationFrame(frame);frame=elapsed=0;run=null;b.textContent=original}
- function tick(t){
-  if(run(elapsed+t-started)){stop();return}
+// Every edit, step and animation uses the same slider value. A single active
+// playback keeps the P, N, travel and interpolated weight views in sync.
+let playing=null;
+function pause(){
+ if(playing)playing.stop()
+}
+function dial(id,render,playId=null,duration=0,options={}){
+ const input=$(id),less=$(id+'Minus'),more=$(id+'Plus'),play=playId&&$(playId);
+ const initial=play&&play.textContent,unit=+input.step,lo=+input.min,hi=()=>+input.max;
+ let frame=0,last=0,progress=0,hold=0;
+ function refresh(){
+  less.disabled=+input.value<=lo;more.disabled=+input.value>=hi();
+  if(play&&options.min)play.disabled=options.min()>=hi()
+ }
+ function change(value){
+  input.value=+clamp(value,lo,hi()).toFixed(5);
+  refresh();render()
+ }
+ function seek(value){pause();change(value)}
+ function stop(){
+  cancelAnimationFrame(frame);frame=0;
+  if(play)play.textContent=initial;
+  if(playing===api)playing=null
+ }
+ function tick(now){
+  const delta=clamp(now-last,0,100)*+$(id+'Speed').value;last=now;
+  if(hold>0)hold-=delta;
+  else{
+   progress+=delta/duration;
+   if(options.log){
+    const base=options.min();
+    progress=Math.min(1,progress);
+    const p=Math.round(base*(hi()/base)**progress);
+    if(p!==+input.value)change(p)
+   }else{
+    let next=Math.min(hi(),lo+Math.floor((hi()-lo)*progress/unit+1e-7)*unit);
+    if(options.rest){
+     const gate=(Math.floor(+input.value/options.rest)+1)*options.rest;
+     if(next>=gate&&gate<hi()){next=gate;progress=(next-lo)/(hi()-lo);hold=1050}
+    }
+    if(Math.abs(next-input.value)>unit/2)change(next)
+   }
+   if(+input.value>=hi()){stop();return}
+  }
   frame=requestAnimationFrame(tick)
  }
- function toggle(make){
-  if(frame){cancelAnimationFrame(frame);frame=0;elapsed+=performance.now()-started;b.textContent='▶ 続ける';return}
-  if(!run)run=make();
-  started=performance.now();b.textContent='Ⅱ 一時停止';frame=requestAnimationFrame(tick)
+ function start(){
+  if(playing===api){stop();return}
+  pause();
+  const base=options.min?options.min():lo;
+  if(base>=hi())return;
+  if(+input.value>=hi())change(base);
+  progress=options.log?Math.log(input.value/base)/Math.log(hi()/base):(+input.value-lo)/(hi()-lo);
+  hold=0;last=performance.now();playing=api;play.textContent='Ⅱ 一時停止';frame=requestAnimationFrame(tick)
  }
- animations.push(stop);
- return {toggle,stop}
+ const api={seek,stop,start,refresh};
+ input.oninput=()=>seek(+input.value);
+ less.onclick=()=>seek(+input.value-unit);
+ more.onclick=()=>seek(+input.value+unit);
+ if(play)play.onclick=start;
+ refresh();return api
 }
-function tween(id,control,from,to,duration,draw){
- const p=player(id),slider=$(control);
- bindi(slider,()=>{p.stop();draw()});
- $(id).onclick=()=>p.toggle(()=>{
-  const start=control==="travel"&&+slider.value<to?+slider.value:from;
-  slider.value=start;draw();
-  return ms=>{
-   const f=clamp((ms/duration)*(to-from)/(to-start),0,1);
-   slider.value=Math.round(start+f*(to-start));draw();
-   return f>=1
-  }
- });
- return p
-}
-function bindi(el,fn){el.oninput=fn}
 function wave(x){return Math.sin(PI*x)}
 // Each new variable cancels a single residual. During playback a fractional
 // stage is interpolation of that variable, never a fractional parameter count.
@@ -85,7 +115,9 @@ function profile(x,d){
         sq(.6*Math.max(s,0)*clamp(3-d,0,1))+sq(wave(x)*clamp(4-d,0,1))
 }
 let stage=1;
-const depthPlayer=player('playDepth');
+const timeline=dial('depthTime',()=>{stage=1+$('depthTime').value/100;depthDraw()},'playDepth',15000,{rest:100});
+function lossLabel(v){return v<1e-12?'0.00':v<.01?fixed(v,6).replace(/0+$/,''):v<1?fixed(v,4).replace(/(\.\d\d.*?)0+$/,'$1'):fixed(v,2)}
+
 const stages=[
  ['x','B が最深、A・C は浅い谷','A と C では、近くに下り坂が見つかりません。B だけが損失ゼロです。','「順に増やす」を押して、まず A と C の高さを追いましょう。'],
  ['x, u','A が B と同じ深さに','左側の誤差を u で打ち消せるようになりました。C はまだ浅いままです。','次に v を増やすと、右側の誤差も直せます。'],
@@ -95,11 +127,18 @@ const stages=[
 function depthDraw(){
  const s=plot('depth');if(!s)return;
  const d=Math.ceil(stage),moving=d!==stage,[vars,title,note,hint]=stages[d-1];
- for(let b of $('depthSteps').children)press(b,+b.dataset.d===d);
+ const tick=+$('depthTime').value,pct=tick===0?0:(tick-1)%100+1;
+ for(let b of $('depthSteps').children)press(b,+b.dataset.d===d&&!moving);
+ for(let b of $('hillFrames').children)press(b,+b.dataset.frame+200===tick);
+ txt('depthPos',tick+' / 300');
+ $('depthTime').setAttribute('aria-valuetext',tick+'コマ、'+d+'個'+(tick?'、'+pct+'% 調整':''));
+ txt('ridge',lossLabel(profile(.5,stage)));
+
  txt('activeWeights',d+' 個　'+vars);txt('axisTitle',moving?'追加した重みを調整中':'横軸　重み x');
- txt('depthTitle',moving?['','A を下げる','C を下げる','山を下げる'][d-1]:title);
- txt('depthNote',moving?'新しい重みを 0 から最適な値まで動かしています。':note);
- txt('depthHint',moving?'破線の高さと、今の緑の線の高さを見比べましょう。':hint);
+ const varName=['','u','v','z'][d-1];
+ txt('depthTitle',moving?['','A を下げる','C を下げる','山を下げる'][d-1]+'　'+pct+'%':title);
+ txt('depthNote',moving?varName+' を目標の '+pct+'% まで調整。'+['','左の谷底に注目。中央と右はそのままです。','右の谷底だけが下がります。','三つの底は動かず、間の山が低くなります。'][d-1]:note);
+ txt('depthHint',moving?(d===4?'山の高さは、残ったずれの二乗です。'+fixed(1-pct/100)+'² = '+fixed(sq(1-pct/100),4):'破線は初めの形。＋1 で調整を1%進め、−1 で1%戻せます。'):hint);
  const {W,H,poly,line,label,dot,grad}=s;
  const {X,Y}=chart(s,[-1.35,1.35],[-.09,1.73],[],[0,.5,1,1.5],'損失 L');
  const path=level=>seq(540,t=>{let x=2.7*t-1.35;return [X(x),Y(profile(x,level))]});
@@ -110,25 +149,29 @@ function depthDraw(){
  [-1,0,1].forEach((x,i)=>{
   const v=profile(x,stage),color=v<1e-10?well:rise,xx=X(x),yy=Y(v);
   const letter='ABC'[i],id='score'+letter;
-  txt(id,fixed(v,2));$(id).className=v<1e-10?'hit':'';
+  txt(id,lossLabel(v));$(id).className=v<1e-10?'hit':'';
   line([xx,yy],[xx,Y(0)],color,1,.7,[3,4]);
   if($('showBase').checked&&profile(x,1)-v>.02)dot(xx,Y(profile(x,1)),4,paper,faint,1.2);
   mark(s,xx,yy,false,color);
   label(letter,xx,yy-20,color,16,'center',700,4);label(x,xx,H-15,faint,12)
  });
+ if(tick>=200){
+  const xx=X(.5),yy=Y(profile(.5,stage));
+  line([xx,Y(0)],[xx,Y(1)],hi,1.4,.75,[4,4]);
+  mark(s,xx,yy,true,hi,5);
+  label('山の高さ',xx,Math.min(yy-19,Y(1)-18),hi,12,'center',600,4)
+ }
  label('x',W-13,H-15,ink,14);
 }
-for(let b of $('depthSteps').children)b.onclick=()=>{depthPlayer.stop();stage=+b.dataset.d;depthDraw()};
+for(let b of $('depthSteps').children)b.onclick=()=>timeline.seek((+b.dataset.d-1)*100);
+for(let b of $('hillFrames').children)b.onclick=()=>timeline.seek(200+(+b.dataset.frame));
+$('lastHill').onclick=()=>{
+ timeline.seek(200);
+ const bar=$('playDepth').closest('.barline');
+ if(bar.getBoundingClientRect().top<56)bar.scrollIntoView({block:'start'});
+ timeline.start()
+};
 $('showBase').onchange=depthDraw;
-$('playDepth').onclick=()=>depthPlayer.toggle(()=>{
- stage=1;depthDraw();
- return ms=>{
-  const k=clamp((ms-750)/2450,0,3),u=clamp((k%1)*2,0,1);
-  const value=1+Math.floor(k)+u*u*(3-2*u);
-  if(value!==stage){stage=value;depthDraw()}
-  return stage>=4
- }
-});
 // Only the other two corrections have been eliminated in this map.
 let contour;
 function landscape(){
@@ -146,10 +189,14 @@ function landscape(){
  g.putImageData(data,0,0);contour=el;return el
 }
 function bridgeDraw(){
- const x=+$('route').value/100,z=wave(x);
- txt('where',fixed(x));txt('straight','z = 0　損失 '+fixed(z*z,3));txt('curved','z = '+fixed(z)+'　損失 0.000');
+ const x=+$('route').value/100,r=+$('follow').value/100,z=r*wave(x);
+ const loss=t=>sq((1-r)*wave(t));
+ const fmt=n=>n>1e-14&&n<.00005?'<0.0001':fixed(n,4);
+ txt('where',fixed(x,3));txt('followPct',Math.round(r*100)+'%');
+ $('route').setAttribute('aria-valuetext',fixed(x,3));
+ txt('straight','z = 0　損失 '+fmt(sq(wave(x))));txt('curved','z = '+fixed(z,3)+'　損失 '+fmt(loss(x)));
  for(let b of $('marks').children)press(b,+b.dataset.x===+$('route').value);
- const s=plot('topview'),r=plot('both');if(!s||!r)return;
+ const s=plot('topview'),panel=plot('both');if(!s||!panel)return;
  const {W,H,g,line,label,poly}=s,a=Math.min((W-47)/2.7,(H-41)/2.334),X=t=>W*.5+5+a*t,Y=t=>H*.5-1-a*t;
  g.drawImage(landscape(),X(-1.35),Y(1.167),2.7*a,2.334*a);
  for(let t of [-1,0,1]){
@@ -159,80 +206,102 @@ function bridgeDraw(){
  label('z',X(-1.35)-10,Y(1.167)-7,ink,13);label('x',X(1.35)+9,Y(-1.167)+10,ink,13);
  line([X(x),Y(0)],[X(x),Y(z)],ink,1.4,.9,[3,3]);
  const track=seq(250,t=>[X(2*t-1),Y(wave(2*t-1))]);
- poly(track,paper,5);poly(track,well,2.7);
+ if(r<1){poly(track,ink,1.7,null,.87,[3,4])}
+ const route=seq(250,t=>[X(2*t-1),Y(r*wave(2*t-1))]);
+ poly(route,paper,5);poly(route,well,2.7);
  const direct=[[X(-1),Y(0)],[X(1),Y(0)]];
  poly(direct,paper,4);poly(direct,hi,2.8,null,1,[6,4]);
  for(let i=0;i<3;i++)label('ABC'[i],X(i-1)+[10,12,-10][i],Y(0)-15,ink,13,'center',700,4);
  mark(s,X(x),Y(0),false,hi,7);mark(s,X(x),Y(z),true,well,6);
- const b=chart(r,[-1.1,1.1],[-.06,1.2],[-1,-.5,0,.5,1],[0,.5,1],'損失 L',{left:29,right:18});
- r.poly(seq(240,t=>[b.X(2*t-1),b.Y(sq(wave(2*t-1)))]),hi,2.6,null,1,[6,4]);
- r.line([b.X(-1),b.Y(0)],[b.X(1),b.Y(0)],well,3.2);
- for(let i=0;i<3;i++)r.label('ABC'[i],b.X(i-1),b.Y(0)-20,ink,12,'center',600,4);
- r.line([b.X(x),b.Y(0)],[b.X(x),b.Y(z*z)],faint,1,.8,[3,4]);
- mark(r,b.X(x),b.Y(z*z),false,hi,7);mark(r,b.X(x),b.Y(0),true,well,6);
- r.label('x',r.W-9,r.H-17,ink,12);
+ const b=chart(panel,[-1.1,1.1],[-.06,1.2],[-1,-.5,0,.5,1],[0,.5,1],'損失 L',{left:29,right:18});
+ panel.poly(seq(240,t=>[b.X(2*t-1),b.Y(sq(wave(2*t-1)))]),hi,2.6,null,1,[6,4]);
+ if(r<1)panel.line([b.X(-1),b.Y(0)],[b.X(1),b.Y(0)],ink,1.4,.72,[3,4]);
+ panel.poly(seq(240,t=>[b.X(2*t-1),b.Y(loss(2*t-1))]),well,3.1);
+ for(let i=0;i<3;i++)panel.label('ABC'[i],b.X(i-1),b.Y(0)-20,ink,12,'center',600,4);
+ panel.line([b.X(x),b.Y(loss(x))],[b.X(x),b.Y(sq(wave(x)))],faint,1,.8,[3,4]);
+ mark(panel,b.X(x),b.Y(sq(wave(x))),false,hi,7);mark(panel,b.X(x),b.Y(loss(x)),true,well,6);
+ panel.label('x',panel.W-9,panel.H-17,ink,12);
 }
-const bridge=tween('playBridge','route',-100,100,8200,bridgeDraw);
-for(let b of $('marks').children)b.onclick=()=>{bridge.stop();$('route').value=b.dataset.x;bridgeDraw()};
-// Work in an orthonormal Hadamard basis. A single random sequence per trial
-// makes both the width and sample-count comparisons reproducible.
+const bridge=dial('route',bridgeDraw,'playBridge',12500);
+dial('follow',bridgeDraw);
+for(let b of $('marks').children)b.onclick=()=>bridge.seek(+b.dataset.x);
+// Draw random unit vectors in orthonormal coordinates, sharing the same prefixes.
 function draws(seed){
  let state=seed>>>0;
  function uniform(){state=(Math.imul(state,1664525)+1013904223)>>>0;return (state+.5)/4294967296}
  return idx(100,()=>{
-  const g=new Float64Array(1024),norm=new Float64Array(11);
+  const g=new Float64Array(1024),norm=new Float64Array(1025),dot=new Float64Array(1025);
   let length=0;
   for(let j=0;j<1024;j++){
    g[j]=Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*PI*uniform());
    length+=g[j]*g[j];
-   if((j&(j+1))===0)norm[Math.log2(j+1)]=Math.sqrt(length)
+   norm[j+1]=Math.sqrt(length);dot[j+1]=dot[j]+target(j)*g[j]
   }
-  return {g,norm}
+  return {g,norm,dot}
  })
 }
 function target(i){return i%2?-1:1}
-function distances(starts,e,n){
- const p=2**e,unit=1/Math.sqrt(p);
- const values=starts.map(({g,norm})=>{
-  let d2=0;for(let i=0;i<n;i++)d2+=sq(g[i]/norm[e]-target(i)*unit);
-  return Math.sqrt(d2)
+function distances(starts,p,n){
+ const values=starts.map(({norm,dot})=>{
+  const d2=sq(norm[n]/norm[p])+n/p-2*dot[n]/(norm[p]*Math.sqrt(p));
+  return Math.sqrt(Math.max(0,d2))
  });
- return {values,rms:Math.sqrt(values.reduce((sum,x)=>sum+x*x,0)/values.length),theory:Math.sqrt(2*n/p)}
+ return {p,values,rms:Math.sqrt(values.reduce((sum,x)=>sum+x*x,0)/values.length),theory:Math.sqrt(2*n/p)}
 }
-// Symmetric normalized Walsh-Hadamard transform is its own inverse.
-function rotate(vec){
- const a=Float64Array.from(vec);
- for(let h=1;h<a.length;h*=2)for(let j=0;j<a.length;j+=2*h)for(let i=j;i<j+h;i++){
-  const b=a[i],c=a[i+h];a[i]=b+c;a[i+h]=b-c
+// Cosine rows of norm sqrt(p) work for all integer widths. The table stores
+// one period, so the inner loops never need to evaluate trigonometric functions.
+let cosTable;
+function basis(p){
+ if(cosTable?.length!==4*p){
+  cosTable=Float64Array.from({length:4*p},(_,k)=>Math.SQRT2*Math.cos(PI*k/(2*p)))
  }
- const norm=Math.sqrt(a.length);
- for(let i=0;i<a.length;i++)a[i]/=norm;
- return a
+ return cosTable
 }
-function nearest(start,e,n){
- const p=2**e;
- return rotate(idx(p,i=>i<n?target(i)/Math.sqrt(p):start.g[i]/start.norm[e]))
+function nearest(start,p,n){
+ const h=basis(p),w=new Float64Array(p),root=Math.sqrt(p);
+ w.fill(target(0)/p);
+ for(let i=1;i<p;i++){
+  const coeff=i<n?target(i)/p:start.g[i]/(start.norm[p]*root);
+  for(let j=0,k=i;j<p;j++,k+=2*i)w[j]+=h[k%(4*p)]*coeff
+ }
+ return w
 }
-function pairFor(starts,e,n){
- const a=nearest(starts[0],e,n),b=nearest(starts[1],e,n);
+function predict(w,n){
+ const p=w.length,h=basis(p),output=new Float64Array(Math.min(n+1,p));
+ output[0]=w.reduce((s,x)=>s+x,0);
+ for(let i=1;i<output.length;i++){
+  let s=0;
+  for(let j=0,k=i;j<p;j++,k+=2*i)s+=w[j]*h[k%(4*p)];
+  output[i]=s
+ }
+ return output
+}
+function pairFor(starts,p,n){
+ const a=nearest(starts[0],p,n),b=nearest(starts[1],p,n);
  const dist=Math.sqrt(a.reduce((z,x,i)=>z+sq(x-b[i]),0));
- return {a,b,dist}
+ return {a,b,n,dist,scale:Math.max(...a.map(Math.abs),...b.map(Math.abs),1e-8),outA:predict(a,n),outB:predict(b,n)}
 }
 function combine(pair,t){
  const w=pair.a.map((x,i)=>x*(1-t)+pair.b[i]*t);
- return {w,out:rotate(w).map(x=>x*Math.sqrt(w.length))}
+ return {w,out:predict(w,pair.n)}
 }
-let seed=20261213,cloud=draws(seed),E,N,P,results,measure,pair;
+let seed=20261213,cloud=draws(seed),P,N,results,measure,pair;
 function updateCloud(){
- E=+$('power').value;P=2**E;
- $('observations').max=E;$('observations').value=Math.min(E,+$('observations').value);
- N=2**(+$('observations').value);
+ const prev=N;
+ P=+$('power').value;
+ $('observations').max=P;
+ N=+$('observations').value;
+ countP.refresh();countN.refresh();
  txt('pNum',P.toLocaleString('ja-JP')+' 個');txt('nNum',N.toLocaleString('ja-JP')+' 問');
  $('power').setAttribute('aria-valuetext',P+'個');$('observations').setAttribute('aria-valuetext',N+'問');
- results=idx(9,i=>2**(i+2)>=N?distances(cloud,i+2,N):null);measure=results[E-2];
- pair=pairFor(cloud,E,N);
+ if(prev!==N||!results){
+  const start=Math.max(4,N),widths=new Set([start]);
+  for(let k=0;k<=64;k++){const p=Math.round(4*2**(k/8));if(p>=start)widths.add(p)}
+  results=Array.from(widths,p=>distances(cloud,p,N))
+ }
+ measure=distances(cloud,P,N);pair=pairFor(cloud,P,N);
  for(let b of $('presets').querySelectorAll('[data-p]'))press(b,P===+b.dataset.p&&N===4);
- $('travel').value=0;
+ $('travel').value=0;shift.refresh();
  txt('rms',fixed(measure.rms,3));txt('inRange',measure.values.filter(x=>x<=.25).length+' / 100');txt('freeDims',P-N);
  txt('nearInfo','P = '+P+'、N = '+N+'。'+(P===N?'正解はただ1か所。100点すべてが同じ重みに向かいます。':
   '正解に着いた後も、出力を変えずに動ける自由度が '+(P-N)+' あります。')+' この条件での理論上の代表距離は '+fixed(measure.theory,3)+' です。');
@@ -241,9 +310,9 @@ function updateCloud(){
 function distanceDraw(){
  const t=+$('travel').value/100,unusual=$('outlier').checked,s=plot('starts100');
  const far=1+Math.sqrt(N/P);
- txt('pct',Math.round(t*100)+'%');
- txt('nowDist','残りの代表距離 '+fixed(measure.rms*(1-t),3));
- txt('nowLoss','100点の平均訓練 MSE　'+fixed(sq(measure.rms*(1-t))*P/N,4));
+ txt('pct',fixed(t*100,1)+'%');
+ txt('nowDist','残りの代表距離 '+fixed(measure.rms*(1-t),5));
+ txt('nowLoss','100点の平均訓練 MSE　'+fixed(sq(measure.rms*(1-t))*P/N,6));
  txt('special',unusual?'追加した橙の星は、わざと正解と反対の方向を選んだ点です。出発時の距離 '+fixed(far,3)+'、今の距離 '+fixed(far*(1-t),3)+'。100点の集計には含めません。':'');
  if(!s)return;
  const {X,Y}=chart(s,[-1,unusual?109:102],[-.06,2.04],[1,25,50,75,100],[0,.5,1,1.5,2],'解までの距離',{right:16,base:39});
@@ -266,40 +335,31 @@ function sweepDraw(){
  const s=plot('sweep');if(!s)return;
  const ticks=s.W<420?[2,4,6,8,10]:[2,3,4,5,6,7,8,9,10];
  const {X,Y}=chart(s,[1.86,10.2],[-.06,2.04],ticks,[0,.5,1,1.5,2],'出発時の代表距離',{format:e=>2**e,right:20,base:39});
- const coords=key=>results.map((r,i)=>r?[X(i+2),Y(r[key])]:null).filter(Boolean);
- const exp=coords('rms'),pred=coords('theory');
- s.line([X(E),Y(0)],[X(E),Y(2)],faint,1,.6,[3,3]);
- s.poly(exp,well,3.4);
- exp.forEach(a=>s.dot(...a,4,well,paper,1));
- s.poly(pred,hi,2,null,1,[4,5]);
- for(let a of pred)s.dot(...a,1.7,hi,null);
- s.dot(X(E),Y(measure.rms),6.6,well,ink,1.5);
- s.label('P = '+P,clamp(X(E),72,s.W-40),Y(measure.rms)-18,ink,12,'center',700,3);
+ const coords=key=>results.map(r=>[X(Math.log2(r.p)),Y(r[key])]);
+ const exp=coords('rms'),pred=coords('theory'),x=X(Math.log2(P));
+ s.line([x,Y(0)],[x,Y(2)],faint,1,.6,[3,3]);
+ s.poly(exp,well,3.4);s.poly(pred,hi,2,null,1,[4,5]);
+ results.forEach((r,i)=>{if((r.p&(r.p-1))===0||i===0){s.dot(...exp[i],4,well,paper,1);s.dot(...pred[i],1.7,hi,null)}});
+ s.dot(x,Y(measure.rms),6.6,well,ink,1.5);
+ s.label('P = '+P,clamp(x,72,s.W-40),Y(measure.rms)-18,ink,12,'center',700,3);
  if(N>4)s.label('P < N は対象外',s.W-9,12,faint,11,'right');
  s.label('パラメータ数 P',s.W/2,s.H-7,faint,11)
 }
-const shift=tween('toward','travel',0,100,3600,distanceDraw),grower=player('grow');
-function changeCloud(){grower.stop();shift.stop();mixing.stop();updateCloud()}
-$('power').oninput=$('observations').oninput=changeCloud;
-$('redraw').onclick=()=>{cloud=draws(++seed);changeCloud()};
-$('again').onclick=()=>{shift.stop();$('travel').value=0;distanceDraw()};
+const shift=dial('travel',distanceDraw,'toward',7600);
+const countN=dial('observations',updateCloud);
+const countP=dial('power',updateCloud,'grow',18100,{min:()=>Math.max(4,+$('observations').value),log:true});
+$('redraw').onclick=()=>{pause();cloud=draws(++seed);results=null;updateCloud()};
+$('again').onclick=()=>shift.seek(0);
 $('outlier').onchange=distanceDraw;
-function preset(e){
- $('power').value=e;$('observations').value=2;updateCloud()
+function preset(p){
+ $('observations').value=4;countP.seek(p)
 }
-for(let b of $('presets').querySelectorAll('[data-p]'))b.onclick=()=>{grower.stop();shift.stop();mixing.stop();preset(Math.log2(+b.dataset.p))};
-$('grow').onclick=()=>grower.toggle(()=>{
- shift.stop();mixing.stop();preset(2);
- return ms=>{const e=Math.min(10,2+Math.floor(ms/950));if(e!==E)preset(e);return e===10}
-});
-const moveTo=$('toward').onclick;
-$('toward').onclick=()=>{grower.stop();moveTo()};
-$('travel').addEventListener('input',()=>grower.stop());
+for(let b of $('presets').querySelectorAll('[data-p]'))b.onclick=()=>preset(+b.dataset.p);
 function drawWeights(s,w){
  if(!s)return;
- const {W,H,g,label}=s,cols=2**Math.ceil(E/2),rows=P/cols;
+ const {W,H,g,label}=s,cols=Math.ceil(Math.sqrt(P)),rows=Math.ceil(P/cols);
  const size=Math.min((W-70)/cols,(H-39)/(rows*3));
- const scale=Math.max(...pair.a.map(Math.abs),...pair.b.map(Math.abs),1e-8);
+ const scale=pair.scale;
  const rowH=(H-14)/3;
  [pair.a,w,pair.b].forEach((a,k)=>{
   const cx=(W+41)/2,cy=rowH*(k+.5)+2;
@@ -318,7 +378,7 @@ function drawWeights(s,w){
 }
 function drawAnswers(s,out){
  if(!s)return;
- const show=N<P,amount=Math.min(N,8),limit=show?Math.max(1.5,Math.ceil(Math.max(Math.abs(combine(pair,0).out[N]),Math.abs(combine(pair,1).out[N]))+.25)):1.5;
+ const show=N<P,amount=Math.min(N,8),limit=show?Math.max(1.5,Math.ceil(Math.max(Math.abs(pair.outA[N]),Math.abs(pair.outB[N]))+.25)):1.5;
  const keys=idx(amount,i=>i+1);if(show)keys.push(amount+1);
  const {X,Y}=chart(s,[.5,keys.length+.55],[-limit,limit],keys,[-1,0,1],'出力',{format:i=>i<=amount?i:'新',base:39});
  for(let i=0;i<amount;i++){
@@ -339,23 +399,23 @@ function pairDraw(){
  const t=+$('mix').value/100,{w,out}=combine(pair,t);
  let err=0;
  for(let i=0;i<N;i++)err=Math.max(err,Math.abs(out[i]-target(i)));
- txt('ratio',Math.round(t*100)+'%');txt('weightHeader','重み '+P+' 個の模様');
+ txt('ratio',fixed(t*100,1)+'%');txt('weightHeader','重み '+P+' 個の模様');
  txt('pairDist','解 A と解 B の距離　'+fixed(pair.dist,3));
  txt('maxErr','訓練 '+N+' 問の最大絶対誤差　'+(err<1e-10?'0（丸め誤差を除く）':err.toExponential(2)));
  txt('pairInfo',P===N?'今回は P = N。解 A と解 B がまったく同じ重みになっています。「P = 64、N = 4 で試す」で比べてみましょう。':
   'P = '+P+'、N = '+N+'。現在の重みは A から '+fixed(t*pair.dist,3)+'、B から '+fixed((1-t)*pair.dist,3)+' 離れています。どの割合でも訓練した問題の答えは同じです。');
  txt('holdout',P===N?'このときはすべての行を使ったので、未使用の問題はありません。':
-  '「新」は訓練に使わなかったアダマール行列の '+(N+1)+' 行目です。出力は解 A で '+fixed(combine(pair,0).out[N],3)+'、解 B で '+fixed(combine(pair,1).out[N],3)+'、現在は '+fixed(out[N],3)+'。この問題の正解は指定していません。');
+  '「新」は訓練に使わなかった入力行列の '+(N+1)+' 行目です。出力は解 A で '+fixed(pair.outA[N],3)+'、解 B で '+fixed(pair.outB[N],3)+'、現在は '+fixed(out[N],3)+'。この問題の正解は指定していません。');
  drawWeights(plot('weights'),w);drawAnswers(plot('answers'),out)
 }
-const mixing=tween('mixPlay','mix',0,100,4900,pairDraw);
-const playMix=$('mixPlay').onclick;
-$('mixPlay').onclick=()=>{grower.stop();playMix()};
-$('mix').addEventListener('input',()=>grower.stop());
-$('pairPreset').onclick=()=>{grower.stop();shift.stop();mixing.stop();$('mix').value=0;preset(6)};
+const mixing=dial('mix',pairDraw,'mixPlay',9400);
+$('mixZero').onclick=()=>mixing.seek(0);
+$('pairPreset').onclick=()=>{$('mix').value=0;preset(64)};
+dial('share',neuronDraw,'splitPlay',8600);
 function neuronDraw(){
  const w=+$('share').value/100;
- txt('part',fixed(w*100,0)+'%');txt('formula',fixed(w)+' g(t) + '+fixed(1-w)+' g(t) = g(t)');
+ const places=+$('share').value%1===0?2:3;
+ txt('part',fixed(w*100,1)+'%');txt('formula',fixed(w,places)+' g(t) + '+fixed(1-w,places)+' g(t) = g(t)');
  const s=plot('twins');if(!s)return;
  const {X,Y}=chart(s,[-1.55,1.55],[-1.2,1.2],[-1.5,-1,-.5,0,.5,1,1.5],[-1,0,1],'出力');
  const curve=f=>seq(200,t=>[X(t*3-1.5),Y(f*Math.tanh(6*t-3))]);
@@ -363,7 +423,56 @@ function neuronDraw(){
  s.label('入力 t',s.W-9,12,ink,12,'right')
 }
 $('share').oninput=neuronDraw;
-function drawAll(){depthDraw();bridgeDraw();distanceDraw();sweepDraw();pairDraw();neuronDraw()}
+// One training example, m identical tanh units, fixed output weights 1/sqrt(m).
+// Symmetric initialization keeps the trainable weights identical at every step.
+function train(m){
+ const root=Math.sqrt(m),series=[];
+ let w=0;
+ for(let epoch=0;epoch<=60;epoch++){
+  const signal=Math.tanh(w),f=root*signal,slope=1-signal*signal;
+  series.push({w,f,total:root*w,kernel:slope*slope,linear:.98*(1-.7**epoch)});
+  w+=.3*(.98-f)*slope/root
+ }
+ return series
+}
+function ntkDraw(){
+ const m=+$('widthN').value,t=+$('learn').value,series=train(m),now=series[t];
+ for(let b of $('ntkSet').querySelectorAll('[data-m]'))press(b,+b.dataset.m===m);
+ txt('mNum',m.toLocaleString('ja-JP')+' 個');txt('epochN',t+' / 60');
+ txt('outN',fixed(now.f,5));txt('oneN',fixed(now.w,5));
+ const gap=Math.abs(now.linear-now.f);
+ txt('gapN',gap>0&&gap<1e-5?'<0.00001':fixed(gap,5));
+ txt('noteN','幅 '+m+'、更新 '+t+' 回。'+(t===0?'出力はどちらも 0。再生して初めの数回を比べましょう。':
+  '重み全体の移動距離は '+fixed(now.total,4)+'。初めは 1 だった NTK の値は '+fixed(now.kernel,5)+' です。'));
+ const s=plot('movesN'),r=plot('linesN');if(!s||!r)return;
+ const X=v=>18+v*(s.W-38)/2;
+ for(let a of [0,.5,1,1.5,2]){
+  s.line([X(a),12],[X(a),s.H-32],grid,1);
+  s.label(a,X(a),s.H-15,faint,12)
+ }
+ const gapY=(s.H-39)/3;
+ [now.w,now.total,now.f].forEach((v,i)=>{
+  const color=[main,ink,well][i],y=8+(i+.63)*gapY;
+  s.label(['重み1個','全体の距離','出力'][i],X(0),y-21,color,13,'left',600,3);
+  s.label(fixed(v,5),X(2),y-21,color,13,'right',700,3);
+  s.g.fillStyle=grid;s.g.fillRect(X(0),y,X(2)-X(0),11);
+  s.g.fillStyle=color;s.g.fillRect(X(0),y,X(v)-X(0),11)
+ });
+ const c=chart(r,[-1,61],[-.06,1.12],[0,10,20,30,40,50,60],[0,.25,.5,.75,1],'出力',{left:35,base:39});
+ const path=(key,limit)=>series.slice(0,limit+1).map((a,i)=>[c.X(i),c.Y(a[key])]);
+ r.label('目標 0.98',r.W-12,12,ink,12,'right');
+ r.line([c.X(0),c.Y(.98)],[c.X(60),c.Y(.98)],ink,1,.65,[2,4]);
+ r.line([c.X(t),c.Y(0)],[c.X(t),c.Y(1.08)],faint,1,.8,[3,3]);
+ r.poly(path('f',60),well,2.7,null,.28);r.poly(path('linear',60),hi,2,null,.35,[5,5]);
+ r.poly(path('f',t),well,4);r.poly(path('linear',t),hi,2.4,null,1,[5,5]);
+ r.dot(c.X(t),c.Y(now.linear),7,hi,paper,1);mark(r,c.X(t),c.Y(now.f),true,well,4.7);
+ r.label('更新回数',r.W/2,r.H-8,faint,11)
+}
+const widthDial=dial('widthN',ntkDraw);
+const stepsN=dial('learn',ntkDraw,'playN',13800);
+for(let b of $('ntkSet').querySelectorAll('[data-m]'))b.onclick=()=>widthDial.seek(+b.dataset.m);
+$('zeroN').onclick=()=>stepsN.seek(0);
+function drawAll(){ntkDraw();depthDraw();bridgeDraw();distanceDraw();sweepDraw();pairDraw();neuronDraw()}
 const sections=Array.from(document.querySelectorAll('main section')),details=Array.from(document.querySelectorAll('main details'));
 function highlight(){
  const current=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).pop()||sections[0];
@@ -376,7 +485,7 @@ let printing=null,queued=0;
 function resize(){cancelAnimationFrame(queued);queued=requestAnimationFrame(()=>{drawAll();highlight()})}
 if(!window.matchMedia('print').matches)details.forEach(d=>d.open=false);
 window.addEventListener('beforeprint',()=>{
- animations.forEach(stop=>stop());
+ pause();
  if(!printing)printing=details.map(d=>d.open);
  details.forEach(d=>d.open=true);drawAll()
 });
@@ -386,5 +495,5 @@ window.addEventListener('afterprint',()=>{
 window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('resize',resize);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe($('main'));
-updateCloud();depthDraw();bridgeDraw();neuronDraw();highlight();
+updateCloud();depthDraw();bridgeDraw();neuronDraw();ntkDraw();highlight();
 })();

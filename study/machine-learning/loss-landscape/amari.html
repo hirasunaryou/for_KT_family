@@ -6,7 +6,7 @@
 <link rel="icon" href="../../../assets/icon.svg">
 <link rel="stylesheet" href="../../../assets/family/navigation.css">
 <link rel="stylesheet" href="../../../assets/loss-landscape/lesson.css?v=2">
-<link rel="stylesheet" href="../../../assets/loss-landscape/amari.css">
+<link rel="stylesheet" href="../../../assets/loss-landscape/amari.css?v=2">
 </head>
 <body class="has-site-navigation">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -20,7 +20,8 @@
  <a href="#bridge"><b>02</b>底を結ぶ道</a>
  <a href="#near"><b>03</b>初期値と解の距離</a>
  <a href="#same"><b>04</b>違う重みと出力</a>
- <a href="#sources"><b>05</b>参考動画と論文</a>
+ <a href="#ntk"><b>05</b>高次元の祝福と NTK</a>
+ <a href="#sources"><b>06</b>参考動画と論文</a>
  </nav>
  <div class="sidefoot"><b>講演に戻る</b><a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">32:32　局所解 ↗</a><br><a href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">36:41　初期値 ↗</a><br><br><a href="index.html#rates">← 学習率の実験</a></div>
 </aside>
@@ -30,12 +31,17 @@
  <div class="kicker">01 / LOSS LANDSCAPE</div>
  <h1>谷底がそろうと、正解はどこにある？</h1>
  <p class="lead">三つの窪地 A・B・C。最初は B だけが正解です。重みを一つずつ増やすと、浅い窪地はどうなるでしょう。<b>底の高さと、間にある山</b>を見比べてください。</p>
- <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 参考動画　甘利俊一「人工知能と数理脳科学」32:32 から</a><a href="#near">ランダムな初期値の実験へ ↓</a></div>
- <div class="panel interactive">
+ <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=1952s" target="_blank" rel="noopener">▶ 参考動画　甘利俊一「人工知能と数理脳科学」32:32 から</a><a href="#near">100個の初期値 ↓</a><a href="#ntk">高次元の祝福と NTK ↓</a></div>
+ <div class="panel interactive" id="hillLab">
   <div class="barline padded">
-   <button id="playDepth" class="primary">▶ 順に増やす</button>
+   <button id="playDepth" class="primary">▶ 順に増やす</button><label class="tempo">速さ<select id="depthTimeSpeed" aria-label="谷の変化の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label>
    <div class="toggles" id="depthSteps" role="group" aria-label="重みの個数"><button data-d="1">1個</button><button data-d="2">2個</button><button data-d="3">3個</button><button data-d="4">4個</button></div>
    <label class="row sub"><input id="showBase" type="checkbox" checked>最初の形を残す</label>
+  </div>
+  <div class="inset">
+   <div class="dial" id="depthTimeDial"><div class="readout"><label for="depthTime">谷の変化</label><output id="depthPos" for="depthTime"></output></div>
+    <div class="track"><button id="depthTimeMinus" aria-label="谷の変化を1戻す">−1</button><input type="range" id="depthTime" min="0" max="300" value="0" step="1"><button id="depthTimePlus" aria-label="谷の変化を1進める">＋1</button></div></div>
+   <div class="bands" aria-hidden="true"><span>A を下げる</span><span>C を下げる</span><span>山を下げる</span></div>
   </div>
   <div class="landgrid">
    <figure class="dark">
@@ -47,36 +53,45 @@
     <div class="tag" id="activeWeights"></div>
     <h3 id="depthTitle"></h3>
     <dl class="scores"><div><dt>A の損失</dt><dd id="scoreA"></dd></div><div><dt>B の損失</dt><dd id="scoreB"></dd></div><div><dt>C の損失</dt><dd id="scoreC"></dd></div></dl>
-    <p id="depthNote" aria-live="polite"></p>
+    <div id="ridgeLine"><span>中間点の損失　x = 0.5</span><strong id="ridge"></strong></div>
+    <p id="depthNote"></p>
    </div>
   </div>
   <div class="call" id="depthHint"></div>
+  <div class="story">
+   <div class="row between"><strong>3個 → 4個　山の高さを見比べる</strong><button id="lastHill">▶ 山が消えるところだけ再生</button></div>
+   <div id="hillFrames" aria-label="4個目の重みの調整率と山の高さ" role="group"><button data-frame="0" aria-label="4個目を0％調整、山の高さ1"><span>0%</span><svg viewBox="0 0 104 44" aria-hidden="true"><path d="M2 41H102" stroke="#aabfc7"/><path d="M2 41.00 L4 40.43 L6 38.77 L8 36.12 L10 32.64 L12 28.56 L14 24.13 L16 19.63 L18 15.34 L20 11.53 L22 8.44 L24 6.26 L26 5.14 L28 5.14 L30 6.26 L32 8.44 L34 11.53 L36 15.34 L38 19.63 L40 24.13 L42 28.56 L44 32.64 L46 36.12 L48 38.77 L50 40.43 L52 41.00 L54 40.43 L56 38.77 L58 36.12 L60 32.64 L62 28.56 L64 24.13 L66 19.63 L68 15.34 L70 11.53 L72 8.44 L74 6.26 L76 5.14 L78 5.14 L80 6.26 L82 8.44 L84 11.53 L86 15.34 L88 19.63 L90 24.13 L92 28.56 L94 32.64 L96 36.12 L98 38.77 L100 40.43 L102 41.00" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><b>1</b></button><button data-frame="25" aria-label="4個目を25％調整、山の高さ0.5625"><span>25%</span><svg viewBox="0 0 104 44" aria-hidden="true"><path d="M2 41H102" stroke="#aabfc7"/><path d="M2 41.00 L4 40.68 L6 39.75 L8 38.26 L10 36.30 L12 34.00 L14 31.51 L16 28.98 L18 26.56 L20 24.42 L22 22.68 L24 21.46 L26 20.83 L28 20.83 L30 21.46 L32 22.68 L34 24.42 L36 26.56 L38 28.98 L40 31.51 L42 34.00 L44 36.30 L46 38.26 L48 39.75 L50 40.68 L52 41.00 L54 40.68 L56 39.75 L58 38.26 L60 36.30 L62 34.00 L64 31.51 L66 28.98 L68 26.56 L70 24.42 L72 22.68 L74 21.46 L76 20.83 L78 20.83 L80 21.46 L82 22.68 L84 24.42 L86 26.56 L88 28.98 L90 31.51 L92 34.00 L94 36.30 L96 38.26 L98 39.75 L100 40.68 L102 41.00" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><b>0.5625</b></button><button data-frame="50" aria-label="4個目を50％調整、山の高さ0.25"><span>50%</span><svg viewBox="0 0 104 44" aria-hidden="true"><path d="M2 41H102" stroke="#aabfc7"/><path d="M2 41.00 L4 40.86 L6 40.44 L8 39.78 L10 38.91 L12 37.89 L14 36.78 L16 35.66 L18 34.58 L20 33.63 L22 32.86 L24 32.32 L26 32.04 L28 32.04 L30 32.32 L32 32.86 L34 33.63 L36 34.58 L38 35.66 L40 36.78 L42 37.89 L44 38.91 L46 39.78 L48 40.44 L50 40.86 L52 41.00 L54 40.86 L56 40.44 L58 39.78 L60 38.91 L62 37.89 L64 36.78 L66 35.66 L68 34.58 L70 33.63 L72 32.86 L74 32.32 L76 32.04 L78 32.04 L80 32.32 L82 32.86 L84 33.63 L86 34.58 L88 35.66 L90 36.78 L92 37.89 L94 38.91 L96 39.78 L98 40.44 L100 40.86 L102 41.00" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><b>0.25</b></button><button data-frame="75" aria-label="4個目を75％調整、山の高さ0.0625"><span>75%</span><svg viewBox="0 0 104 44" aria-hidden="true"><path d="M2 41H102" stroke="#aabfc7"/><path d="M2 41.00 L4 40.96 L6 40.86 L8 40.70 L10 40.48 L12 40.22 L14 39.95 L16 39.66 L18 39.40 L20 39.16 L22 38.96 L24 38.83 L26 38.76 L28 38.76 L30 38.83 L32 38.96 L34 39.16 L36 39.40 L38 39.66 L40 39.95 L42 40.22 L44 40.48 L46 40.70 L48 40.86 L50 40.96 L52 41.00 L54 40.96 L56 40.86 L58 40.70 L60 40.48 L62 40.22 L64 39.95 L66 39.66 L68 39.40 L70 39.16 L72 38.96 L74 38.83 L76 38.76 L78 38.76 L80 38.83 L82 38.96 L84 39.16 L86 39.40 L88 39.66 L90 39.95 L92 40.22 L94 40.48 L96 40.70 L98 40.86 L100 40.96 L102 41.00" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><b>0.0625</b></button><button data-frame="100" aria-label="4個目を100％調整、山の高さ0"><span>100%</span><svg viewBox="0 0 104 44" aria-hidden="true"><path d="M2 41H102" stroke="#aabfc7"/><path d="M2 41.00 L4 41.00 L6 41.00 L8 41.00 L10 41.00 L12 41.00 L14 41.00 L16 41.00 L18 41.00 L20 41.00 L22 41.00 L24 41.00 L26 41.00 L28 41.00 L30 41.00 L32 41.00 L34 41.00 L36 41.00 L38 41.00 L40 41.00 L42 41.00 L44 41.00 L46 41.00 L48 41.00 L50 41.00 L52 41.00 L54 41.00 L56 41.00 L58 41.00 L60 41.00 L62 41.00 L64 41.00 L66 41.00 L68 41.00 L70 41.00 L72 41.00 L74 41.00 L76 41.00 L78 41.00 L80 41.00 L82 41.00 L84 41.00 L86 41.00 L88 41.00 L90 41.00 L92 41.00 L94 41.00 L96 41.00 L98 41.00 L100 41.00 L102 41.00" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><b>0</b></button></div>
+   <p class="small">上は4個目の重み z をどこまで調整したか、下は山の高さです。選ぶと大きな図もその段階に移ります。半分だけ調整すると、山の高さはどうなりますか？</p>
+  </div>
  </div>
- <p class="small spaced">講演をもとに作った計算例です。横軸の x を一つ決めるごとに、使える他の重みを最もよい値に調整した結果を結んでいます。再生中の点の移動は、その調整の途中を示します。</p>
+ <p class="small spaced">300コマの計算例です。重みは整数個のまま、一つ加えるたびに調整を100段階に分けました。スライダーの左右のボタンか、キーボードの矢印キーで前後に1コマずつ進めます。横軸の x を一つ決めるごとに、使える他の重みを最もよい値に調整した結果を結んでいます。再生中の点の移動は、その調整の途中を示します。</p>
  <details open><summary><span class="tag">初級</span>3個のときと4個のとき、何が違う？</summary>
- <div class="text"><p>重みが1個のとき、A と C では近くのどちらへ動いても少し高くなります。でも B まで行くともっと低い。A と C を局所解、B を大域解と呼びます。</p><p>2個目で A のずれ、3個目で C のずれも直せます。ここまでで3か所とも損失はゼロ。4個目を使うと、途中のずれも直せるため、三つの底をつなぐ平らな道ができます。この教材でいう「台地」は、この低くて平らな部分です。</p></div></details>
+ <div class="text"><p>重みが1個のとき、A と C では近くのどちらへ動いても少し高くなります。でも B まで行くともっと低い。A と C を局所解、B を大域解と呼びます。</p><p>2個目で A のずれ、3個目で C のずれも直せます。ここまでで3か所とも損失はゼロ。4個目を使うと、途中のずれも直せるため、三つの底をつなぐ平らな道ができます。この教材でいう「台地」は、この低くて平らな部分です。</p><p>最後の100コマで z を半分だけ調整すると、残るずれは半分。損失はずれの二乗なので、山の高さは 1 → 0.25 になります。90% まで進めれば高さは 0.01。最後の小さな違いは「中間点の損失」で読めます。</p></div></details>
  <details open><summary><span class="tag">上級</span>重みを増やすと、どうして底だけが下がるのか</summary>
  <div class="text"><p>三つの目標出力をすべて 0 にする模型です。x の表示範囲は −1.35 から 1.35。s = sin(πx/2) として、三つのずれを次のように作ります。</p>
  <div class="eq">a = 0.8 max(−s, 0)　　b = 0.6 max(s, 0)<br>c = sin(πx)<br>L = (a − u)² + (b − v)² + (c − z)²</div>
  <p>初めは u = v = z = 0。左の A（x = −1）で a = 0.8、中央 B（0）では全部 0、右の C（1）で b = 0.6。したがって損失は 0.64、0、0.36 です。</p>
- <p>u、v、z の順に調整を許し、その都度 u = a、v = b、z = c と置けば該当する二乗項を消せます。各 x での最小値を並べた曲線は <b>プロファイル損失</b>です。3個では sin²(πx)、4個では 0 になります。動画のイメージを分けて確かめるために設計した例で、一般のネットの学習過程を測った結果ではありません。</p></div></details>
+ <p>u、v、z の順に調整を許し、その都度 u = a、v = b、z = c と置けば該当する二乗項を消せます。各 x での最小値を並べた曲線は <b>プロファイル損失</b>です。3個では sin²(πx)。4個目の調整率を r とし、z = r sin(πx) とすると、損失は (1−r)² sin²(πx) です。r = 1 で全区間が 0 になります。動画のイメージを分けて確かめるために設計した例で、一般のネットの学習過程を測った結果ではありません。</p></div></details>
 </section>
 <section id="bridge">
  <div class="kicker">02 / TWO ROUTES</div>
  <h2>平らに見えた谷を、上から見てみよう</h2>
  <p class="lead">今度は重みを4個に固定。A から C まで、<b>z を 0 に固定する道</b>と、<b>z も調整しながら進む道</b>を同時にたどります。どちらも u と v は最適な値に保ちます。</p>
  <div class="panel interactive">
-  <div class="barline padded"><button class="primary" id="playBridge">▶ 2点を動かす</button><div class="toggles" id="marks"><button data-x="-100">A</button><button data-x="-50">山の上</button><button data-x="0">B</button><button data-x="100">C</button></div>
-   <label for="route">重み x</label><output id="where"></output><input type="range" id="route" min="-100" max="100" step="1" value="-50"></div>
+  <div class="barline padded"><button class="primary" id="playBridge">▶ 2点を動かす</button><label class="tempo">速さ<select id="routeSpeed" aria-label="二つの道の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><div class="toggles" id="marks"><button data-x="-100">A</button><button data-x="-50">山の上</button><button data-x="0">B</button><button data-x="100">C</button></div>
+  </div>
+  <div class="inset col2"><div class="dial" id="routeDial"><div class="readout"><label for="route">重み x</label><output id="where" for="route"></output></div>
+    <div class="track"><button id="routeMinus" aria-label="重み xを0.001戻す">−0.001</button><input type="range" id="route" min="-100" max="100" value="-50" step="0.1"><button id="routePlus" aria-label="重み xを0.001進める">＋0.001</button></div></div><div class="dial" id="followDial"><div class="readout"><label for="follow">z の調整率</label><output id="followPct" for="follow"></output></div>
+    <div class="track"><button id="followMinus" aria-label="z の調整率を1戻す">−1</button><input type="range" id="follow" min="0" max="100" value="100" step="1"><button id="followPlus" aria-label="z の調整率を1進める">＋1</button></div></div></div>
   <div class="atlas dark">
    <figure><strong>上から　重み x と z の地図</strong><canvas id="topview" role="img" aria-label="低い損失を青、高い損失を黄で表した等高線と二つの経路"></canvas><figcaption>青いほど低く、黄色いほど高い。縦軸は重み z。</figcaption></figure>
-   <figure><strong>横から　同じ x での損失</strong><canvas id="both" role="img" aria-label="直進すると二つの山があり、曲線に沿うと損失はゼロ"></canvas><figcaption>縦軸は損失。点の色は左の地図と共通です。</figcaption></figure>
+   <figure><strong>横から　同じ x での損失</strong><canvas id="both" role="img" aria-label="直進すると二つの山があり、曲線に沿うと損失はゼロ"></canvas><figcaption>緑は z を調整した道。薄い点線は調整率100%の谷底です。</figcaption></figure>
   </div>
   <div class="routeLabels"><div><b>●　z を固定</b><span id="straight"></span></div><div><b>◆　z を調整</b><span id="curved"></span></div></div>
  </div>
- <p class="call note">例えば x = −0.5 のとき、直進すると損失は 1。z = −1 に変えると 0 です。<b>横からの平らな線は、曲がりくねった谷底をたどった結果</b>です。谷を横切る方向には、まだ上り坂があります。</p>
+ <p class="call note">「山の上」を選んで z の調整率を 0 → 50 → 100% と動かすと、x = −0.5 での損失は 1 → 0.25 → 0。緑の道が下がると同時に、上から見た道が曲がります。<b>横からの平らな線は、曲がりくねった谷底をたどった結果</b>です。谷を横切る方向には、まだ上り坂があります。</p>
  <details open><summary><span class="tag">上級</span>平坦な方向と、曲率のある方向</summary>
- <div class="text"><p>u、v を調整した地図は L(x,z) = (sin(πx) − z)²。直進は z = 0、谷底の道は z = sin(πx) です。解上でのヘッセ行列は 2ggᵀ、g = (π cos(πx), −1)ᵀ。接線方向の曲率は 0、直交方向の曲率は正です。</p><p>すべての谷底が同じ深さであること、最小値を保つ経路でつながること、どの方向にも平らなことは、それぞれ別の性質です。第1節の3個の段階では、すでに底の深さは等しくても、損失ゼロで渡る道はありません。</p></div></details>
+ <div class="text"><p>u、v を調整した地図は L(x,z) = (sin(πx) − z)²。直進は z = 0、緑の道は z = r sin(πx) です。r は調整率で、r = 1 のときに谷底をたどります。解上でのヘッセ行列は 2ggᵀ、g = (π cos(πx), −1)ᵀ。接線方向の曲率は 0、直交方向の曲率は正です。</p><p>すべての谷底が同じ深さであること、最小値を保つ経路でつながること、どの方向にも平らなことは、それぞれ別の性質です。第1節の3個の段階では、すでに底の深さは等しくても、損失ゼロで渡る道はありません。</p></div></details>
 </section>
 <section id="near">
  <div class="kicker">03 / RANDOM STARTS</div>
@@ -85,27 +100,30 @@
  <div class="jump"><a class="video" href="https://www.youtube.com/watch?v=eIeeFVaAxaM&amp;t=2201s" target="_blank" rel="noopener">▶ 36:41　ランダムに選んだ初期値の近くに ↗</a></div>
  <div class="panel interactive">
   <div class="padded">
-   <div class="barline" id="presets"><button id="grow" class="primary">▶ P を増やす</button><button data-p="4">P = 4</button><button data-p="64">64</button><button data-p="1024">1,024</button><button id="redraw">100点を引き直す</button></div>
+   <div class="barline" id="presets"><button id="grow" class="primary">▶ P を増やす</button><label class="tempo">速さ<select id="powerSpeed" aria-label="重みの追加の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button data-p="4">P = 4</button><button data-p="64">64</button><button data-p="1024">1,024</button><button id="redraw">100点を引き直す</button></div>
    <div class="col2 spaced">
-   <label for="power">パラメータ数 P <output id="pNum"></output><input type="range" id="power" min="2" max="10" value="4"></label>
-   <label for="observations">訓練データ数 N <output id="nNum"></output><input type="range" id="observations" min="0" max="4" value="2"></label>
+   <div class="dial" id="powerDial"><div class="readout"><label for="power">パラメータ数 P</label><output id="pNum" for="power"></output></div>
+    <div class="track"><button id="powerMinus" aria-label="パラメータ数 Pを1戻す">−1</button><input type="range" id="power" min="4" max="1024" value="4" step="1"><button id="powerPlus" aria-label="パラメータ数 Pを1進める">＋1</button></div></div><div class="dial" id="observationsDial"><div class="readout"><label for="observations">訓練データ数 N</label><output id="nNum" for="observations"></output></div>
+    <div class="track"><button id="observationsMinus" aria-label="訓練データ数 Nを1戻す">−1</button><input type="range" id="observations" min="1" max="4" value="4" step="1"><button id="observationsPlus" aria-label="訓練データ数 Nを1進める">＋1</button></div></div>
    </div>
-   <p class="small">P と N は2倍ずつ変わります。N ≤ P の範囲で比較し、P を N より小さくすると N も合わせて減らします。初期値の長さは全点で 1 です。</p>
+   <p class="small">±1 で1個ずつ比較できます。N ≤ P に保つため、P を N より小さくすると N も減ります。初期値の長さは全点で 1 です。</p>
   </div>
   <div class="atlas dark">
    <figure><strong>一つずつ、最も近い解までの距離</strong><canvas id="starts100" role="img" aria-label="100個の初期値について解までの距離を縦棒で比較"></canvas><figcaption>横軸は出発点の番号。白丸が出発時、色のついた点が今の距離。下端はそれぞれの解です。</figcaption></figure>
-   <figure><strong>重みを増やすとどう変わる？</strong><canvas id="sweep" role="img" aria-label="重みの数と最短距離の二乗平均平方根の実測と理論値"></canvas><figcaption>実線は100点の代表距離、破線は理論値。横軸を一目盛進むと P は2倍です。</figcaption></figure>
+   <figure><strong>重みを増やすとどう変わる？</strong><canvas id="sweep" role="img" aria-label="重みの数と最短距離の二乗平均平方根の実測と理論値"></canvas><figcaption>実線は100点の代表距離、破線は理論値。横軸は対数目盛。円は今の P、実線と破線は代表的な P の値を結んだものです。</figcaption></figure>
   </div>
   <div class="metrics">
    <div><span>出発時の代表距離</span><strong id="rms"></strong></div><div><span>距離 0.25 以内</span><strong id="inRange"></strong></div><div><span>解の自由度 P − N</span><strong id="freeDims"></strong></div>
   </div>
   <div class="padded">
-   <div class="barline"><button class="primary" id="toward">▶ 各自の解へ</button><button id="again">出発点へ</button><label for="travel">移動</label><output id="pct"></output><input type="range" id="travel" min="0" max="100" value="0"></div>
+   <div class="barline"><button id="toward" class="primary">▶ 各自の解へ</button><label class="tempo">速さ<select id="travelSpeed" aria-label="解への移動の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="again">出発点へ</button></div>
+   <div class="dial" id="travelDial"><div class="readout"><label for="travel">解までの移動率</label><output id="pct" for="travel"></output></div>
+    <div class="track"><button id="travelMinus" aria-label="解までの移動率を0.1戻す">−0.1</button><input type="range" id="travel" min="0" max="100" value="0" step="0.1"><button id="travelPlus" aria-label="解までの移動率を0.1進める">＋0.1</button></div></div>
    <div class="row between spaced"><b id="nowDist"></b><span id="nowLoss"></span></div>
    <p class="call note" id="nearInfo"></p>
    <label class="row sub spaced"><input type="checkbox" id="outlier">あえて解から遠い初期値を1つ追加して比べる</label>
    <p id="special" class="small"></p>
-   <p class="small spaced">P のボタンと自動再生は N を4問にそろえます。移動は最短経路の表示です。出発時の3つの数値と右のグラフは動かしません。代表距離は、距離を二乗して平均し、平方根を取った値です。</p>
+   <p class="small spaced">P の三つの見本ボタンは N を4問にそろえます。自動再生では N を固定したまま、今の P から始めます。移動は最短経路の表示です。出発時の3つの数値と右のグラフは動かしません。代表距離は、距離を二乗して平均し、平方根を取った値です。</p>
   </div>
  </div>
  <details open><summary><span class="tag">初級</span>どうして、少し動かすだけで正解に届くの？</summary>
@@ -113,19 +131,20 @@
  <p>この図では、別々の問題への修正が互いに邪魔をしないように入力を選びました。P を4倍にすると、出発点から解までの理論上の代表距離は半分になります。反対に、P と N を同じ倍率で増やしてみるとどうでしょう？</p>
  <p><a href="index.html#sphereLab">前の球面の例</a>とは球の役割が違います。前の球面は正解の集まり。ここで球面に散らしたのは、学習前の出発点です。正解はその近くを通る平らな集合にあります。</p></div></details>
  <details open><summary><span class="tag">上級</span>距離の式と「どんなランダムな初期値」の条件</summary>
- <div class="text"><p>甘利先生の幾何学的な説明を計算しやすくした独自の設定です。P 次のシルベスター型アダマール行列の先頭 N 行を H とします。成分は ±1、HHᵀ = P I。出力は Hθ、正解 y は +1 と −1 を交互に並べたベクトルです。N ≤ P なら行は独立で、厳密解の集合 S は P − N 次元のアフィン部分空間です。</p>
+ <div class="text"><p>甘利先生の幾何学的な説明を計算しやすくした独自の設定です。任意の整数 P で同じ性質を保つため、直交する余弦波を使います。行列 H の第0行はすべて 1、第 i 行は Hᵢⱼ = √2 cos(πi(j+½)/P) です（1 ≤ i &lt; N、0 ≤ j &lt; P）。離散コサイン変換の基底なので HHᵀ = P I。出力は Hθ、正解 y は +1 と −1 を交互に並べたベクトルです。N ≤ P なら行は独立で、厳密解の集合 S は P − N 次元のアフィン部分空間です。</p>
  <div class="eq">S = { θ | Hθ = y }<br>θ* = θ₀ + Hᵀ(y − Hθ₀) / P<br>d² = ‖θ* − θ₀‖² = ‖y − Hθ₀‖² / P</div>
  <p>θ* は初期値 θ₀ から S へ垂線を下ろした足です。出発点のうち、出力に効く N 方向の成分だけを直します。残りはそのまま。移動率 t の点は (1−t)θ₀ + tθ* で、平均二乗誤差は初めの (1−t)² 倍です。</p>
  <p>初期値は独立な標準正規乱数を長さ1に正規化。回転対称性から E[θ₀θ₀ᵀ] = I/P。‖y‖² = N かつ E‖Hθ₀‖² = N なので、<b>√E[d²] = √(2N/P)</b>。例えば N = 4 で P が 4 → 64 → 1,024 なら、1.414 → 0.354 → 0.088 です。</p>
  <p>確率についての主張です。任意の位置での保証ではありません。例えば θ₀ = −Hᵀy/√(PN) を意図的に選ぶと、距離は 1 + √(N/P) です。さらに出力を Hθ/√P に変更すると、同じ初期分布・同じ目標でも E[d²] = N + N/P。重みと出力の尺度、入力の独立性、N と P の比が重要です。</p>
- <p>比較には同じ乱数列の先頭 P 成分を直交基底で正規化して使います。深層ネットでの NTK（ニューラルタンジェントカーネル）は初期値付近の出力の変化を勾配の内積で扱います。この線形例ではヤコビ行列は常に H で線形化が厳密です。一般の非線形ネットではこの近似がどこまで成り立つかが別の問題になります。</p></div></details>
+ <p>比較には同じ乱数列の先頭 P 成分を直交基底で正規化して使います。P が変わると入力行列も変わります。深層ネットでの NTK（ニューラルタンジェントカーネル）は初期値付近の出力の変化を勾配の内積で扱います。この線形例ではヤコビ行列は常に H で線形化が厳密です。一般の非線形ネットではこの近似がどこまで成り立つかが別の問題になります。</p></div></details>
 </section>
 <section id="same">
  <div class="kicker">04 / SAME OUTPUT</div>
  <h2>重みが違うのに、同じ答えになる？</h2>
  <p class="lead">第3節の1番と2番の出発点から求めた最寄りの解を、ここでは解 A と解 B と呼びます。二つの解を混ぜながら、重みの模様と出力を見比べてください。</p>
  <div class="panel interactive">
-  <div class="padded barline"><button id="mixPlay" class="primary">▶ A から B へ</button><button id="pairPreset">P = 64、N = 4 で試す</button><label for="mix">B の割合</label><output id="ratio"></output><input id="mix" type="range" min="0" max="100" value="35"></div>
+  <div class="padded"><div class="barline"><button id="mixPlay" class="primary">▶ B へ進む</button><label class="tempo">速さ<select id="mixSpeed" aria-label="解の混合の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="mixZero">A へ戻す</button><button id="pairPreset">P = 64、N = 4 で試す</button></div><div class="dial" id="mixDial"><div class="readout"><label for="mix">B の割合</label><output id="ratio" for="mix"></output></div>
+    <div class="track"><button id="mixMinus" aria-label="B の割合を0.1戻す">−0.1</button><input type="range" id="mix" min="0" max="100" value="35" step="0.1"><button id="mixPlus" aria-label="B の割合を0.1進める">＋0.1</button></div></div></div>
   <div class="dark atlas">
    <figure><strong id="weightHeader">重みの模様</strong><canvas id="weights" role="img" aria-label="二つの最適解と、その間のモデルの各重み"></canvas><figcaption>左上から横に順に並べた全成分。橙は負、青緑は正。白っぽいほど 0 に近い値です。</figcaption></figure>
    <figure><strong>出力と答えの照合</strong><canvas id="answers" role="img" aria-label="訓練した問題への出力と、訓練に使わない次の入力での出力"></canvas><figcaption>白い輪は訓練の正解。緑は現在の出力。未使用の入力があるときは、その出力を右端に橙で示します。</figcaption></figure>
@@ -138,14 +157,44 @@
  <div class="panel neuron">
   <figure class="dark interactive"><strong>入力 t に対する出力</strong><canvas id="twins" role="img" aria-label="二つのニューロンの出力と、合計の曲線"></canvas>
   <figcaption>青と橙はそれぞれの出力。緑の太線が合計です。</figcaption></figure>
-  <div class="padded"><div class="interactive"><div class="row between"><label for="share">一方の担当分</label><output id="part"></output></div><input id="share" type="range" min="0" max="100" value="25"><p id="formula" class="eq"></p></div>
+  <div class="padded"><div class="interactive"><div class="barline"><button id="splitPlay" class="primary">▶ 分担を変える</button><label class="tempo">速さ<select id="shareSpeed" aria-label="分担の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label></div><div class="dial" id="shareDial"><div class="readout"><label for="share">一方の担当分</label><output id="part" for="share"></output></div>
+    <div class="track"><button id="shareMinus" aria-label="一方の担当分を0.1戻す">−0.1</button><input type="range" id="share" min="0" max="100" value="25" step="0.1"><button id="sharePlus" aria-label="一方の担当分を0.1進める">＋0.1</button></div></div><p id="formula" class="eq"></p></div>
   <p>二つとも同じ信号 g(t) = tanh(2t) を受け取ります。どんな入力でも、合計はいつも g(t) です。</p>
   <p class="small">例　0.25 × g(t) + 0.75 × g(t) = g(t)</p></div>
  </div>
  <details open><summary><span class="tag">上級</span>例題上の一致と関数としての同値</summary><div class="text"><p>上の線形模型では θ<sub>A</sub> − θ<sub>B</sub> が H の零空間に入ります。解の違いは訓練した入力には現れません。新しい入力が H の行空間の外にあると、その違いが出力に現れ得ます。</p><p>下の例では二つのユニットの入力側の重みとバイアスが同じで、出力側の重みの和を固定しています。そのため任意の t について関数が一致します。一般のネットで訓練誤差がともにゼロでも、これだけでは関数の同値や未知データでの正しさを保証できません。</p></div></details>
 </section>
+<section id="ntk">
+ <div class="kicker">05 / NEURAL TANGENT KERNEL</div>
+ <h2>高次元の祝福　小さな動きが集まると？</h2>
+ <p class="lead">入力が 1 のとき、出力を 0 から 0.98 に近づけます。<b>学習を12回で止めたまま、幅を 1 → 4 → 64 → 1,024 に変えて</b>みましょう。一つの重みはどれだけ動くでしょうか。</p>
+ <div class="panel interactive">
+  <div class="padded">
+   <div class="barline" id="ntkSet"><button data-m="1">幅 1</button><button data-m="4">4</button><button data-m="64">64</button><button data-m="1024">1,024</button><button id="playN" class="primary">▶ 学習を再生</button><label class="tempo">速さ<select id="learnSpeed" aria-label="学習の再生速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><button id="zeroN">最初へ</button></div>
+   <div class="col2"><div class="dial" id="widthNDial"><div class="readout"><label for="widthN">幅 m</label><output id="mNum" for="widthN"></output></div>
+    <div class="track"><button id="widthNMinus" aria-label="幅 mを1戻す">−1</button><input type="range" id="widthN" min="1" max="1024" value="1" step="1"><button id="widthNPlus" aria-label="幅 mを1進める">＋1</button></div></div><div class="dial" id="learnDial"><div class="readout"><label for="learn">学習の更新回数</label><output id="epochN" for="learn"></output></div>
+    <div class="track"><button id="learnMinus" aria-label="学習の更新回数を1戻す">−1</button><input type="range" id="learn" min="0" max="60" value="12" step="1"><button id="learnPlus" aria-label="学習の更新回数を1進める">＋1</button></div></div></div>
+  </div>
+  <div class="atlas dark">
+   <figure><strong>今までにどれだけ動いた？</strong><canvas id="movesN" role="img" aria-label="重み1個の変化、重み全体の移動距離、出力の変化を同じ目盛で比較"></canvas><figcaption>青は1個分。白はすべての重みをまとめた移動距離。緑はネットの出力です。目盛は全幅で共通です。</figcaption></figure>
+   <figure><strong>どこまで予測が合う？</strong><canvas id="linesN" role="img" aria-label="実際に学習した出力と初期値での一次近似モデルの学習曲線"></canvas><figcaption>緑は実際に学習した出力。橙の破線は、最初の傾きを使い続けたモデルの出力。薄い線はこの先の計算結果です。</figcaption></figure>
+  </div>
+  <div class="metrics"><div><span>重み1個の移動量</span><strong id="oneN"></strong></div><div><span>実際の出力</span><strong id="outN"></strong></div><div><span>線形近似との差</span><strong id="gapN"></strong></div></div>
+  <div class="padded"><p class="call" id="noteN"></p><p class="small spaced">同じ働きのニューロンを横に m 個並べ、1問だけで比べた教材用のネットです。位置を戻すと、その回数までの勾配降下を再計算します。</p></div>
+ </div>
+ <details open><summary><span class="tag">初級</span>一つひとつは小さく動くのに、なぜ答えは大きく変わる？</summary>
+ <div class="text"><p>幅が100なら、100個の信号を足して10で割るのがこのネットの決め方です。一つの信号が 0.098 増えると、全体では 100 × 0.098 ÷ 10 = 0.98 増えます。全員が少しずつ動けば、答えを大きく変えられます。</p>
+ <p>それぞれの動きが小さいと、曲線のごく短い部分だけを使うので、初めに引いた接線で出力をよく予測できます。幅を1に戻し、緑の線が橙の破線から離れる様子も見てみましょう。</p>
+ <p><b>「高次元の祝福」</b>は、次元が増えることでかえって解きやすくなる現象の呼び名です。第3節では解までの距離が縮まり、ここでは一つずつの負担が小さくなります。白い棒を見ると、全員をまとめた移動距離は小さくなるとは限らないことも分かります。</p></div></details>
+ <details open><summary><span class="tag">上級</span>NTK が一定に近づくことと、平らな谷底の関係</summary>
+ <div class="text"><p>Jacot ら（2018）の NTK（ニューラルタンジェントカーネル）は、出力の重みに対する勾配どうしの内積 K = JJᵀ です。適切な初期化・スケーリングと無限幅極限のもとで、学習中の K が一定になる場合があります。ここでは、その仕組みを追うため、初期値をすべて 0 にした対称な例を使います。論文のランダム初期化とは設定が異なります。</p>
+ <div class="eq">f = Σᵢ tanh(wᵢ) / √m　　L = (f − 0.98)² / 2<br>Δwᵢ = 0.3 (0.98 − f) (1 − tanh²(wᵢ)) / √m<br>K = Σᵢ (1 − tanh²(wᵢ))² / m　　K₀ = 1</div>
+ <p>対称性から wᵢ はすべて同じ w です。青は |w|、白は √m |w|、緑は √m tanh(w)。各更新で全ニューロンが同じ式に従うため、1個分を計算して全体を求められます。橙は初期値で一次近似したモデルを同じ学習率で訓練した出力で、更新 t 回で 0.98 [1 − (1 − 0.3 K₀)ᵗ] です。</p>
+ <p>線形化した模型では、重みの和を固定したまま動ける方向が m − 1 個あり、二乗損失の底は平らです。和を変える方向では放物線になります。凸関数にも局所最小点はあり、そのすべてが大域最小点です。元の非線形損失が全域で凸になるとは言えません。</p>
+ <p>複数の訓練例で二乗損失を使うとき、固定した K が正定値で、離散更新の学習率が適切なら訓練誤差はゼロに向かいます。平坦さだけで未知データへの強さは決まりません。<a href="#same">第4節の「新」</a>で、訓練損失ゼロのまま新しい入力の出力が変わる例を確認できます。</p></div></details>
+</section>
 <section id="sources">
- <div class="kicker">05 / REFERENCES</div>
+ <div class="kicker">06 / REFERENCES</div>
  <h2>講演と論文に戻る</h2>
  <div class="panel padded">
   <h3>参考動画　甘利俊一「人工知能と数理脳科学」</h3>
@@ -162,8 +211,12 @@
  <div class="cit"><div><b>Kawaguchi ほか</b><small>2019 · 幅と深さ</small></div><div><a href="https://doi.org/10.1162/neco_a_01195">Effect of Depth and Width on Local Minima in Deep Learning</a><p>深さや幅と局所最小値の質の関係を研究。すべての構造に共通する個数の境目はありません。</p></div></div>
  <div class="cit"><div><b>Nguyen</b><small>2019 · 谷の連結性</small></div><div><a href="https://proceedings.mlr.press/v97/nguyen19a.html">On Connected Sublevel Sets in Deep Learning</a><p>特定の構造と区分線形活性化関数のもとで、損失が一定以下の領域の連結性を調べています。</p></div></div>
  <div class="cit"><div><b>福水・甘利</b><small>2000 · ユニットの追加</small></div><div><a href="https://doi.org/10.1016/S0893-6080(00)00009-5">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</a><p>隠れユニットを増やすと、もとの解の近くで何が起こるかを扱っています。</p></div></div>
+ <div class="cit"><div><b>Jacot ほか</b><small>2018 · NTK</small></div><div><a href="https://papers.neurips.cc/paper_files/paper/2018/hash/5a4be1fa34e62bb8a6ec6b91d2462f5a-Abstract.html">Neural Tangent Kernel: Convergence and Generalization in Neural Networks</a><p>無限幅極限でのカーネルと学習の収束条件を調べています。</p></div></div>
+ <div class="cit"><div><b>Lee ほか</b><small>2019 · 線形近似</small></div><div><a href="https://proceedings.neurips.cc/paper_files/paper/2019/hash/0d1a9651497a38d8b1c3871c84528bd4-Abstract.html">Wide Neural Networks of Any Depth Evolve as Linear Models Under Gradient Descent</a><p>初期値で一次近似したモデルと幅の広いネットの学習を比べています。</p></div></div>
+ <div class="cit"><div><b>Dinh ほか</b><small>2017 · 汎化</small></div><div><a href="https://proceedings.mlr.press/v70/dinh17b">Sharp Minima Can Generalize For Deep Nets</a><p>同じ関数を表す重みの取り方によって、谷の鋭さが変わることを示しています。</p></div></div>
+ <div class="cit"><div><b>Gorban ほか</b><small>高次元の祝福</small></div><div><a href="https://arxiv.org/abs/1801.03421">Blessing of dimensionality</a><p>高次元の幾何学的性質によって、特定の学習問題が解きやすくなる例を紹介しています。</p></div></div>
  <footer><a href="index.html#real">← 実際のネットで640試行</a><a href="#main">ページ先頭 ↑</a></footer>
 </section>
 </main></div>
-<script src="../../../assets/loss-landscape/amari.js"></script>
+<script src="../../../assets/loss-landscape/amari.js?v=2"></script>
 </body></html>
