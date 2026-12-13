@@ -210,6 +210,12 @@ const errors=[];
   }
   await set('share',80);
   assert.equal(await read('formula'),'0.80 g(t) + 0.20 g(t) = g(t)');
+  await page.click('#splitPlay');
+  await set('share',100);
+  assert(await page.isDisabled('#sharePlus'));
+  assert.match(await read('splitPlay'),/分担を変える/);
+  await set('share',80);
+  assert(await page.isEnabled('#sharePlus'));
   await page.click('#sharePlus');
   assert.equal(await read('formula'),'0.801 g(t) + 0.199 g(t) = g(t)');
   await page.click('#mixMinus');assert.equal(await read('ratio'),'99.9%');

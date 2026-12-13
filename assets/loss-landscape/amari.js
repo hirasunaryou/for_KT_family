@@ -422,7 +422,6 @@ function neuronDraw(){
  s.poly(curve(1),well,4);s.poly(curve(w),main,2.6);s.poly(curve(1-w),rise,2.4,null,1,[6,4]);
  s.label('入力 t',s.W-9,12,ink,12,'right')
 }
-$('share').oninput=neuronDraw;
 // One training example, m identical tanh units, fixed output weights 1/sqrt(m).
 // Symmetric initialization keeps the trainable weights identical at every step.
 function train(m){
