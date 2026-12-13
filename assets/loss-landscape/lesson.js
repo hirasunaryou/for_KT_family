@@ -162,10 +162,10 @@ function selectDim(i){
  d===3?
  ['x = 0.5 での y、z と損失 L','3個 ｜ 回り込む','二つの点が輪でつながる','P と Q を直線で結ぶと山があります。でも z も使って緑の輪に沿うと、一度も上らずに行き来できます。輪の上はどこも大域最適解です。','円周（1次元）','<b>ここで視点を切り替えます。</b>　次の図では、損失が 0 になる重みの組み合わせだけを、三つの座標で描きます。',key(palette.rise,'直線上の損失',true)+key(palette.well,'損失 0 の円周',true)]:
  d===4?
- ['重み y、z、u の空間','4個 ｜ 面を動く','輪が球面に広がる','今度は縦軸も重みです。緑の太い輪が、先ほどの円周です。4個目の重み u を使うと、輪を外れても球面上なら損失はずっと 0 です。','球面（2次元）','<b>球の内側は含みません。</b>　地球の表面を緯度と経度で表せるように、この球面上には二つの自由度があります。',key(palette.well,'球面上のすべてが大域解')]:
+ ['重み y、z、u の空間','4個 ｜ 面を動く','輪が球面に広がる','x = 0.5 なので、残りは y² + z² + u² = 0.75。つまり原点からの距離がいつも √0.75 になる場所です。緑の太い輪は u = 0 の断面です。','球面（2次元）','<b>球の内側は含みません。</b>　地球の表面を緯度と経度で表せるように、この球面上には二つの自由度があります。',key(palette.well,'球面上のすべてが大域解')]:
  ['大域解の三次元断面',(d===1e6?'100万':fmt(d))+'個 ｜ 高次元','最小値は同じ。動ける方向が増える','このモデルでは、二つの条件を保つと損失は 0 です。'+fmt(d)+' 個の重みのうち、最適解の上を動く自由度は '+fmt(d-2)+'。図は y、z、u 以外の追加座標を 0 にした断面です。',fmt(d-2)+'次元の球面','<b>次元が増えても、同じ断面なら同じ絵。</b>　最適解で曲率が正の方向は2本、ゼロの方向は '+fmt(d-2)+' 本です。'+(d>8?' ここで数えているのは互いに直交する固有方向です。':''),key(palette.well,'x = 0.5 で切り出した球面')];
  for(let [id,val] of Object.entries({title,tag,idea,explain:narr,shape,state:d===1?'局所最小点':'鞍点',minloss:d===1?'約 0.1103':'0'}))txt(id,val);
- html('hint',hint);html('keys',legend);$('hero').setAttribute('aria-label',idea+'。'+narr);
+ html('hint',hint+(d>=3?' <a href="#sphereLab">球を輪切りにして確かめる ↓</a>':''));html('keys',legend);$('hero').setAttribute('aria-label',idea+'。'+narr);
  $('hero').style.cursor=d>1?'grab':'auto';hero();
 }
 dims.forEach((d,i)=>{let b=document.createElement('button');b.textContent=d===1e6?'100万':String(d);b.onclick=()=>selectDim(i);b.setAttribute('aria-label',fmt(d)+' 個にする');$('ticks').appendChild(b)});
@@ -245,15 +245,16 @@ function evaluateAt(x,y,mode){
  const free=mode==='free',r=x*x+(free?y*y:0)-1;
  return [r*r+.5*sq(x-.5)+(free?0:y*y),4*x*r+x-.5,free?4*y*r:2*y]
 }
-function descentTrace(x,y,mode,eta,fixed){
+function descentTrace(x,y,mode,eta,fixed,last=nSteps){
  if(fixed)y=0;
  const out=[];
- for(let k=0;k<=nSteps;k++){
+ for(let k=0;k<=last;k++){
   if(!Number.isFinite(x+y)||Math.max(abs(x),abs(y))>limit+1e-12)break;
   const [val,gx,gy]=evaluateAt(x,y,mode);
   out.push({x,y,val});
   if(Math.hypot(gx,fixed?0:gy)<1e-12)continue;
-  x-=eta*gx;if(!fixed)y-=eta*gy
+  const rate=typeof eta==='function'?eta(k):eta;
+  x-=rate*gx;if(!fixed)y-=rate*gy
  }
  return out
 }
@@ -298,7 +299,8 @@ function drawField(){
  }
  label('x',l+size+6,t+size+13,palette.ink,13);label('y',l-10,t+2,palette.ink,13);
  line([l,Y(0)],[l+size,Y(0)],'#f4faff',fixed?2.8:1.1,fixed?1:.77,[5,5]);
- const series=starting().map(p=>descentTrace(...p,landscape,eta,fixed));
+ const rateForStep=tailControls(k,eta);
+ const series=starting().map(p=>descentTrace(...p,landscape,rateForStep,fixed));
  let departed=0,ends=[],same=series.length>1;
  g.save();g.beginPath();g.rect(l,t,size,size);g.clip();
  for(let row of series){
@@ -327,6 +329,7 @@ function drawField(){
  }else if(ends.length){
   const {x,y,val}=ends[0];summary='現在地 ('+x.toFixed(3)+', '+y.toFixed(3)+')　損失 '+val.toFixed(5);
  }else summary='追跡を終了しました。';
+ if(same&&ends.length)summary+='　追跡中の平均損失 '+(ends.reduce((v,p)=>v+p.val,0)/ends.length).toFixed(4);
  if(departed)summary+='　範囲外 '+departed+' 点';
  txt('progress',summary);$('field').setAttribute('aria-label',k+'回更新。'+summary);
  txt('why',fixed?'重み y は 0 に固定中です。36点なら同じ x を持つ点が重なって、6点に見えます。固定を外して、奥行きの効果を比べましょう。':
@@ -381,8 +384,245 @@ $('enlarge').onclick=()=>{
 };
 for(let b of $('starts').children)b.setAttribute('aria-pressed',String(b.dataset.start===origin));
 
-const pySrc="\"\"\"Small reproducible example for the Japanese loss-landscape notes.\npython -m pip install numpy scipy\nOPENBLAS_NUM_THREADS=1 python experiment.py\nOutput: runs.json (all weights, loss, gradient, Hessian eigenvalues and directions).\n\"\"\"\nimport json\nfrom pathlib import Path\nimport numpy as np\nfrom scipy.optimize import minimize\nimport scipy\n\nX = np.linspace(-1,1,13)[:,None]\nY = np.sin(2*np.pi*X) + .32*np.cos(3.5*np.pi*X-.2)\nWIDTHS=[1,2,3,4,6,8,12,16]\nN=20\n\ndef params(p,h):\n    return (p[:h].reshape(1,h), p[h:2*h], p[2*h:2*h+h*h].reshape(h,h),\n            p[2*h+h*h:3*h+h*h], p[3*h+h*h:-1].reshape(h,1), p[-1])\n\ndef initial(seed,h):\n    rng=np.random.default_rng(seed)\n    def w(m,n):\n        return rng.normal(0, np.sqrt(2/(m+n)), size=m*n)\n    return np.r_[w(1,h),rng.normal(0,.1,h),w(h,h),rng.normal(0,.1,h),w(h,1),0.]\n\ndef fg(p,h):\n    w,b,W,B,v,c=params(p,h)\n    s=np.tanh(X@w+b)\n    t=np.tanh(s@W+B)\n    err=t@v+c-Y\n    d=2*err/len(X)\n    dt=(d@v.T)*(1-t*t)\n    ds=(dt@W.T)*(1-s*s)\n    return np.mean(err*err), np.concatenate([(X.T@ds).ravel(),ds.sum(0),(s.T@dt).ravel(),dt.sum(0),\n                                         (t.T@d).ravel(),[d.sum()]])\n\ndef run(seed,h):\n    res=minimize(fg,initial(seed,h),args=(h,),jac=True,method='L-BFGS-B',\n        options=dict(maxiter=1800,gtol=1.e-10,ftol=1.e-15,maxcor=25,maxls=50))\n    p=res.x\n    # Differentiate the analytical gradient by the complex-step method.\n    H=np.empty((len(p),len(p)))\n    for k in range(len(p)):\n        q=p.astype(complex)\n        q[k]+=1.e-20j\n        H[:,k]=fg(q,h)[1].imag/1.e-20\n    assert np.allclose(H,H.T,atol=1.e-9)\n    lam,U=np.linalg.eigh((H+H.T)/2)\n    assert lam[-1]>0\n    flat=np.mean(abs(lam)<=lam[-1]*1.e-6)\n    return dict(h=h,seed=seed,p=len(p),loss=float(res.fun),grad=float(np.max(np.abs(res.jac))),\n                steps=int(res.nit),success=bool(res.success),flat=float(flat),\n                theta=p.tolist(),eig=lam.tolist(),steep=U[:,-1].tolist(),\n                gentle=U[:,np.argmin(abs(lam))].tolist(),second=U[:,-2].tolist())\n\ndef main():\n    print('numpy',np.__version__,'scipy',scipy.__version__,flush=True)\n    data=[]\n    for h in WIDTHS:\n        records=[run(seed,h) for seed in range(N)]\n        data+=records\n        losses=[r['loss'] for r in records]\n        print(h,records[0]['p'],sum(r['success'] for r in records),np.quantile(losses,[0,.5,1]),\n            sum(y<=1e-6 for y in losses),np.median([r['flat'] for r in records]),max(r['grad'] for r in records),flush=True)\n    Path('runs.json').write_text(json.dumps(data,separators=(',',':')))\nif __name__=='__main__':\n    main()\n";
-const data=lossLandscapeRuns;
+// The displayed weight u locates a plane, not a loss level.
+function showSlice(){
+ const h=+$('latitude').value/100,u=R*h,r=R*sqrt(Math.max(0,1-h*h));
+ const bs=brush($('ball')),cs=brush($('circleSlice'));
+ if(!bs||!cs)return;
+ const c=palette;
+ for(const s of [bs,cs]){
+  const {W,H,poly,line,label,dot}=s,cx=W/2,cy=H*.5,a=Math.min(W*.355,H*.386),b=s===bs;
+  const p=(f,w,t)=>[cx+a*f*cos(t),cy+(b?a*(.3*f*sin(t)-sqrt(.91)*w):a*f*sin(t))];
+  const loop=(f,w,first=0,len=2*PI)=>seq(120,t=>p(f,w,first+t*len));
+  dot(cx,cy,a,b?'#0d3944':'#132938',c.muted,1.4);
+  if(b){
+   for(let j=-4;j<=4;j++){
+    let lat=j*.2;
+    poly(loop(sqrt(1-lat*lat),lat),j===0?c.ink:c.main,1,null,j===0?.8:.4,[3,4])
+   }
+   for(let i=1;i<=5;i++){
+    let ang=i*PI/6;poly(seq(100,t=>p(sin(t*PI),cos(t*PI),ang)),c.main,1,null,.3)
+   }
+   const p0=p(0,h,0),yy=p0[1];
+   line([cx,cy-a],[cx,cy+a],c.ink,1,.45,[3,4]);
+   label('u',cx,cy-a-14,c.ink,14);
+   line([cx-a-6,yy],[cx+a+6,yy],c.rise,1.4,.9,[4,4]);
+   poly(loop(r/R,h),null,0,'#27bfa5',.34);
+   poly(loop(r/R,h,PI,PI),c.well,2,null,.76,[5,3]);poly(loop(r/R,h,0,PI),c.well,3.3);
+   dot(cx,yy,3.8,c.rise);
+   label('u = '+u.toFixed(3),cx,H-13,c.rise,13,'center',600);
+  }else{
+   line([cx-a-11,cy],[cx+a+11,cy],c.muted);
+   line([cx,cy-a-7],[cx,cy+a+8],c.muted);
+   label('y',cx+a+18,cy,c.ink);label('z',cx,cy-a-17,c.ink);
+   if(r>0)poly(loop(r/R,0),c.well,3,'#124842');
+   const end=p(r/R,0,-PI*.21);
+   line([cx,cy],end,c.well,2.4);dot(cx,cy,3,c.ink);dot(...end,4,c.well);
+   label('半径 '+r.toFixed(3),cx,H-13,c.well,13,'center',600)
+  }
+ }
+ txt('heightValue',u.toFixed(3));$('latitude').setAttribute('aria-valuetext',u.toFixed(3));
+ const spent=(.75*h*h).toFixed(3),left=(.75-Number(spent)).toFixed(3);
+ txt('spent','u² = '+spent);txt('leftover','y² + z² = '+left);
+ [...$('balance').children].forEach((el,i)=>el.style.width=[25,75*h*h,75*(1-h*h)][i]+'%');
+ for(let b of $('latitudes').children)b.setAttribute('aria-pressed',String(+b.dataset.lat===h*100));
+ txt('budget',abs(h)===1?'u² が残りの 0.75 をすべて使うので、y = z = 0。切り口は1点です。':h===0?'赤道では u² = 0。y と z だけで 0.75 を満たすので、半径は最大の約 0.866 です。':'y² + z² に残るのは約 '+left+'。輪の半径は約 '+r.toFixed(3)+' です。高さを変えたすべての輪を合わせると、球の表面になります。');
+}
+$('latitude').oninput=showSlice;
+for(let b of $('latitudes').children)b.onclick=()=>{$('latitude').value=b.dataset.lat;showSlice()};
+
+// All three runs use precisely the same recurrence as the contour experiment.
+// Step k is the location after k updates. A switch at k changes update k+1.
+function racePaths(hi,lo,k){
+ return [()=>lo,()=>hi,i=>i<k?hi:lo].map(rule=>descentTrace(-1.3,0,'bowl',rule,true,40))
+}
+function lane(i,row,t,rate){
+ const s=brush($('lane'+i));if(!s)return;
+ const {W,H,line,label,dot,poly}=s,c=palette,tone=[c.main,c.rise,c.well][i];
+ const X=x=>14+(W-28)*(x+1.4)/2.8,Y=v=>H-22-v*(H-43)/2.2;
+ line([X(-1.4),Y(0)],[X(1.4),Y(0)],c.grid);
+ label('L',12,12,c.faint,12);label('x',W-12,H-9,c.faint,12);
+ const summit=cos(13*PI/9);
+ line([X(summit),Y(1.36)],[X(summit),Y(0)],c.muted,1,.86,[3,4]);
+ label('山頂',X(summit),Y(1.36)-9,c.faint,11);
+ poly(seq(230,q=>{const x=-1.32+2.64*q;return [X(x),Y(loss(x))]}),c.faint,1.8);
+ for(let [x,name] of [[A,'A'],[B,'B']]){
+  let xx=X(x),yy=Y(loss(x));dot(xx,yy,3,c.well);
+  label(name,xx,yy+15,c.ink,12,'center',600)
+ }
+ const p=row[t],z=row[Math.max(0,t-1)];
+ if(p&&z){
+  if(t>0){
+   line([X(z.x),Y(z.val)],[X(p.x),Y(p.val)],tone,2,.88,[4,3]);dot(X(z.x),Y(z.val),4,c.paper,tone,1.5)
+  }
+  dot(X(p.x),Y(p.val),6,tone,c.ink,1.5);
+  txt('read'+i,'x '+p.x.toFixed(3)+'　損失 '+p.val.toFixed(4));
+ }else txt('read'+i,'表示範囲外');
+ txt('lr'+i,'η '+rate.toFixed(2));
+}
+function redrawRace(){
+ const hi=+$('fastRate').value/100,lo=+$('slowRate').value/100,at=+$('changeAt').value,k=+$('raceTime').value;
+ const paths=racePaths(hi,lo,at);
+ txt('bigVal',hi.toFixed(2));txt('smallVal',lo.toFixed(2));txt('atVal',at+' 回');
+ txt('raceCount',k+' / 40');$('raceBack').disabled=k===0;$('raceNext').disabled=k===40;$('changeHere').disabled=k===40;
+ txt('ruleDesc',at===40?'③ も40回すべて大きいままです。':at===0?'③ は1回目から小さい学習率です。':'③ は '+(at+1)+' 回目から '+lo.toFixed(2)+' に切り替わります。');
+ let rates=[lo,hi,(k===0?at>0:k<=at)?hi:lo];
+ paths.forEach((p,i)=>lane(i,p,k,rates[i]));
+ const first=paths[1][1].x,top=cos(13*PI/9),lB=12*B*B-3;
+ const goal=(path)=>{
+  const p=path[k];if(!p)return '範囲外';
+  const dist=abs(p.x-B);
+  if(dist<.001&&abs(path[k-1].x-B)<.001)return 'B 付近でほぼ停止';
+  if(abs(p.x-A)<.001)return 'A 付近';
+  if(k>=3&&p.x>top&&[0,1,2].every(j=>(path[k-j].x-B)*(path[k-j-1].x-B)<0))return 'B をまたいで往復中';
+  return p.x>top?'B 側':'A 側'
+ };
+ txt('raceNote',k===0?'まず「最初の一歩」で、大きい学習率の点が山頂の右に着くかを確かめましょう。':k===1?
+ '② の着地点は x = '+first.toFixed(3)+'。山頂（約 −0.174）'+(first>top?'を一歩で越えました。':'の手前に残りました。')+' 更新は途中の高さを調べません。':
+ '① '+goal(paths[0])+'　／　② '+goal(paths[1])+'　／　③ '+goal(paths[2])+'。'+(k<=at&&at>0?' ②と③はここまで同じ歩幅です。':''));
+ txt('stability','B の近くでの倍率は、① が '+(1-lo*lB).toFixed(3)+'、② が '+(1-hi*lB).toFixed(3)+'。'+(hi*lB>2?'② では小さなずれが増幅されます。':'② でも B の十分近くならずれは縮みます。'));
+ const s=brush($('raceHistory'),light);if(!s)return;
+ const {X,Y,D,T}=axes(s,[-.6,40.6],[-1.4,1.4],[0,10,20,30,40],[-1,0,1],'重み x',x=>x,y=>y,34,42);
+ s.line([X(0),Y(B)],[X(40),Y(B)],light.muted,1,.6,[4,4]);
+ s.line([X(at),T],[X(at),D],light.well,1.2,.72,[4,4]);
+ s.label('切替',clamp(X(at),74,s.W-30),13,light.well,12);
+ paths.forEach((row,i)=>{
+  let v=[light.main,light.rise,light.well][i];
+  s.poly(row.slice(0,k+1).map((p,j)=>[X(j),Y(p.x)]),v,i===1?2.8:2,null,1,i===2?[4,4]:[]);
+  if(row[k])s.dot(X(k),Y(row[k].x),i===2?3.2:5.2,v,light.paper,1)
+ });
+ s.label('更新回数',s.W/2,s.H-8,light.faint,12);
+}
+function stepControl(slider,button,redraw,delay){
+ let frame=0;
+ const range=$(slider),play=$(button),max=+range.max,title=play.textContent;
+ function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=+range.value===max?'▶ もう一度':title}
+ function move(k){range.value=clamp(k,0,max);stop();redraw()}
+ play.onclick=()=>{
+  if(frame){stop();return}
+  if(+range.value===max)move(0);
+  let last=performance.now();play.textContent='Ⅱ 一時停止';
+  function tick(now){
+   const k=+range.value;
+   if(now-last>delay(k)){range.value=k+1;last=now;redraw()}
+   if(+range.value>=max)stop();else frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ };
+ range.oninput=()=>move(+range.value);
+ return {stop,move}
+}
+const race=stepControl('raceTime','runRace',redrawRace,k=>k<2?880:235);
+$('raceBack').onclick=()=>race.move(+$('raceTime').value-1);
+$('raceNext').onclick=()=>race.move(+$('raceTime').value+1);
+for(let b of $('milestones').querySelectorAll('[data-update]'))b.onclick=()=>race.move(+b.dataset.update);
+$('rateInit').onclick=()=>{$('fastRate').value=30;$('slowRate').value=6;$('changeAt').value=16;race.move(0)};
+for(let id of ['fastRate','slowRate','changeAt'])$(id).oninput=()=>{race.stop();redrawRace()};
+$('changeHere').onclick=()=>{$('changeAt').value=$('raceTime').value;redrawRace()};
+$('sendRates').onclick=()=>{
+ race.stop();landscape='bowl';origin='many';$('lock').checked=false;
+ $('rate').value=$('fastRate').value;$('tailRate').value=$('slowRate').value;
+ $('useTail').checked=true;$('tailStep').value=$('changeAt').value;resetFlow();location.hash='descent'
+};
+function tailControls(k,eta){
+ const enabled=$('useTail').checked,after=+$('tailStep').value,low=+$('tailRate').value/100;
+ $('tailControls').hidden=!enabled;
+ txt('cutValue',after+' 回後');txt('lowValue',low.toFixed(2));
+ $('switchNow').disabled=k>=nSteps||(enabled&&k>=after);
+ txt('nextEta',k===nSteps?'更新終了':'次の学習率 '+(enabled&&k>=after?low:eta).toFixed(2));
+ return enabled?j=>j<after?eta:low:()=>eta
+}
+$('useTail').onchange=$('tailStep').oninput=$('tailRate').oninput=()=>{pauseFlow();drawField()};
+$('switchNow').onclick=()=>{
+ $('useTail').checked=true;$('tailStep').value=$('step').value;drawField()
+};
+
+// Independent observations constrain a suffix of the weight vector.
+// Keep every coordinate during descent; only the two drawings are projections.
+function observeConfig(d,n,repeat){
+ const q=repeat?0:Math.min(n-2,d-1),m=d-q-1;
+ return {d,n,q,m,repeat}
+}
+function simulateWeights({d,m}){
+ let seed=529;
+ const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)+.5)/4294967296;
+ return Array.from({length:36},(_,j)=>{
+  const w=Array.from({length:d},()=>sqrt(-2*Math.log(random()))*cos(2*PI*random()));
+  w[0]=0;
+  const scale=(.28+.14*(j%6))/Math.hypot(...w);
+  for(let i=1;i<d;i++)w[i]*=scale;
+  w[0]=(Math.floor(j/6)-2.5)*.42;
+  const row=[];
+  for(let t=0;t<=150;t++){
+   const x=w[0];let free2=0,observed2=0;
+   for(let i=1;i<d;i++){if(i<=m)free2+=w[i]*w[i];else observed2+=w[i]*w[i]}
+   const delta=x*x+free2+observed2-1;
+   row.push({x,y:w[1],z:d>=3?w[2]:0,val:sq(delta)+.5*sq(x-.5)+2*observed2,
+    success:m?Math.hypot(x-.5,Math.sqrt(free2)-R,Math.sqrt(observed2))<.03:Math.hypot(x-B,Math.sqrt(observed2))<.03,
+    local:m===0&&Math.hypot(x-A,Math.sqrt(observed2))<.03});
+   w[0]-=.08*(4*x*delta+x-.5);
+   for(let i=1;i<d;i++)w[i]-=.32*(delta+(i>m?1:0))*w[i]
+  }
+  return row
+ })
+}
+function projection(s,xy,rows,k,m){
+ if(!s)return;
+ const {W,H,dot,line,label,poly}=s,c=palette,a=Math.min(W-44,H-43)/2.44;
+ const X=v=>W/2+v*a,Y=v=>H/2-v*a,pt=p=>xy?[X(p.x),Y(p.y)]:[X(p.y),Y(p.z)];
+ for(let j of [-1,0,1]){
+  line([X(j),Y(1.17)],[X(j),Y(-1.17)],j===0?c.muted:c.grid);
+  line([X(-1.17),Y(j)],[X(1.17),Y(j)],j===0?c.muted:c.grid);
+  if(j){label(j,X(j),Y(-1.17)+13,c.faint,11);label(j,X(-1.17)-11,Y(j),c.faint,11)}
+ }
+ label(xy?'x':'y',X(1.17)+12,Y(0),c.ink,13);
+ label(xy?'y':'z',X(0),Y(1.17)-11,c.ink,13);
+ const mark=(x,y,color=c.well)=>dot(X(x),Y(y),7,color,c.paper);
+ if(!m){mark(xy?B:0,0);if(xy)mark(A,0,c.rise)}
+ else if(m===1){for(let s of [-R,R]){if(xy)mark(.5,s);else mark(s,0)}}
+ else if(xy)line([X(.5),Y(-R)],[X(.5),Y(R)],c.well,5);
+ else {
+  if(m>=3)dot(X(0),Y(0),R*a,'#13615d88',null);
+  poly(seq(120,t=>[X(R*cos(2*PI*t)),Y(R*sin(2*PI*t))]),c.well,2.2)
+ }
+ for(let row of rows){
+  if(k)poly(row.slice(0,k+1).map(pt),'#b1c7d9',1,null,.45);
+  dot(...pt(row[0]),2.1,c.paper,c.faint,1)
+ }
+ for(let row of rows)dot(...pt(row[k]),3.6,'#ff97ad',c.paper,1.1)
+}
+let simKey='',paths36;
+function renderSim(){
+ const cfg=observeConfig(+$('weightNum').value,+$('sampleNum').value,$('duplicate').checked);
+ const {d,n,q,m,repeat}=cfg,k=+$('simTime').value;
+ if(simKey!==d+':'+m){paths36=simulateWeights(cfg);simKey=d+':'+m}
+ txt('simCount',k+' / 150');txt('showP',d+' 個');txt('showN',n+' 件');
+ for(let b of $('sampleCases').children)b.setAttribute('aria-pressed',String(d===4&&!repeat&&+b.dataset.n===n));
+ const form=['1点 B','2点','円周','球面'][m]||((m-1)+'次元の球面');
+ const hint=d===4?['','u = 0','u = z = 0','u = z = y = 0'][q]:('末尾 '+q+' 個の重みを 0 に近づける');
+ const extra=n-2-q;
+ html('rules','<b>大域解は '+form+'。</b> '+(q?'追加条件は '+hint+'。':'最初の2条件だけです。')+(extra?' 重複 '+extra+' 件はまとめています。':'')+
+  (!m?' 全条件は両立せず、浅い谷 A が残ります。':' 損失 0 のまま動ける自由度は '+(m-1)+' です。'));
+ projection(brush($('sideView')),true,paths36,k,m);
+ projection(brush($('frontView')),false,paths36,k,m);
+ const pts=paths36.map(row=>row[k]),avg=pts.reduce((v,p)=>v+p.val,0)/36;
+ txt('arrivals','大域解の近く '+pts.filter(p=>p.success).length+' / 36 点'+(!m?'　局所解 A の近く '+pts.filter(p=>p.local).length+' / 36 点':'')+'　平均損失 '+(avg<.0001?avg.toExponential(2):avg.toFixed(4))+'（近くの判定は距離 0.03 未満）');
+ txt('shadowNote',m>=3?'正面の緑の円盤は、奥行きを重ねた影です。円盤の内側に見える点も、他の重みまで含めると球面上にあり得ます。':m===2?'正面では円周、横からは縦の線分です。同じ最適解の集まりを、見る方向だけ変えています。':m===1?'残る選択は y の正負だけです。36点は二つの場所に重なっていきます。':'正面で A と B は重なります。横からは、浅い谷 A と深い谷 B に分かれて見えます。');
+}
+const simControl=stepControl('simTime','simStart',renderSim,k=>k<6?230:50);
+$('simZero').onclick=()=>simControl.move(0);$('simEnd').onclick=()=>simControl.move(150);
+for(let id of ['sampleNum','weightNum','duplicate'])$(id).oninput=()=>{simControl.stop();renderSim()};
+for(let b of $('sampleCases').children)b.onclick=()=>{
+ $('weightNum').value=4;$('sampleNum').value=b.dataset.n;$('duplicate').checked=false;simControl.stop();renderSim()
+};
+
+const pySrc="\"\"\"Small reproducible example for the Japanese loss-landscape notes.\npython -m pip install numpy scipy\nOPENBLAS_NUM_THREADS=1 python experiment.py 13\nOutput: runs13.json (all weights, loss, gradient, Hessian eigenvalues and directions).\n\"\"\"\nimport json\nfrom pathlib import Path\nimport numpy as np\nfrom scipy.optimize import minimize\nimport scipy\n\nimport sys\nn_points=int(sys.argv[1]) if len(sys.argv)>1 else 13\nif n_points not in (7,13,25,49):\n    raise ValueError('Choose 7, 13, 25 or 49 points')\nX = np.linspace(-1,1,n_points)[:,None]\nY = np.sin(2*np.pi*X) + .32*np.cos(3.5*np.pi*X-.2)\nWIDTHS=[1,2,3,4,6,8,12,16]\nN=20\n\ndef params(p,h):\n    return (p[:h].reshape(1,h), p[h:2*h], p[2*h:2*h+h*h].reshape(h,h),\n            p[2*h+h*h:3*h+h*h], p[3*h+h*h:-1].reshape(h,1), p[-1])\n\ndef initial(seed,h):\n    rng=np.random.default_rng(seed)\n    def w(m,n):\n        return rng.normal(0, np.sqrt(2/(m+n)), size=m*n)\n    return np.r_[w(1,h),rng.normal(0,.1,h),w(h,h),rng.normal(0,.1,h),w(h,1),0.]\n\ndef fg(p,h):\n    w,b,W,B,v,c=params(p,h)\n    s=np.tanh(X@w+b)\n    t=np.tanh(s@W+B)\n    err=t@v+c-Y\n    d=2*err/len(X)\n    dt=(d@v.T)*(1-t*t)\n    ds=(dt@W.T)*(1-s*s)\n    return np.mean(err*err), np.concatenate([(X.T@ds).ravel(),ds.sum(0),(s.T@dt).ravel(),dt.sum(0),\n                                         (t.T@d).ravel(),[d.sum()]])\n\ndef run(seed,h):\n    res=minimize(fg,initial(seed,h),args=(h,),jac=True,method='L-BFGS-B',\n        options=dict(maxiter=1800,gtol=1.e-10,ftol=1.e-15,maxcor=25,maxls=50))\n    p=res.x\n    # Differentiate the analytical gradient by the complex-step method.\n    H=np.empty((len(p),len(p)))\n    for k in range(len(p)):\n        q=p.astype(complex)\n        q[k]+=1.e-20j\n        H[:,k]=fg(q,h)[1].imag/1.e-20\n    assert np.allclose(H,H.T,atol=1.e-9)\n    lam,U=np.linalg.eigh((H+H.T)/2)\n    assert lam[-1]>0\n    flat=np.mean(abs(lam)<=lam[-1]*1.e-6)\n    return dict(h=h,seed=seed,p=len(p),loss=float(res.fun),grad=float(np.max(np.abs(res.jac))),\n                steps=int(res.nit),success=bool(res.success),flat=float(flat),\n                theta=p.tolist(),eig=lam.tolist(),steep=U[:,-1].tolist(),\n                gentle=U[:,np.argmin(abs(lam))].tolist(),second=U[:,-2].tolist())\n\ndef main():\n    print('numpy',np.__version__,'scipy',scipy.__version__,flush=True)\n    data=[]\n    for h in WIDTHS:\n        records=[run(seed,h) for seed in range(N)]\n        data+=records\n        losses=[r['loss'] for r in records]\n        print(h,records[0]['p'],sum(r['success'] for r in records),np.quantile(losses,[0,.5,1]),\n            sum(y<=1e-6 for y in losses),np.median([r['flat'] for r in records]),max(r['grad'] for r in records),flush=True)\n    Path(f'runs{n_points}.json').write_text(json.dumps(data,separators=(',',':')))\nif __name__=='__main__':\n    main()\n";
+const runGroups={7:lossLandscapeRuns7,13:lossLandscapeRuns,25:lossLandscapeRuns25,49:lossLandscapeRuns49};
+let sampleCount=13,data=runGroups[13],train=seq(12,t=>2*t-1);
+for(let b of $('trainSizes').children)b.onclick=()=>{
+ sampleCount=+b.dataset.size;data=runGroups[sampleCount];train=seq(sampleCount-1,t=>2*t-1);
+ aggregate();network()
+};
 const widths=[1,2,3,4,6,8,12,16],meanMiddle=a=>{let b=a.slice().sort((x,y)=>x-y);return (b[9]+b[10])/2};
 const sci=x=>x.toExponential(2).replace('e-','e−');
 function predict(p,h,x){
@@ -390,10 +630,12 @@ function predict(p,h,x){
  for(let j=0;j<h;j++){let z=p[2*h+h*h+j];for(let k=0;k<h;k++)z+=p[2*h+k*h+j]*a[k];v+=p[3*h+h*h+j]*Math.tanh(z)}
  return v
 }
-const target=x=>sin(2*PI*x)+.32*cos(3.5*PI*x-.2),train=seq(12,t=>2*t-1),testloss=(p,h)=>train.reduce((n,x)=>n+sq(predict(p,h,x)-target(x)),0)/13;
+const target=x=>sin(2*PI*x)+.32*cos(3.5*PI*x-.2),testloss=(p,h)=>train.reduce((n,x)=>n+sq(predict(p,h,x)-target(x)),0)/train.length;
 function status(r){return r.success?'最適化ソフトの終了基準を満たしました':r.steps===1800?'反復上限に達しました':'最適化が異常終了しました'}
 for(let i=0;i<20;i++)$('seed').add(new Option('seed '+i,i));
 function aggregate(){
+ for(let b of $('trainSizes').children)b.setAttribute('aria-pressed',String(+b.dataset.size===sampleCount));
+ txt('trainCaption','訓練データ'+sampleCount+'点');
  let st='';for(let h of widths){let a=data.filter(r=>r.h===h);
   st+='<tr>'+[h,a[0].p,sci(meanMiddle(a.map(r=>r.loss))),a.filter(r=>r.loss<=1e-6).length+' / 20',a.filter(r=>r.steps===1800).length+' / 20',(100*meanMiddle(a.map(r=>r.flat))).toFixed(1)+'%'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }html('tbody',st)
@@ -402,7 +644,7 @@ let hover=[];
 function dots(r){
  let s=brush($('nnDots'),light);if(!s)return;
  let {W,H,g,col:c,dot,label,line}=s,m=W<520;
- let {X,Y,M,D,L,T}=axes(s,[-.5,7.5],[-19,1],[0,1,2,3,4,5,6,7],[0,-3,-6,-9,-12,-15,-18],'訓練 MSE',k=>String(widths[k]),k=>k?'1e'+k:'1',m?42:52,47);
+ let {X,Y,M,D,L,T}=axes(s,[-.5,7.5],[-24,1],[0,1,2,3,4,5,6,7],[0,-3,-6,-9,-12,-15,-18,-21,-24],'訓練 MSE',k=>String(widths[k]),k=>k?'1e'+k:'1',m?42:52,47);
  let w=(M-L)/8;g.fillStyle='#eaf4f0';g.fillRect(X(+$('width').value)-w*.46,T,w*.92,D-T);
  line([L,Y(-6)],[M,Y(-6)],c.well,1.6,.85,[6,5]);
  label('隠れ層の幅 h',W/2,H-7,c.faint,12);
@@ -419,10 +661,18 @@ $('nnDots').onclick=e=>{let rect=$('nnDots').getBoundingClientRect(),x=e.clientX
  if(f(k)>28*28)return;$('width').value=widths.indexOf(k.a.h);$('seed').value=k.a.seed;network()};
 function network(){
  const id=+$('width').value*20+Number($('seed').value),r=data[id],h=r.h;
+ const results=Object.keys(runGroups).map(n=>{
+  const count=runGroups[n].filter(a=>a.h===h&&a.loss<=1e-6).length;
+  const result=n+'点で '+count+'回';
+  return +n===sampleCount?'<b>'+result+'</b>':result
+ });
+ const capped=data.filter(a=>a.h===h&&a.steps===1800).length;
+ html('fitSummary','幅 '+h+' で訓練 MSE が 10⁻⁶ 以下になった回数（各20回）<br>'+results.join('　／　')+'。<br>選択中の '+sampleCount+'点では '+capped+'回が反復上限に達しました。');
  txt('wout',h+'（'+r.p+'個）');$('width').setAttribute('aria-valuetext',h+' ユニット、'+r.p+' パラメータ');
  dots(r);let f=brush($('dataFit'),light),s=brush($('valley'),light);if(!f||!s)return;
  let p=seq(260,t=>[2*t-1,predict(r.theta,h,t*2-1)]),lim=Math.max(1.55,...p.map(a=>abs(a[1])*1.07)),step=Math.max(1,Math.floor(lim*.82));
  let a=axes(f,[-1.04,1.04],[-lim,lim],[-1,-.5,0,.5,1],[-step,0,step],'出力',x=>x,y=>y,35,43);
+ f.poly(p.map(([x])=>[a.X(x),a.Y(target(x))]),light.well,2,null,1,[5,4]);
  f.poly(p.map(([x,y])=>[a.X(x),a.Y(y)]),light.main,2.7);
  train.forEach(x=>f.dot(a.X(x),a.Y(target(x)),4.3,light.ink,'#fff',1.3));
  f.label('入力 t',f.W/2,f.H-7,light.faint,12);
@@ -432,13 +682,15 @@ function network(){
  s.poly(steep.map(([x,y])=>[b.X(x),b.Y(y)]),light.rise,2.7);
  s.poly(gentle.map(([x,y])=>[b.X(x),b.Y(y)]),light.well,2.8,null,1,[6,4]);
  s.dot(b.X(0),b.Y(steep[48][1]),4.4,light.ink);s.label('学習終了点からの移動量',s.W/2,s.H-7,light.faint,12);
- html('rDesc','<b>幅 '+h+'・seed '+r.seed+'</b>　訓練 MSE は <b>'+sci(r.loss)+'</b>。'+fmt(r.steps)+' 反復で'+status(r)+'。<br>曲率がほぼ 0 の方向は、'+r.p+' 方向のうち <b>'+Math.round(r.p*r.flat)+' 方向</b>（'+(100*r.flat).toFixed(1)+'%）。勾配の絶対値の最大は '+sci(r.grad)+' です。');
+ let checkMSE=0;
+ for(let i=0;i<96;i++){const x=(i+.5)/48-1;checkMSE+=sq(predict(r.theta,h,x)-target(x))/96}
+ html('rDesc','<b>幅 '+h+'・seed '+r.seed+'・訓練 '+sampleCount+'点</b>　訓練 MSE は <b>'+sci(r.loss)+'</b>、確認用96点の MSE は <b>'+sci(checkMSE)+'</b>。'+fmt(r.steps)+' 反復で'+status(r)+'。<br>曲率がほぼ 0 の方向は、'+r.p+' 方向のうち <b>'+Math.round(r.p*r.flat)+' 方向</b>（'+(100*r.flat).toFixed(1)+'%）。勾配の絶対値の最大は '+sci(r.grad)+' です。');
 }
 $('width').oninput=$('seed').onchange=network;
 function save(name,text,mime){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('py').onclick=()=>save('experiment.py',pySrc,'text/plain;charset=utf-8');
-$('csv').onclick=()=>save('runs.csv',['width,seed,n_params,train_mse,grad_inf,iterations,solver_success,near_zero_fraction,lambda_min,lambda_max',...data.map(r=>[r.h,r.seed,r.p,r.loss,r.grad,r.steps,r.success,r.flat,r.eig[0],r.eig[r.eig.length-1]].join(','))].join(String.fromCharCode(10)),'text/csv;charset=utf-8');
-function all(){hero();drawField();slices();routes();network()}
+$('csv').onclick=()=>save('runs'+sampleCount+'.csv',['train_points,width,seed,n_params,train_mse,grad_inf,iterations,solver_success,near_zero_fraction,lambda_min,lambda_max',...data.map(r=>[sampleCount,r.h,r.seed,r.p,r.loss,r.grad,r.steps,r.success,r.flat,r.eig[0],r.eig[r.eig.length-1]].join(','))].join(String.fromCharCode(10)),'text/csv;charset=utf-8');
+function all(){hero();drawField();slices();routes();network();showSlice();redrawRace();renderSim()}
 // The source is expanded so that a no-script printout is complete.
 const notes=Array.from(document.querySelectorAll('main details'));
 if(!window.matchMedia || !window.matchMedia('print').matches)notes.forEach(el=>el.open=false);
@@ -446,9 +698,9 @@ let noteState=null;
 window.addEventListener('beforeprint',()=>{
  if(noteState===null)noteState=notes.map(el=>el.open);
  notes.forEach(el=>el.open=true);
- pauseFlow();halt();
+ pauseFlow();halt();race.stop();simControl.stop();
  txt('print-flow',(landscape==='free'?'奥にも下れる':'浅い谷が残る')+
-   ($('lock').checked?'・y 固定':'')+'　学習率 '+$('eta').textContent+'　'+$('steps').textContent+' 回　'+$('progress').textContent);
+   ($('lock').checked?'・y 固定':'')+'　学習率 '+$('eta').textContent+($('useTail').checked?' → '+$('lowValue').textContent+'（'+$('cutValue').textContent+'）':'')+'　'+$('steps').textContent+' 回　'+$('progress').textContent);
 });
 window.addEventListener('afterprint',()=>{
  if(noteState!==null)notes.forEach((el,i)=>el.open=noteState[i]);

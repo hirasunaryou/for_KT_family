@@ -59,6 +59,75 @@ const errors=[];
   assert.match(await read('rDesc'),/幅 16・seed 19/);
   assert.match(await read('rDesc'),/321 方向/);
   assert.equal(await page.locator('#tbody tr').count(),8);
+  await page.click('[data-lat="100"]');
+  assert.match(await read('budget'),/1点/);
+  assert.match(await read('leftover'),/0\.000/);
+  await set('latitude',-100);
+  assert.match(await read('budget'),/1点/);
+  await page.click('[data-lat="0"]');
+  assert.match(await read('budget'),/0\.866/);
+  await page.click('[data-update="1"]');
+  assert.match(await read('read1'),/0\.316/);
+  assert.equal(await read('read1'),await read('read2'));
+  await page.click('[data-update="40"]');
+  assert.match(await read('read0'),/-0\.766/);
+  assert.match(await read('read1'),/0\.713/);
+  assert.match(await read('read2'),/0\.940/);
+  assert.match(await read('raceNote'),/往復中/);
+  for(const name of ['rates','samples','sphereLab']){
+   await page.click('aside a[href="#'+name+'"]');
+   await snap(name);
+  }
+  await page.click('[data-update="12"]');
+  await page.click('#changeHere');
+  assert.equal(await page.inputValue('#changeAt'),'12');
+  assert.equal(await read('read1'),await read('read2'));
+  await page.click('#raceNext');
+  assert.notEqual(await read('read1'),await read('read2'));
+  await page.click('#rateInit');
+  await page.click('#runRace');
+  await page.waitForFunction(()=>Number(document.querySelector('#raceTime').value)>0);
+  await page.click('#runRace');
+  await page.click('#sendRates');
+  assert.equal(await page.inputValue('#rate'),'30');
+  assert.equal(await page.inputValue('#tailStep'),'16');
+  assert(await page.isChecked('#useTail'));
+  await set('step',15);
+  assert.match(await read('nextEta'),/0\.30/);
+  await page.click('#forward');
+  assert.match(await read('nextEta'),/0\.06/);
+  await page.uncheck('#useTail');
+  await set('step',20);const beforeSwitch=await read('progress');
+  await page.click('#switchNow');
+  assert.equal(await read('progress'),beforeSwitch);
+  assert.equal(await page.inputValue('#tailStep'),'20');
+  await set('step',150);assert(!/範囲外/.test(await read('progress')));
+  for(const [n,form] of [[2,'球面'],[3,'円周'],[4,'2点'],[5,'1点 B']]){
+   await page.click('#sampleCases [data-n="'+n+'"]');
+   assert((await read('rules')).includes(form))
+  }
+  assert.match(await read('arrivals'),/22 \/ 36 点.*14 \/ 36 点/);
+  await page.check('#duplicate');
+  assert.match(await read('rules'),/球面/);
+  await page.uncheck('#duplicate');
+  await set('weightNum',64);await set('sampleNum',2);
+  assert.match(await read('rules'),/62次元/);
+  await page.click('#simZero');await page.click('#simStart');
+  await page.waitForFunction(()=>Number(document.querySelector('#simTime').value)>1);
+  await page.click('#simStart');await page.click('#simEnd');
+  assert.match(await read('arrivals'),/36 \/ 36/);
+  for(const n of [7,25,49,13]){
+   await page.click('#trainSizes [data-size="'+n+'"]');
+   const desc=await read('rDesc');
+   assert(desc.includes('幅 16・seed 19・訓練 '+n+'点'));
+   assert(desc.includes('確認用96点'));
+   assert.equal(await page.locator('#tbody tr').count(),8);
+  }
+  await page.setViewportSize({width:390,height:844});
+  for(const name of ['rates','samples']){
+   await page.locator('#'+name).screenshot({path:path.join(root,'test-results','landscape-'+name+'-mobile.png')})
+  }
+  await page.setViewportSize({width:1366,height:900});
   assert.deepEqual(errors,[]);
   const openCount=()=>page.locator('main details[open]').count();
   assert.equal(await openCount(),0);

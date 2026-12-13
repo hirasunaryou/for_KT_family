@@ -1,28 +1,29 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>パラメータを増やすと、谷底はどう変わる？ | 家族のまなび帳</title>
-<meta name="description" content="機械学習トピックス第2回。36個の点を等高線で動かし、局所解・鞍点・大域解のつながりを調べます。">
+<meta name="description" content="機械学習トピックス第2回。学習率を途中で変えて、山を越えて谷底に落ち着くまでを比べます。パラメータ数とデータ数の影響も調べます。">
  <link rel="icon" href="../../../assets/icon.svg">
  <link rel="stylesheet" href="../../../assets/family/navigation.css">
- <link rel="stylesheet" href="../../../assets/loss-landscape/lesson.css"></head>
+ <link rel="stylesheet" href="../../../assets/loss-landscape/lesson.css?v=2"></head>
 <body class="has-site-navigation"><a class="skip" href="#main">本文へスキップ</a>
 <nav class="site-return-nav" aria-label="サイト内の移動"><a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="#main">ページ先頭</a></nav>
-<noscript><style>.controls,.flow-side,.rangeline,.dark,.chart,.words,#mp,#rDesc,#hint,#pathDesc,.legend,#sliceDesc,.toggles,#py,#csv{display:none!important}.col2,.split,.flow-grid{display:block}</style>
+<noscript><style>.controls,.flow-side,.rangeline,.dark,.chart,.words,#mp,#rDesc,#hint,#pathDesc,.legend,#sliceDesc,.toggles,#py,#csv,#samples .panel,#sphereLab .panel .padded:last-child,#rates .panel{display:none!important}.col2,.split,.flow-grid{display:block}</style>
 <p class="call">1個の重みでは A は浅い谷、B は最深の谷です。2個になると両方とも鞍点になり、最適解は2点に変わります。3個なら円周、4個なら球面のどこでも最適です。この例の数式と学習実験の結果は各節で読めます。図を操作するには JavaScript を有効にしてください。</p></noscript>
 <div class="shell">
 <aside>
  <div class="brand"><svg viewBox="0 0 40 42" aria-hidden="true" fill="none" stroke-width="2"><g stroke="#007462"><path d="M3 12Q9 27 17 14T36 9"/><path d="M3 18Q9 33 17 20T36 15"/><path d="M3 24Q9 39 17 26T36 21"/></g><circle cx="12" cy="18" r="3.4" fill="#f39951"/></svg><span>家族のまなび帳<br>機械学習 02</span></div>
  <nav aria-label="この教材の目次">
-  <a class="active" href="#land"><b>01</b>谷底の変化</a><a href="#descent"><b>02</b>勾配降下法</a><a href="#slice"><b>03</b>鞍点の正体</a><a href="#path"><b>04</b>解を結ぶ道</a><a href="#real"><b>05</b>実際の学習</a><a href="#papers"><b>06</b>論文と限界</a>
+  <a class="active" href="#land"><b>01</b>谷底の変化</a><a href="#sphereLab"><b>01B</b>球の輪切り</a><a href="#descent"><b>02</b>勾配降下法</a><a href="#rates"><b>02B</b>学習率の切替</a><a href="#samples"><b>02C</b>重みとデータ</a><a href="#slice"><b>03</b>鞍点の正体</a><a href="#path"><b>04</b>解を結ぶ道</a><a href="#real"><b>05</b>実際の学習</a><a href="#papers"><b>06</b>論文と限界</a>
  </nav>
- <div class="sidefoot"><b>図の読み方</b>損失は低いほど、訓練データに合っています。<br><br>最初の4節は同じ数式を使う思考実験です。第5節で小さなネットの学習結果と比べます。</div>
+ <div class="sidefoot"><b>図の読み方</b>損失は低いほど、訓練データに合っています。<br><br>第1〜4節は式を決めて試す模型です。第5節では実際に小さなネットを学習させた結果を見ます。</div>
 </aside>
 <main id="main">
 <div class="crumb"><a href="../../../index.html">ホーム</a> / <a href="../../index.html">勉強</a> / <a href="../index.html">機械学習</a> / 局所解と鞍点</div>
 <section id="land">
  <div class="kicker">01 / LOSS LANDSCAPE</div>
  <h1>パラメータを増やすと、谷底はどう変わる？</h1>
- <p class="lead">横に動けば上り坂。では、奥にも動けたら？　まずは浅い谷の底 <b>A</b> に注目して、動かせるパラメータを1個ずつ増やしてみましょう。 <a class="link" href="#descent">等高線で36点を動かす ↓</a></p>
+ <p class="lead">横に動けば上り坂。では、奥にも動けたら？　まずは浅い谷の底 <b>A</b> に注目して、動かせるパラメータを1個ずつ増やしてみましょう。</p>
+ <div class="chapters"><a href="#sphereLab">なぜ球面？ ↓</a><a href="#descent">36点の等高線 ↓</a><a href="#rates">学習率の3通りを再生 ↓</a><a href="#samples">重みとデータを増やす ↓</a><a href="#real">ネットの実測結果 ↓</a></div>
  <div class="panel">
   <div class="controls">
    <label for="count" class="sub">パラメータ数 <span id="nText" class="val">1</span> 個</label>
@@ -53,6 +54,38 @@
   </div>
  </details>
 </section>
+<section id="sphereLab">
+ <div class="kicker">01 B / SPHERE</div>
+ <h2>どうして球面が出てきたの？</h2>
+ <p class="lead"><b>重みが多いと必ず球面になる、という法則はありません。</b> 最初の例では「重みの二乗の合計が 1」「最初の重み x が 0.5」の両方を満たすと、損失がゼロになるようにしました。</p>
+ <div class="panel">
+  <div class="padded">
+   <h3>1 から x² を引くと、残りは 0.75</h3>
+   <p class="sub">x² = 0.5² = 0.25。残りの 0.75 を、ほかの重みの二乗でちょうど埋めます。</p>
+   <div class="dimsteps spaced">
+    <div><b>重み2個　｜　2点</b><span>y² = 0.75</span>y は約 +0.866 か −0.866。</div>
+    <div><b>重み3個　｜　円周</b><span>y² + z² = 0.75</span>原点からの距離が同じ点を平面で集めると、円周になります。</div>
+    <div><b>重み4個　｜　球面</b><span>y² + z² + u² = 0.75</span>空間で同じ距離の点を集めると、ボールの表面になります。</div>
+   </div>
+  </div>
+  <div class="dark ballrow">
+   <figure><strong>球面を高さ u で輪切りにする</strong><canvas id="ball" role="img" aria-label="球面に現れる断面の輪"></canvas></figure>
+   <figure><strong>切り口を真上から見る</strong><canvas id="circleSlice" role="img" aria-label="切り口の半径"></canvas></figure>
+  </div>
+  <div class="padded">
+   <div class="rangeline"><label for="latitude">高さ u</label><output id="heightValue"></output><input type="range" min="-100" max="100" step="1" value="58" id="latitude">
+    <div class="toggles" id="latitudes"><button data-lat="0">赤道</button><button data-lat="80">上の方</button><button data-lat="100">北極</button></div>
+   </div>
+   <div id="balance" class="balance spaced" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="legend spaced"><span class="key" style="--key:#426ab5">x² = 0.250</span><span class="key" style="--key:#ce7829" id="spent"></span><span class="key" style="--key:#00836b" id="leftover"></span></div>
+   <p class="call note" id="budget" aria-live="polite"></p>
+  </div>
+ </div>
+ <p class="small spaced">上の二つは重みの座標を描いています。高さ u も重みで、損失の高さとは違います。元の緑の円周は u = 0 の赤道です。球の中心では y = z = u = 0 なので損失は 0.75² = 0.5625、球面でだけ 0 です。</p>
+ <details open><summary><span class="tag">上級</span>球面以外の形になる例と、次元の数え方</summary>
+  <div class="text"><p>このモデルで球面が出る理由は、y、z、u がどれも同じ係数で二乗され、回転しても二乗和が変わらないことです。例えば y² + z² + 4u² = 0.75 なら、u 方向に半分の厚さの楕円体の表面になります。線形条件だけなら平面になる場合もあります。</p>
+  <p>4個の変数のうち x は固定され、残り3個には距離の条件が1個あります。球面上の位置は緯度・経度のような二つの値で指定できます。一般に滑らかな独立条件が m 個なら、正則な解の付近では D − m 次元。形が球面かどうかは、条件式そのものが決めます。</p></div></details>
+</section>
 <section id="descent">
  <div class="kicker">02 / GRADIENT DESCENT</div>
  <h2>みんな、同じ谷に下りる？</h2>
@@ -66,7 +99,14 @@
     <figcaption>小さな白い輪が出発点、赤紫の点が現在地です。地図をクリックすると、そこから1点だけを追えます。</figcaption></figure>
    <div class="flow-side">
     <div><h3>どこから始める？</h3><div class="toggles spaced" id="starts"><button data-start="many">36点</button><button data-start="a">A ぴったり</button><button data-start="near">A から少しずらす</button></div></div>
-    <div><label for="rate" class="row between">学習率 η <output id="eta" class="val">0.08</output></label><input id="rate" type="range" min="1" max="30" step="1" value="8"><div class="sub">小さいと慎重に進み、大きすぎると谷を飛び越えることがあります。</div></div>
+    <div><label for="rate" class="row between">学習率 η <output id="eta" class="val">0.08</output></label><input id="rate" type="range" min="1" max="30" step="1" value="8"><div class="sub">この値を変えると、最初からやり直します。</div></div>
+    <div id="tailBox">
+     <div class="row between"><label class="row sub"><input type="checkbox" id="useTail">途中で変更</label><button id="switchNow">次の一歩から変更</button></div>
+     <div id="tailControls" hidden>
+      <label for="tailStep">切替時点 <output id="cutValue"></output><input type="range" min="0" max="150" value="30" id="tailStep"></label>
+      <label for="tailRate">後半の学習率 <output id="lowValue"></output><input type="range" id="tailRate" min="1" max="30" value="6"></label>
+     </div><div class="small" id="nextEta"></div>
+    </div>
     <div><div class="row between"><label for="step">更新回数</label><output id="steps" class="val"></output></div><input id="step" type="range" min="0" max="150" step="1" value="15">
     <div class="toggles spaced"><button id="go" class="primary">▶ 再生</button><button id="back" aria-label="1回戻る">−1</button><button id="forward" aria-label="1回進む">＋1</button><button id="rewind">最初へ</button></div></div>
     <div class="small" id="progress"></div>
@@ -76,6 +116,8 @@
   </div>
   <p class="print-note" id="print-flow"></p><div class="call" id="why"></div>
  </div>
+ <p class="spaced">「浅い谷が残る」で学習率を 0.30 にし、再生してみましょう。点が往復し始めたら「次の一歩から変更」を押すと、後半の学習率（初期値 0.06）に切り替わります。切替時点や後半の値を調整すると、その設定で現在の回数まで再計算します。</p>
+ <div class="chapters"><a href="#rates">同じ1点で学習率を比べる ↓</a><a href="#samples">36点で重みとデータを増やす ↓</a></div>
  <p class="small spaced">表示範囲は各軸 −1.4 〜 1.4。範囲を出た点はその時点で追跡を止めます。色は2種類の地形で共通です。高い損失は黄色にまとめています。再生中も更新回数を動かして戻れます。</p>
  <details open><summary><span class="tag">初級</span>赤紫の点は、どうやって次の場所を決めている？</summary><div class="text"><p>勾配は、いまの場所から最も急に上る方向を向く矢印です。勾配降下法では、矢印の反対向きに、矢印の長さと学習率を掛けたぶんだけ動きます。学習率 0.08 で勾配の長さが 2 なら、1回の移動距離は 0.16 です。</p><p>「A ぴったり」から始めた場合は矢印の長さが 0 です。「奥にも下れる」を選んで「A から少しずらす」と、同じ A のすぐ近くからでも移動を始めます。</p></div></details>
  <details open><summary><span class="tag">上級</span>更新式と、地形を替えても変わらない条件</summary><div class="text">
@@ -83,6 +125,76 @@
  <p>「奥にも下れる」は第1節の L₂(x,y)、「浅い谷が残る」は L₁(x) + y² です。y = 0 の断面も、x 軸上の点 A、B も共通です。A の y 方向の曲率が −1.653 から +2 に変わります。y を固定した場合は、x だけを更新します。</p>
  <p>36点は x、y それぞれ6個の座標の組み合わせです。y 固定時は各点を x 軸に移すため、6組の点に重なります。計算では勾配の長さが 10⁻¹² 未満ならその位置で停止します。等高線は損失の刻みを低い位置ほど細かくしています。</p>
  </div></details>
+</section>
+<section id="rates">
+ <div class="kicker">02 B / LEARNING RATE</div>
+ <h2>山を越えたあと、どうやって止まる？</h2>
+ <p class="lead">三つとも同じ坂の途中、x = −1.30 からスタート。<b>どれが深い谷 B に落ち着くでしょうか。</b> 前の地図で y を 0 に固定し、横から眺めます。丸が現在地、細い線が直前の一歩です。</p>
+ <div class="panel">
+  <div class="padded">
+   <div class="toggles quick" id="milestones"><button data-update="0">出発</button><button data-update="1">最初の一歩</button><button data-update="12">往復を見る</button><button data-update="40">40回後</button><button id="rateInit">設定を戻す</button></div>
+   <div class="rangeline spaced"><button class="primary" id="runRace">▶ 同時再生</button><button id="raceBack" aria-label="比較を1回戻す">−1</button><button id="raceNext" aria-label="比較を1回進む">＋1</button><label for="raceTime">更新</label><output id="raceCount"></output><input id="raceTime" type="range" min="0" max="40" value="0"></div>
+  </div>
+  <div class="trackrow dark">
+   <figure><strong>① 小さく固定</strong><span id="lr0"></span><canvas role="img" id="lane0" aria-label="小さな学習率での位置"></canvas><figcaption id="read0"></figcaption></figure>
+   <figure><strong>② 大きく固定</strong><span id="lr1"></span><canvas role="img" id="lane1" aria-label="大きな学習率での位置"></canvas><figcaption id="read1"></figcaption></figure>
+   <figure><strong>③ 途中で下げる</strong><span id="lr2"></span><canvas role="img" id="lane2" aria-label="学習率を途中で下げたときの位置"></canvas><figcaption id="read2"></figcaption></figure>
+  </div>
+  <div class="padded">
+   <div class="param-row">
+    <label for="fastRate">大きい学習率 <output id="bigVal"></output><input type="range" id="fastRate" min="12" max="30" value="30"></label>
+    <label for="slowRate">小さい学習率 <output id="smallVal"></output><input type="range" id="slowRate" min="1" max="11" value="6"></label>
+    <label for="changeAt">大きいまま進む回数 <output id="atVal"></output><input type="range" id="changeAt" min="0" max="40" value="16"></label>
+   </div>
+   <div class="row spaced"><button id="changeHere">③ を次の一歩から下げる</button><span class="sub" id="ruleDesc"></span></div>
+   <div class="call note" id="raceNote"></div>
+   <figure class="spaced"><h3>重み x の動き</h3><canvas id="raceHistory" class="chart" role="img" aria-label="3つの学習率で重みが変わる様子"></canvas>
+   <figcaption class="legend"><span class="key line" style="--key:#335ebe">① 小さく固定</span><span class="key line" style="--key:#bd5616">② 大きく固定</span><span class="key line" style="--key:#007968">③ 途中で下げる（破線）</span></figcaption></figure>
+   <p class="small">設定を変えると、その条件で出発点から現在の回数まで再計算します。③ の切替前は②と重なります。</p>
+   <button id="sendRates" class="spaced">③ を等高線の36点で試す ↑</button>
+  </div>
+ </div>
+ <details open><summary><span class="tag">初級</span>山を飛び越えるのに、どうして上り坂を進めるの？</summary>
+ <div class="text"><p>勾配降下法は、出発地点の傾きから次の位置を一度に決めます。途中の高さは調べません。初期設定の最初の傾きは −5.388。学習率 0.30 なら、次の位置は −1.30 + 0.30 × 5.388 = 0.3164 です。一歩で、山頂 x ≈ −0.174 より右に着きます。</p>
+ <p>ところが同じ大きな一歩を B の近くでも繰り返すと、底をまたいでしまいます。学習率を下げれば歩幅が縮まります。すでに A で勾配がちょうど 0 なら、学習率を大きくしても動きません。</p></div></details>
+ <details open><summary><span class="tag">上級</span>深い谷 B の近くで安定する学習率を計算する</summary>
+ <div class="text"><p>谷底 x* からのずれを e と書き、微小なずれについて勾配を一次近似します。</p><div class="eq">e<sub>k+1</sub> ≈ (1 − ηλ)e<sub>k</sub>　　λ = L″(x*)</div>
+ <p>正の曲率なら |1 − ηλ| &lt; 1、つまり 0 &lt; η &lt; 2/λ で局所的に収縮します。B は λ ≈ 7.596、境界は約 0.2633。符号が反転しても、倍率の絶対値が 1 未満なら振動しながら収束します。</p><p id="stability" class="call note"></p>
+ <p>これは B の近傍に限った判定です。遠方からどの谷に入るかは出発点と地形によります。大きな学習率が山越えを保証するわけではありません。</p></div></details>
+</section>
+<section id="samples">
+ <div class="kicker">02 C / PARAMETERS &amp; DATA</div>
+ <h2>重みを増やす。次に、データを増やす。</h2>
+ <p class="lead">36点をそれぞれ別の初期値から学習させます。最初のデータ2件は「二乗和は 1」「x は 0.5」。追加データは、別の重みを一つずつ「0 に近づける」という観測です。<b>重み4個のまま、データを2件から5件まで増やす</b>と、集まる場所はどう変わるでしょうか。</p>
+ <div class="panel">
+  <div class="padded">
+   <div class="row between"><div class="toggles" id="sampleCases"><button data-n="2">4個 × 2件</button><button data-n="3">4個 × 3件</button><button data-n="4">4個 × 4件</button><button data-n="5">4個 × 5件</button></div><label class="row sub"><input type="checkbox" id="duplicate">追加分は同じ観測の再掲</label></div>
+   <div class="col2 spaced">
+    <label for="weightNum">パラメータ数 D <output class="val" id="showP"></output><input id="weightNum" type="range" min="2" max="64" value="4"></label>
+    <label for="sampleNum">データ数 N <output class="val" id="showN"></output><input id="sampleNum" type="range" min="2" max="65" value="2"></label>
+   </div>
+   <div class="call note" id="rules"></div>
+  </div>
+  <div class="dark proj">
+   <figure><strong>横から見る　x と y</strong><canvas id="sideView" role="img" aria-label="重み x と y への射影"></canvas></figure>
+   <figure><strong>正面から見る　y と z</strong><canvas id="frontView" role="img" aria-label="重み y と z への射影"></canvas></figure>
+   <figcaption class="legend"><span class="key" style="--key:#68e9c4">大域解の影</span><span class="key" style="--key:#ff97ad">現在地</span><span class="key line" style="--key:#96acc3">通った道</span><span class="key" style="--key:#ffb56f">局所解 A がある場合</span></figcaption>
+  </div>
+  <div class="padded">
+   <div class="rangeline"><button class="primary" id="simStart">▶ 36点を再生</button><button id="simZero">最初へ</button><button id="simEnd">最後へ</button><label for="simTime">更新</label><output id="simCount"></output><input type="range" id="simTime" min="0" max="150" value="150"></div>
+   <p class="observ" id="arrivals"></p>
+   <p id="shadowNote"></p>
+  </div>
+ </div>
+ <p class="small spaced">各点は全 D 個の重みを学習率 0.08 で更新します。図はそのうち2成分だけを取り出した「影」です。縦軸も重みです。D = 2 のときだけ、ない座標 z を 0 として表示します。スライダーは更新回数を保ち、同じ生成規則の初期値から再計算します。</p>
+ <details open><summary><span class="tag">初級</span>データが多いほど、条件も必ず増える？</summary>
+ <div class="text"><p>4個の重みで最初の2件を満たすと、最適解は球面です。3件目で u = 0 を指定すると赤道の円周だけが残り、4件目で z = 0 を指定すると y の正負の2点だけが残ります。5件目で y = 0 まで要求すると、二乗和を 1 にできません。このときは全体の誤差を最も小さくする B と、浅い谷 A が現れます。</p>
+ <p>「追加分は同じ観測の再掲」を選ぶと、新しい条件は増えません。ここでは重複した観測を1件にまとめてから損失を計算します。現実のデータでは似た情報の重なりやノイズ、各サンプルの重みも効きます。</p></div></details>
+ <details open><summary><span class="tag">上級</span>36本の学習軌跡と解の集合をどう求めたか</summary>
+ <div class="text"><p>最初の2件は第1節の観測です。3件目以降は、末尾の重みから順に値 0 を観測し、誤差の二乗に係数 2 を掛けて加えます。各重みの値を直接観測できると仮定した数理実験です。データ数が D + 1 を超えたら重複として扱います。D を変えると末尾の位置も変わります。</p>
+ <div class="eq">q = min(N − 2, D − 1)　　再掲の場合は q = 0<br>L = (‖θ‖² − 1)² + ½(x − ½)² + 2 Σ<sub>末尾 q 個</sub> wⱼ²</div>
+ <p>x のほかに未指定の重みが m = D − 1 − q 個なら、m ≥ 1 で、最適解は半径 √0.75 の球面 S<sup>m−1</sup> です。m = 0 では、x 以外の二乗和を s とすると L = L₁(x) + 2x²s + s²。s = 0 で最小なので、B が唯一の大域最小点、A が別の局所最小点です。</p>
+ <p>初期値の x は −1.05 から 1.05 まで6段階。他の重みは固定乱数で向きを決め、長さを0.28〜0.98の6段階にします。データ数だけを変えたときは出発点が全く同じです。各点の到達判定には射影前の重みをすべて使います。実際のニューラルネットを比較するには <a href="#real">第5節の回帰実験</a> を使ってください。</p></div></details>
 </section>
 <section id="slice">
  <div class="kicker">03 / SADDLE POINT</div>
@@ -127,23 +239,25 @@
 </section>
 <section id="real">
  <div class="kicker">05 / NUMERICAL EXPERIMENT</div>
- <h2>実際のネットで、幅を1から16に広げたら？</h2>
- <p class="lead">13個の点に曲線を当てはめる課題で、隠れ層が2層のニューラルネットを160回学習させました。縦の一列が同じ大きさのネット、丸一つが1回の学習です。低いほど訓練点に合っています。</p>
+ <h2>ネットの幅と訓練データを変えると？</h2>
+ <p class="lead">同じ曲線から訓練点を7、13、25、49個と増やし、2層の隠れ層を持つネットを計640回学習させました。幅と初期値を固定して、データだけを増やすこともできます。縦の一列が同じ大きさのネット、丸一つが1回の学習です。低いほど訓練点に合っています。</p>
  <div class="panel padded">
-  <div class="row between"><h3>学習終了時の平均二乗誤差</h3><span class="tag">今回の実験 · 各20回</span></div>
+  <div class="row between"><h3>訓練データ数</h3><div id="trainSizes" class="toggles"><button data-size="7">7点</button><button data-size="13" aria-pressed="true">13点</button><button data-size="25">25点</button><button data-size="49">49点</button></div></div>
+  <p class="small">ひとつ前の点を全部残し、隣り合う2点の中間にも訓練点を加えています。ここでは最適化に L-BFGS-B を使うので、第2節の学習率設定は影響しません。</p>
+  <div class="row between spaced"><h3>学習終了時の平均二乗誤差</h3><span class="tag">今回の実験 · 各20回</span></div>
   <div class="small">縦軸は対数目盛。列内の横のずれは点の重なりを減らすためです。</div>
   <canvas class="chart" id="nnDots" role="img" aria-label="8種類の幅における学習後の訓練平均二乗誤差"></canvas>
   <div class="legend"><span class="key" style="--key:#4368c0">各試行</span><span class="key" style="--key:#bc5819">選択中の試行</span><span class="key line" style="--key:#007864">判定基準 10⁻⁶</span></div>
-  <div class="observ">誤差が 10⁻⁶ 以下になったのは、<b>幅3で4回、幅6で20回、幅8で18回、幅16で20回</b>。幅8の残り2回は反復上限に達しました。幅を広げるとよく当てはまる試行が増えましたが、毎回同じ結果にはなりません。</div>
+  <div class="observ" id="fitSummary">訓練データ13点で誤差が 10⁻⁶ 以下になったのは、<b>幅3で4回、幅6で20回、幅8で18回、幅16で20回</b>。幅8の残り2回は反復上限に達しました。幅を広げるとよく当てはまる試行が増えましたが、毎回同じ結果にはなりません。</div>
   <div class="row between underline" id="mp"><div class="row"><label for="width">各隠れ層の幅</label><input type="range" id="width" min="0" max="7" value="3"><output id="wout"></output></div><label class="row">初期値 <select id="seed"></select></label></div>
   <div class="col2">
-   <figure><div class="chart-label">訓練したネットの予測曲線</div><canvas class="chart" id="dataFit" role="img" aria-label="訓練したネットを使って再計算した曲線と訓練点"></canvas><figcaption>黒い点は共通の訓練データ。青い線は学習後の出力です。点と点の間の形も比べてください。</figcaption></figure>
+   <figure><div class="chart-label">訓練したネットの予測曲線</div><canvas class="chart" id="dataFit" role="img" aria-label="訓練したネットを使って再計算した曲線と訓練点"></canvas><figcaption>黒い点は訓練データ。緑の破線は元の曲線、青い線は学習後の出力です。点と点の間の形も比べてください。</figcaption></figure>
    <figure><div class="chart-label">同じ重みから、2方向に少し動かす</div><canvas class="chart" id="valley" role="img" aria-label="曲率の大きい方向とゼロに近い方向の損失断面"></canvas>
    <figcaption class="legend"><span class="key line" style="--key:#bd5616">最大の曲率</span><span class="key line" style="--key:#007968">0 に最も近い曲率</span></figcaption><div class="small">縦軸は訓練誤差。試行ごとに目盛を調整します。</div></figure>
   </div>
-  <div class="call note" id="rDesc" aria-live="polite"></div><p class="small spaced">ここで観測したのは学習の終了点です。誤差の大きい点を局所解、誤差の小さい点を大域最適解と認定したわけではありません。未知のデータでの性能も、この図からは判断できません。</p>
-  <details open><summary><span class="tag">上級</span>全8条件の結果と、ヘッセ行列の読み方</summary><div class="text">
-   <div class="scroll"><table id="table"><thead><tr><th>幅</th><th>重み・バイアス数</th><th>誤差の中央値</th><th>10⁻⁶ 以下</th><th>上限到達</th><th>曲率がほぼ0の割合¹</th></tr></thead><tbody id="tbody">
+  <div class="call note" id="rDesc" aria-live="polite"></div><p class="small spaced">確認用の96点は、全条件で共通の、訓練に使わなかった位置です。区間を96等分し、各区間の中央で元の関数とのずれを測ります。ここで観測したのは学習の終了点です。誤差の大きい点を局所解、誤差の小さい点を大域最適解と認定したわけではありません。確認点での誤差が小さくても、区間外や別の課題で同じ性能が出るとは限りません。</p>
+  <details open><summary><span class="tag">上級</span>選択したデータ数での8条件と、ヘッセ行列の読み方</summary><div class="text">
+   <div class="scroll"><table id="table"><caption id="trainCaption">訓練データ13点</caption><thead><tr><th>幅</th><th>重み・バイアス数</th><th>誤差の中央値</th><th>10⁻⁶ 以下</th><th>上限到達</th><th>曲率がほぼ0の割合¹</th></tr></thead><tbody id="tbody">
 <tr><td>1</td><td>6</td><td>3.88e−1</td><td>0 / 20</td><td>1 / 20</td><td>66.7%</td></tr>
 <tr><td>2</td><td>13</td><td>8.90e−2</td><td>0 / 20</td><td>6 / 20</td><td>61.5%</td></tr>
 <tr><td>3</td><td>22</td><td>1.80e−2</td><td>4 / 20</td><td>7 / 20</td><td>70.5%</td></tr>
@@ -154,16 +268,16 @@
 <tr><td>16</td><td>321</td><td>2.14e−17</td><td>20 / 20</td><td>0 / 20</td><td>96.0%</td></tr>
 </tbody></table></div>
    <p class="small">¹ 各終了点のヘッセ行列で |λ| ≤ 10⁻⁶ λ<sub>max</sub> を満たす固有値の割合を求め、20試行の中央値を表示しました。判定基準は教材上の便宜的な値です。</p>
-   <p>幅16では321方向中、中央値で308方向がこの基準に入ります。なぜこれほど多いのでしょうか。13個の残差を r、重みに対するそのヤコビ行列を J とすると、平均二乗誤差（<a href="../norms/index.html">前回の L2 ノルム</a>の二乗をデータ数で割った量）のヘッセ行列は次のように書けます。</p>
+   <p>例として訓練データ13点の場合を見ます。幅16では321方向中、中央値で308方向がこの基準に入ります。なぜこれほど多いのでしょうか。13個の残差を r、重みに対するそのヤコビ行列を J とすると、平均二乗誤差（<a href="../norms/index.html">前回の L2 ノルム</a>の二乗をデータ数で割った量）のヘッセ行列は次のように書けます。</p>
    <div class="eq">H = (2/13) [ JᵀJ + Σᵢ rᵢ ∇²rᵢ ]</div>
    <p>厳密に補間して r = 0 なら rank(H) ≤ 13 なので、少なくとも 321 − 13 = 308 個の固有値が 0 です。今回の結果はこの計算と整合します。実測値の残差は有限で、幅が狭く誤差が大きい試行でも、活性化の飽和や尺度の影響で小さい固有値が現れます。</p>
    <p>損失断面は、最大固有値と絶対値最小の固有値に対応する単位固有ベクトル v を使った L(θ + sv) の再計算です。横軸 s は全パラメータ空間での符号付き移動量です。重みのスケールには依存します。<a href="#f5">[5]</a> <a href="#f6">[6]</a></p>
   </div></details>
   <details open><summary>実験条件と再現方法</summary><div class="text">
-   <p>入力は [−1,1] の等間隔13点、目標は sin(2πt) + 0.32 cos(3.5πt − 0.2)。ネットは全結合 1 → h → h → 1、隠れ層は tanh、出力は線形。パラメータは h² + 4h + 1 個で、全層の重みとバイアスを同時に学習しました。</p>
-   <p>各幅で seed 0〜19。重みの初期分布は平均0、分散 2/(入力数+出力数) の正規分布。隠れ層バイアスの標準偏差は 0.1、出力バイアスは 0。異なる幅では同一 seed でも異なる形状の重みを初期化しています。全点一括で正則化なしの MSE を SciPy の L-BFGS-B で最小化。上限1,800反復、gtol = 10⁻¹⁰、ftol = 10⁻¹⁵。上限到達も、幅2の seed 10 の異常終了も除外していません。</p>
+   <p>入力は [−1,1] の等間隔の7、13、25、49点、目標は sin(2πt) + 0.32 cos(3.5πt − 0.2)。ネットは全結合 1 → h → h → 1、隠れ層は tanh、出力は線形。パラメータは h² + 4h + 1 個で、全層の重みとバイアスを同時に学習しました。</p>
+   <p>各幅で seed 0〜19。重みの初期分布は平均0、分散 2/(入力数+出力数) の正規分布。隠れ層バイアスの標準偏差は 0.1、出力バイアスは 0。異なる幅では同一 seed でも異なる形状の重みを初期化しています。全点一括で正則化なしの MSE を SciPy の L-BFGS-B で最小化。上限1,800反復、gtol = 10⁻¹⁰、ftol = 10⁻¹⁵。上限到達も、13点での幅2の seed 10 の異常終了も除外していません。</p>
    <p>解析的に計算した勾配を複素ステップ法で微分してヘッセ行列を計算し、対称化して固有値分解しました。実行時は NumPy 2.3.5、SciPy 1.17.0。浮動小数点演算や最適化ライブラリの違いで結果は変動し得ます。教材には学習済み重みを収録しており、下のボタンから再実験用の Python コードと結果一覧を取り出せます。</p>
-   <div class="row spaced"><button id="py">Python コードを保存</button><button id="csv">全160試行の CSV を保存</button></div>
+   <p>NumPy と SciPy の入った環境で <code>python experiment.py 25</code> のように訓練点の数を指定します。指定がないときは13点です。</p><div class="row spaced"><button id="py">Python コードを保存</button><button id="csv">選択中の160試行の CSV を保存</button></div>
   </div></details>
  </div>
 </section>
@@ -183,5 +297,8 @@
 </main></div>
 
 <script src="../../../assets/loss-landscape/runs.js"></script>
-<script src="../../../assets/loss-landscape/lesson.js"></script>
+<script src="../../../assets/loss-landscape/runs7.js"></script>
+<script src="../../../assets/loss-landscape/runs25.js"></script>
+<script src="../../../assets/loss-landscape/runs49.js"></script>
+<script src="../../../assets/loss-landscape/lesson.js?v=2"></script>
 </body></html>
