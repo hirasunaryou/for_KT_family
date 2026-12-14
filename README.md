@@ -4,6 +4,7 @@
 
 **[家族の入口](https://hirasunaryou.github.io/for_KT_family/)**
 
+- [社会のトピックス · 日本のウイスキーは、なぜ復活した？](https://hirasunaryou.github.io/for_KT_family/study/social/whisky-history/)　[熟成年数を動かす](https://hirasunaryou.github.io/for_KT_family/study/social/whisky-history/#aging)
 - [機械学習 02 特別編 · 甘利先生の講演から、谷底と初期値の関係を調べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html)　[100個の初期値から解までの距離](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#near)　[高次元の祝福と NTK](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#ntk)
 - [勉強会の4問 · 500円のレシートから、深層学習へ](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/talk.html)
 - [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)　[3通りの学習率を比べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#rates)
