@@ -169,7 +169,7 @@
   </div>
   <div class="steps">
    <div class="row"><button id="startCalc">最初から</button><button id="backCalc">戻る</button><b id="stepNo"></b><button id="forwardCalc" class="primary">次の計算へ</button></div>
-   <div id="working" aria-live="polite"></div>
+   <div id="working" class="calculation" aria-live="polite"></div>
   </div>
  </div>
  <div class="explain">
@@ -272,6 +272,11 @@
 </section>
 <footer><a href="#main">ページの先頭へ ↑</a><a href="../index.html">機械学習の一覧へ →</a></footer>
 </main>
-<dialog id="zoom" aria-label="グラフの拡大表示"><div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div><div id="zoomPlot"></div></dialog>
+<dialog id="zoom" aria-label="グラフの拡大表示"><div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div>
+ <div id="zoomSettings"></div>
+ <div class="zoom-scroll"><div id="zoomPlot"></div></div>
+ <div id="zoomResults"></div>
+ <p id="zoomPoints"></p>
+</dialog>
 </body>
 </html>

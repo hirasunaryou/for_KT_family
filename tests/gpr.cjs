@@ -148,13 +148,25 @@ const url = base+'study/machine-learning/gpr/index.html';
       }
       assert.equal(await at('path[d*="NaN"],path[d*="Infinity"]').count(),0);
     }
-    await click('[data-enlarge=lake]');
-    assert(await at('#zoom').isVisible());
-    assert(await page.evaluate(()=>{
-      const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);
-      return new Set(ids).size===ids.length;
-    }));
-    await page.keyboard.press('Escape');
+    await input('#length',7);
+    await input('#noise',1.2);
+    for (const [id,result] of [
+      ['lake','船の真下'], ['draws','1点知らせる'], ['one','平均にずれを足す'],
+      ['pair','底の分散'], ['trained','分布の広がり'], ['plane','事前平均 7.50']
+    ]) {
+      await click('[data-enlarge='+id+']');
+      assert(await at('#zoom').isVisible());
+      assert((await read('#zoomResults')).includes(result),id);
+      assert((await read('#zoomPoints')).length>0);
+      if(id==='one') assert.match(await read('#zoomSettings'),/ℓ = 7 m.*σₙ = 1.2 m/);
+      assert(await page.evaluate(()=>{
+        const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);
+        const modal=document.getElementById('zoom');
+        return new Set(ids).size===ids.length && modal.scrollWidth<=modal.clientWidth+1;
+      }),id);
+      await page.keyboard.press('Escape');
+      await at('#zoom').waitFor({state:'hidden'});
+    }
     await page.emulateMedia({media:'print'});
     assert(await at('.site-return-nav').isHidden());
     const staticPage = await browser.newPage({javaScriptEnabled:false});

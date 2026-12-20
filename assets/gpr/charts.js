@@ -15,13 +15,13 @@ const Charts = (() => {
     `<text x="${x}" y="${y}" fill="${ink}" text-anchor="${anchor}">${value}</text>`;
 
   // The waterline, ruler and boat line share exactly the same coordinates.
-  function shore(left, top, width, boat) {
+  function shore(left, top, width, boat, id) {
     const h = top - 6;
     const trees = [[5,34],[16,49],[29,36],[42,24],[52,30],[64,18],[75,21],[904,26],
                    [918,31],[931,21],[944,38],[957,25],[969,42],[980,59],[995,35]];
     return `<g transform="translate(${left} 6) scale(${width/1000} ${h/124})">
-      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8eff1"/><stop offset="1" stop-color="#fff5d9"/></linearGradient></defs>
-      <rect width="1000" height="124" fill="url(#sky)"/>
+      <defs><linearGradient id="sky-${id}" x2="0" y2="1"><stop stop-color="#d8eff1"/><stop offset="1" stop-color="#fff5d9"/></linearGradient></defs>
+      <rect width="1000" height="124" fill="url(#sky-${id})"/>
       <circle cx="780" cy="55" r="29" fill="#ffce75"/>
       <path d="M0 58Q85 18 143 53T254 71Q335 15 397 55T530 72T680 73Q729 58 789 77Q891 29 1000 78V124H0" fill="#b9d8d7"/>
       <path d="M0 43Q61 39 125 78T268 90T385 91Q510 117 572 86T715 97Q804 104 862 70T1000 52V124H0" fill="#8ebcb8"/>
@@ -46,6 +46,7 @@ const Charts = (() => {
     const {boat = false, plane = false, at, previous, truth, tests = [], samples = [],
            measurement = false, showMean = false, title, focusPoints = false} = options;
     const box = byId(id);
+    if (id !== 'zoomPlot') box.snapshot = {model, options};
     const w = Math.max(255, Math.floor(box.clientWidth));
     const narrow = w < 500;
     const left = narrow ? 28 : 39, right = w - (narrow ? 24 : 30);
@@ -116,7 +117,7 @@ const Charts = (() => {
     tests.forEach(({x,y}) => {
       svg += `<path d="M${X(x)} ${Y(y)-5}l5 5-5 5-5-5Z" fill="white" stroke="${violet}" stroke-width="2"/>`;
     });
-    if (boat) svg += line(left,top,right,top,'#438684',1.5) + shore(left,top,width,X(at))
+    if (boat) svg += line(left,top,right,top,'#438684',1.5) + shore(left,top,width,X(at),id)
       + label(at < 6 ? right-5 : left+4,20,'水深 (m) ↓',at < 6 ? 'end' : 'start');
     svg += '</svg>';
     const cropped = curve.some(p => p.mu-1.96*p.sd<0 || p.mu+1.96*p.sd>10 ||
@@ -160,20 +161,51 @@ const Charts = (() => {
     el.addEventListener('lostpointercapture', () => { dragging = false; });
   }
 
+  // Render at the enlarged width. Keep settings and results outside the
+  // horizontal scroller so they stay legible on a phone.
   function enableZoom() {
     const dialog = byId('zoom');
+    const copy = element => {
+      const duplicate = element.cloneNode(true);
+      for (const node of [duplicate,...duplicate.querySelectorAll('[id]')]) node.removeAttribute('id');
+      duplicate.removeAttribute('role');
+      duplicate.removeAttribute('aria-live');
+      return duplicate;
+    };
     document.querySelectorAll('[data-enlarge]').forEach(button => button.onclick = () => {
       const source = byId(button.dataset.enlarge);
-      byId('zoomTitle').textContent = source.querySelector('svg').getAttribute('aria-label');
-      const plot = byId('zoomPlot');
-      plot.innerHTML = source.innerHTML.replace(/id="([^"]+)"/g,'id="zoom-$1"').replace(/url\(#/g,'url(#zoom-');
-      plot.append(source.parentElement.querySelector('.legend').cloneNode(true));
-      plot.querySelectorAll('.legend [id]').forEach(el => el.removeAttribute('id'));
+      const lab = source.closest('.lab');
+      const {model,options} = source.snapshot;
+      const {plane,at,title} = options;
+      byId('zoomTitle').textContent = title;
+      const params = [plane ? lab.querySelector('[data-mode][aria-pressed=true]').textContent : '事前平均 5 m',
+        'ℓ = ' + model.length + (plane ? '' : ' m'), 'σf = ' + model.scale + ' m', 'σₙ = ' + model.noise + ' m'];
+      if (at != null) {
+        const p = model.predict(at);
+        params.unshift(plane ? 'おもり ' + at + ' g' : '位置 ' + at + ' m');
+        params.push('予測 ' + p.mu.toFixed(2) + ' m', '標準偏差 ' + p.sd.toFixed(2) + ' m');
+      }
+      byId('zoomSettings').textContent = params.join('　');
+      const results = byId('zoomResults');
+      results.replaceChildren(copy(lab.querySelector('.legend')));
+      const nodes = lab.querySelectorAll('.readings, #sliceRead, #featureRead, #setting, .report, .mathrow, #stepNo, #working');
+      for (const element of nodes) results.append(copy(element));
+      const values = model.points.map(({x,y}) => '(' + x + ', ' + y.toFixed(2) + ')');
+      byId('zoomPoints').textContent = values.length
+        ? (plane ? '測定点（おもり g、飛距離 m）' : '測定点（位置 m、水深 m）') + '　' + values.join('　')
+        : '測定前の分布です。';
       dialog.showModal();
-      plot.scrollLeft = 0;
+      plot('zoomPlot',model,options);
+      dialog.scrollTop = 0;
+      const scroller = byId('zoomPlot').parentElement;
+      const position = at == null ? .5 : at / source.coords.limit;
+      scroller.scrollLeft = scroller.scrollWidth * position - scroller.clientWidth/2;
     });
     byId('closeZoom').onclick = () => dialog.close();
-    dialog.addEventListener('close', () => byId('zoomPlot').replaceChildren());
+    dialog.addEventListener('close', () => {
+      byId('zoomPlot').replaceChildren();
+      byId('zoomResults').replaceChildren();
+    });
   }
   return {plot, density, picker, enableZoom};
 })();

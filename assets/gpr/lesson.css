@@ -106,9 +106,9 @@ details p:first-of-type {margin-top:0}
 .steps {padding:18px 24px;background:#f3f8f6;border-top:1px solid var(--line)}
 .steps .row {justify-content:center;margin-bottom:14px}
 #stepNo {font-size:14px;padding:0 10px}
-#working {display:grid;grid-template-columns:minmax(280px,2fr) 3fr;gap:20px;align-items:center;background:white;padding:22px;border-radius:12px;font-size:15px}
-#working h3 {font-size:18px;color:var(--green)}
-#working p {margin:5px 0}
+.calculation {display:grid;grid-template-columns:minmax(280px,2fr) 3fr;gap:20px;align-items:center;background:white;padding:22px;border-radius:12px;font-size:15px}
+.calculation h3 {font-size:18px;color:var(--green)}
+.calculation p {margin:5px 0}
 .matrices {display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center}
 .mat {display:grid;grid-template-columns:repeat(2,minmax(52px,1fr));gap:3px;padding:4px;border-inline:2px solid var(--ink);margin-top:6px}
 .vec {grid-template-columns:auto}
@@ -121,8 +121,18 @@ details p:first-of-type {margin-top:0}
 footer {border-top:1px solid var(--line);padding:24px 0 45px;font-size:14px}
 dialog {border:none;border-radius:14px;width:min(96%,1400px);padding:18px;color:var(--ink);max-height:94vh}
 dialog::backdrop {background:#0a2a36a8}
-#zoomPlot {overflow:auto;margin-top:12px}
-#zoomPlot svg {min-width:840px}
+#zoom .plothead {position:sticky;top:-18px;padding:8px 0;background:white;z-index:1}
+#zoomSettings,#zoomPoints {padding:10px 14px;font-size:14px;background:var(--soft);overflow-wrap:anywhere}
+#zoomPoints {font-size:13px}
+.zoom-scroll {overflow-x:auto;margin-top:12px}
+#zoomPlot {min-width:840px}
+#zoomResults {font-size:14px}
+#zoomResults .legend {margin:10px 0}
+#zoomResults .readings {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#zoomResults .readings strong {font-size:18px}
+#zoomResults .report {margin-top:10px}
+#zoomResults .calculation {padding-inline:0}
+#closeZoom {flex-shrink:0}
 @media(max-width:1000px) {
  .split {grid-template-columns:minmax(0,1fr) 290px}
  .visual,.controls {padding:17px}
@@ -132,7 +142,7 @@ dialog::backdrop {background:#0a2a36a8}
 @media(max-width:840px) {
  #contents {grid-template-columns:repeat(3,1fr)}
  #contents a {min-height:38px}
- .split,#working {grid-template-columns:1fr}
+ .split,.calculation {grid-template-columns:1fr}
  .controls {border-left:0;border-top:1px solid var(--line)}
  #pond .controls {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 14px}
  #pond .controls>* {grid-column:1}
@@ -174,7 +184,7 @@ dialog::backdrop {background:#0a2a36a8}
  section+section {margin-top:35px;padding-top:29px}
  .explain {margin-top:20px}
  .steps {padding:10px}
- #working {padding:12px;gap:14px}
+ .calculation {padding:12px;gap:14px}
  .steps button {padding:6px;font-size:12px}
  #stepNo {padding:0}
  .mat b {min-width:44px;padding:0 4px;font-size:13px}

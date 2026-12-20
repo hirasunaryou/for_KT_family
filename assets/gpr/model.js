@@ -57,7 +57,7 @@ const GP = (() => {
       return {x, k, mu: mean(x) + sumProduct(k, alpha), variance, reduction,
               sd: Math.sqrt(variance), readingSD: Math.sqrt(variance + noise ** 2)};
     }
-    return {predict, points, kernel, mean, noise, scale, C, K, L, alpha, residuals,
+    return {predict, points, kernel, mean, length, noise, scale, C, K, L, alpha, residuals,
             weights: x => solve(L, cross(x)), fitCost, volume, constant, nll: fitCost + volume + constant};
   }
 
