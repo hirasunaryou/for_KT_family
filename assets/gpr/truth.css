@@ -1,0 +1,168 @@
+[hidden] { display:none!important }
+header {padding:28px 0 19px}
+h1 {font-size:clamp(26px,3.7vw,43px)}
+.jump {margin-top:15px;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:14px}
+.jump a {text-decoration:none;font-weight:650}
+.jump a::after {content:" ↓"}
+.jump a:hover {text-decoration:underline}
+.preset-list,.panels,#comparison,.tallies {display:grid;gap:8px}
+.preset-list {grid-template-columns:repeat(6,minmax(0,1fr))}
+.preset-list button {display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 3px;border-radius:12px;min-height:58px}
+.preset-list svg {width:48px;max-width:33%}
+.preset-list path {stroke:var(--blue)}
+.preset-list button[aria-pressed=true] path {stroke:#b7f5da}
+#work .lab {margin-top:15px}
+.banner {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line)}
+.banner h2 {font-size:20px}
+.banner p {font-size:14px;margin-top:3px;color:var(--sub)}
+.banner .row {flex-wrap:nowrap}
+.split {grid-template-columns:minmax(0,1fr) 340px}
+.visual {gap:12px;padding:16px 22px}
+.controls {justify-content:start;padding:18px 20px;gap:12px}
+.panels {grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px}
+.panels button {font-size:13px;padding:6px 3px}
+.pane {display:grid;align-content:start;gap:10px}
+.pane h3 {margin:5px 0 0;font-size:15px}
+#parameters {display:grid;gap:5px}
+.param {display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;gap:10px}
+.param label {gap:4px;font-size:14px}
+.param output {font-size:14px}
+.param input {min-height:26px}
+.param.sub {padding-left:15px}
+.param.sub label {font-size:13px;color:var(--sub);font-weight:500}
+#scores,#readingDetail,#seedText {font-size:13px;color:var(--sub)}
+#point {max-width:100%}
+select {border:1px solid #a9c4c0;color:var(--ink);border-radius:7px;min-height:38px;max-width:100%;background:white;font:inherit;font-size:14px;padding:5px 9px}
+button.expand {white-space:nowrap}
+.legend {justify-content:start;gap:4px 15px}
+.legend .term:before {border-color:#bd5615}
+.legend .other:before {border-top:2px dashed #63778e}
+.legend .check {font-size:13px;gap:5px}
+.legend .check input {width:15px;height:15px}
+.cursorRow,.timeline {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:15px}
+.cursorRow label,.timeline label {justify-content:flex-start}
+.cursorRow output {min-width:37px}
+.tallies {grid-template-columns:repeat(4,1fr);gap:0;background:#f1f7f7;border-radius:11px;padding:12px 0}
+.tallies div {text-align:center;font-size:13px;color:var(--sub);line-height:1.5}
+.tallies div+div {border-left:1px solid #c6dddc}
+.tallies strong {display:block;font-size:22px;color:var(--blue);line-height:1.4}
+.tallies div:first-child strong {color:#863978}
+.tallies div:nth-child(3) strong {color:var(--ink)}
+.tallies div:last-child strong {color:var(--green)}
+.minor label {margin-left:auto;font-weight:500}
+.minor button,.minor select {font-size:13px;min-height:34px;padding:5px 9px}
+#slice {font-size:14px}
+.timeline {padding:14px 22px;border-top:1px solid var(--line);gap:20px}
+.timeline label {font-size:15px}
+.timeline button {padding:6px 10px}
+#conditions,#pinInfo,#compareNote {font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+#conditions {padding:12px 22px}
+#report button {min-height:35px;margin-left:10px}
+.equation {margin:22px 0;background:white;border-radius:16px;border:1px solid var(--line);padding:20px 24px}
+#truthFormula {margin-top:7px;font-size:18px;font-weight:600;overflow-wrap:anywhere;color:#84376f}
+#parts {display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:12px;margin:18px 0}
+.part {background:#f5f8f7;border-radius:10px;padding:8px 10px;font-size:13px;color:var(--sub)}
+.part b {float:right;color:var(--ink)}
+.part svg,.dataset svg {width:100%;display:block;margin:6px 0}
+#arithmetic {font-size:15px;overflow-wrap:anywhere}
+#work details,#compare details,#inside details {margin-top:20px}
+ol {padding-left:23px;margin:0}
+li+li {margin-top:10px}
+#comparison {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+button.dataset {padding:15px;border-radius:14px;text-align:left;width:100%;display:block;align-self:stretch;font-size:16px;line-height:1.65}
+button.dataset[aria-pressed=true] {border-color:var(--green);box-shadow:0 0 0 2px var(--green);background:#f2fbf7;color:var(--green)}
+.dataset span {display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:13px;font-weight:500;color:var(--sub)}
+.dataset span b {font-size:15px;color:var(--ink)}
+.dataset>span:first-child {font-size:13px;color:var(--green)}
+.dataset .accuracy {border-block:1px solid var(--line);padding:4px 0;margin:3px 0;color:var(--green);font-weight:650}
+.dataset .accuracy b {font-size:19px;color:var(--green)}
+#compareNote {margin:16px 0}
+.tools {gap:12px;flex-wrap:wrap;font-size:14px}
+#sumPlot {max-width:100%}
+#sumText {margin:0;font-size:15px}
+#termSide {font-size:14px;color:var(--sub)}
+#term {max-width:min(80%,280px)}
+.tableWrap {overflow:auto;max-height:345px}
+table {width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse;text-align:right}
+th,td {border-bottom:1px solid var(--line);padding:7px 12px}
+thead {position:sticky;top:0;z-index:1;background:var(--soft)}
+tbody tr.active {background:#fef3e4;color:#863f0b}
+td button {font-size:13px;padding:4px 10px;min-height:32px}
+#zoomResults .legend {justify-content:center}
+#zoomResults .formula {margin:12px 0;background:#f2f7f7}
+#zoomResults .legend input {display:none}
+#zoomResults label {pointer-events:none}
+#zoomPlot svg {width:100%;display:block}
+#zoomSettings {font-size:14px}
+#zoomPoints {overflow-wrap:anywhere}
+#mainPlot,#sumPlot {touch-action:pan-y}
+@media(max-width:1050px) {
+ .preset-list button {font-size:13px;gap:6px}
+ .split {grid-template-columns:minmax(0,1fr) 310px}
+ .visual,.controls {padding:15px}
+ #comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tallies strong {font-size:19px}
+}
+@media(max-width:850px) {
+ .preset-list {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #work .lab {display:flex;flex-direction:column}
+ .split {display:contents}
+ .controls {order:1}
+ #report,#conditions {order:2}
+ .controls {padding:16px}
+ .timeline {grid-template-columns:auto minmax(0,1fr);gap:10px}
+ .timeline .row {grid-column:1/-1}
+ #parameters {grid-template-columns:1fr 1fr;column-gap:26px}
+ .dataset svg {max-height:145px}
+}
+@media(max-width:600px) {
+ header {padding-top:18px}
+ .intro {font-size:14px}
+ .jump {font-size:13px;gap:4px 14px}
+ .preset-list {gap:6px}
+ .preset-list button {min-height:65px;flex-direction:column;gap:4px;padding:6px 3px;font-size:12px}
+ .preset-list svg {width:44px;max-width:64%}
+ .visual,.banner,.controls,.timeline,.equation {padding:12px}
+ .visual,.banner {gap:10px}
+ .banner h2 {font-size:17px}
+ .banner p,.report,#conditions {font-size:13px}
+ .banner button,.cursorRow button,.timeline button {font-size:13px;padding:6px 9px}
+ .legend {gap:2px 10px}
+ .legend .check {font-size:12px}
+ .cursorRow {grid-template-columns:1fr auto;gap:6px}
+ .cursorRow input {grid-row:2;grid-column:1/-1}
+ .minor label {margin-left:0}
+ .tallies div {font-size:12px}
+ .tallies strong {font-size:17px}
+ #parameters {grid-template-columns:1fr;gap:6px}
+ #conditions {padding:10px 14px}
+ #truthFormula {font-size:16px}
+ #comparison {gap:10px}
+ button.dataset {padding:10px}
+ .dataset span,.dataset>span:first-child {font-size:12px}
+ .dataset span b {font-size:13px}
+ .dataset .accuracy b {font-size:16px}
+ .dataset .accuracy {display:block}
+ .dataset .accuracy b {display:block}
+ .equation {margin:16px 0}
+ .timeline {gap:8px}
+ .timeline .row {gap:7px}
+}
+@media(max-width:390px) {
+ .tallies {grid-template-columns:1fr 1fr;gap:10px 0}
+ .tallies div:nth-child(3) {border-left:0}
+ #comparison {grid-template-columns:1fr}
+ #parts {grid-template-columns:1fr 1fr}
+ .timeline button {padding:5px 6px;font-size:12px}
+}
+@media print {
+ header {padding:0}
+ .preset-list,.panels,.jump,.tools,.cursorRow,.timeline,.controls,.minor {display:none!important}
+ .lab,section,.equation {break-inside:auto}
+ .visual,.equation {break-inside:avoid}
+ #comparison {grid-template-columns:1fr 1fr}
+ #comparison .dataset {display:block!important;break-inside:avoid}
+ .legend .check {display:flex!important}
+ .tableWrap {max-height:none}
+ .chart svg {max-height:250px}
+}

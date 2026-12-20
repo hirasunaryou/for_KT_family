@@ -7,6 +7,7 @@
 - [数学のトピックス · 行列のかけ算が、なぜ数論につながる？](https://hirasunaryou.github.io/for_KT_family/study/math/ai-number-theory/)　[別冊・アデール · 1に近いのは、2と1025のどっち？](https://hirasunaryou.github.io/for_KT_family/study/math/ai-number-theory/adeles.html)　[積公式を試す](https://hirasunaryou.github.io/for_KT_family/study/math/ai-number-theory/adeles.html#product)
 - [社会のトピックス · 日本のウイスキーは、なぜ復活した？](https://hirasunaryou.github.io/for_KT_family/study/social/whisky-history/)　[熟成年数を動かす](https://hirasunaryou.github.io/for_KT_family/study/social/whisky-history/#aging)
 - [機械学習 03 · ガウス過程回帰（GPR）で池の底を予測する](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/)　[2点の重みを行列で解く](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/#matrix)　[周辺尤度で設定を選ぶ](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/#learn)
+- [機械学習 03 実験編 · 正解を作って、GPRを試す。](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/truth.html)　[波が消える5点](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/truth.html#alias)　[変数を隠す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/gpr/truth.html#hidden)
 - [機械学習 02 特別編 · 甘利先生の講演から、谷底と初期値の関係を調べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html)　[100個の初期値から解までの距離](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#near)　[高次元の祝福と NTK](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/amari.html#ntk)
 - [勉強会の4問 · 500円のレシートから、深層学習へ](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/talk.html)
 - [機械学習 02 · パラメータを増やすと、谷底はどう変わる？](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/)　[36点からの勾配降下を試す](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#descent)　[3通りの学習率を比べる](https://hirasunaryou.github.io/for_KT_family/study/machine-learning/loss-landscape/#rates)
@@ -42,6 +43,7 @@
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
 | `study/machine-learning/gpr/index.html` | ガウス過程回帰。水深の模擬測定、事前・事後分布、1点の影響、2点の重み、周辺尤度と検証誤差、入力変換と事前平均の6実験。計算は `assets/gpr/model.js`、数値・操作テストは `node tests/gpr.cjs` |
+| `study/machine-learning/gpr/truth.html` | GPR実験編。正解の合成、4水準のノイズ、0〜2変数、未測定位置での評価、予測の項別表示、CSV。データ生成と実験は `assets/gpr/experiment.js`、テストは `node tests/gpr-truth.cjs` |
 | `study/machine-learning/loss-landscape/amari.html` | 損失ゼロの範囲が広がる模型、300コマでたどる谷底の変化、100個の初期値と最適解の距離、訓練出力の一致と関数の同値、幅と NTK。曲線と接線、幅1との学習比較、出力・損失・出力差を切り替えて検証。重み・データを1個ずつ変え、速度調節・コマ送りで比較。甘利俊一先生の参考動画へ時刻別にリンク |
 | `study/machine-learning/loss-landscape/talk.html` | 単価と損失の底、追加データの独立性、重み1個と全体の距離、初期線形化による予測を4問で検証。予想に応じた問い返し・初級と上級の補足・参加者と進行役用の印刷シート。各問に #price / #data / #distance / #curve で直接移動可能 |
 | `study/machine-learning/loss-landscape/index.html` | 球面の輪切り、学習率の途中変更、重みと観測数の比較、局所解・鞍点・大域解の連結性。訓練点4通りと隠れ層幅8通りで計640試行。実験コードとCSVはページ内で保存可能 |
