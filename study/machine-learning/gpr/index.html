@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103e4a">
+<title>ガウス過程回帰（GPR）｜池の底は、どんな形？ | 家族のまなび帳</title>
+<meta name="description" content="池の水深を測って、予測と不確かさを一緒に更新。ガウス過程回帰を、曲線の分布、カーネル、行列、周辺尤度、入力の作り方まで6つの実験で学ぶ。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/gpr/lesson.css">
+<script defer src="../../../assets/gpr/model.js"></script>
+<script defer src="../../../assets/gpr/charts.js"></script>
+<script defer src="../../../assets/gpr/lesson.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+  <span class="wordmark"><b>f.</b> 家族のまなび帳</span>
+  <a class="site-home-link" href="../../../index.html">サイトのトップ</a>
+  <a href="../index.html">機械学習の一覧</a>
+  <a href="#contents">目次</a>
+</nav>
+<main id="main">
+<header>
+  <div class="eyebrow">機械学習 03 <span></span> ガウス過程回帰（GPR）</div>
+  <h1>池の底は、どんな形？</h1>
+  <p class="intro">測ったのは、わずか3か所。あと1回だけ測れるなら、どこに船を動かしますか？</p>
+  <nav id="contents" aria-label="実験の目次">
+    <a href="#pond"><i>01</i> 水深を測る</a>
+    <a href="#paths"><i>02</i> 曲線の分布</a>
+    <a href="#kernel"><i>03</i> 1点の影響</a>
+    <a href="#matrix"><i>04</i> 行列で解く</a>
+    <a href="#learn"><i>05</i> 設定の学習</a>
+    <a href="#features"><i>06</i> 入力と仮説</a>
+  </nav>
+</header>
+<noscript><p>図を動かすには JavaScript を有効にしてください。各章の説明、計算例と練習問題はこのまま読めます。</p></noscript>
+
+<section id="pond" aria-label="01 水深を測る">
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h2>池の断面 <span id="count"></span></h2><button class="expand" data-enlarge="lake">拡大</button></div>
+    <div id="lake" class="chart pick"></div>
+    <div class="legend"><span class="dot">測定値</span><span class="line">予測の平均</span><span class="band">約95%の範囲</span><span class="old" id="oldKey" hidden>1回前</span><span class="truth" id="truthKey" hidden>実際の底</span></div>
+   </div>
+   <div class="controls">
+    <label for="boat">船の位置 <output id="boatOut"></output></label>
+    <input id="boat" type="range" min="0" max="30" step="0.5" value="18">
+    <div class="ends"><span>0 m</span><span>30 m</span></div>
+    <div class="readings"><span>真下の水深の予測</span><strong id="depth"></strong><span id="interval"></span></div>
+    <button class="primary measure" id="measure"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M2 19q2 2 5 0t5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ここで測る</button>
+    <div class="row"><button id="undo">1回戻す</button><button id="clear">0点から</button><button id="restart">初期化</button></div>
+    <label class="check"><input type="checkbox" id="reveal">実際の底を重ねる</label>
+   </div>
+  </div>
+  <div class="report" role="status" id="record"></div>
+  <div class="extras">
+   <span>次に探すなら</span><button id="widest">帯が最も広い所へ</button><button id="deepest">平均が最も深い所へ</button>
+   <label class="check"><input type="checkbox" id="before" checked>1回前と比べる</label>
+  </div>
+ </div>
+ <div class="explain">
+  <h3>一本の線と、幅のある帯</h3>
+  <p>位置 <var>x</var> から水深のような連続した数値を予測することを<strong>回帰</strong>といいます。ガウス過程回帰（Gaussian Process Regression）は、各地点で「どのくらい深そうか」と「どのくらい見当がついているか」の両方を計算します。</p>
+  <p>青い線は予測の平均です。水色の帯は、<strong>ある1地点</strong>の本当の水深が、今のモデルのもとで約95%の確率で入る範囲です。池全体が一度に収まる保証はありません。</p>
+  <details id="updateNote"><summary>今の1回で平均が動いた理由を、数字で見る</summary>
+   <p>実測が予想より2 m深ければ、地形の予想も深い方に直したくなります。どこまで直すかは、測定にどれだけ誤差がありそうか、どことどこが一緒に変わりやすいかで決まります。</p>
+   <div class="formula live" id="change"></div>
+   <p>予測の更新量は「新しい測定値と、それまでの予測との差 × その地点への重み」です。予想通りの水深が出た場合、平均は動かなくても不確かさは減らせます。<a href="#kernel">重みを1点から計算する</a></p>
+  </details>
+  <details><summary>帯の広い所で測れば、いつも正解に近づく？</summary>
+   <p>設定を固定したこのモデルでは、測定を足すと各地点の分散は増えません。でも、測り間違いや、予想以上に急な地形のために平均が正解から遠ざかることはあります。帯が狭い所で外れる例は <a href="#learn">実験05</a> で確かめられます。</p>
+   <p>実験01の水深は架空の地形に、標準偏差 0.30 m の独立な正規ノイズを加えた模擬測定です。初期化すると同じ乱数列で再現できます。端から端まで0.5 m刻みで候補を比べ、同じ場所でも繰り返し測れます。帯の広さと深さでは、測る目的が違います。</p>
+  </details>
+ </div>
+</section>
+
+<section id="paths">
+ <div class="eyebrow">02 <span></span> 事前分布と事後分布</div>
+ <h2>線を引く前に、何通りの底がありそう？</h2>
+ <p>まだ測っていないときも「たぶん深さは5 mくらい。隣同士なら大きくは違わない」と予想できます。その考えに沿って、底の形を6本描いてみます。<strong>1点ずつ知らせると、どこで線が集まるでしょう？</strong></p>
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h3 id="stageName"></h3><button class="expand" data-enlarge="draws">拡大</button></div>
+    <div id="draws" class="chart pick"></div>
+    <div class="legend"><span class="sample">候補の曲線 6本</span><span class="line">平均</span><span class="dot">測定値</span></div>
+    <div class="row"><button id="zero">最初から</button><button id="prev">戻る</button><button class="primary" id="next">1点知らせる</button><button id="random">別の6本</button></div>
+   </div>
+   <div class="controls">
+    <label for="slice">切り口の位置 <output id="sliceOut"></output></label>
+    <input type="range" id="slice" min="0" max="30" step=".5" value="12">
+    <div id="bell" class="chart"></div>
+    <p id="sliceRead"></p>
+    <label for="reach">似ている距離 ℓ <output id="reachOut"></output></label>
+    <input type="range" id="reach" min="1" max="10" step=".5" value="4">
+    <button id="resetPaths">初期化</button>
+   </div>
+  </div>
+  <div class="report" id="pathHint" role="status"></div>
+ </div>
+ <div class="explain">
+  <h3>「ガウス」と「過程」は何を指す？</h3>
+  <p>1か所で縦に切り、水深ごとの確からしさを横向きの山で表すと、釣り鐘の形の<strong>ガウス分布（正規分布）</strong>になります。中心が平均 μ、広がりの物差しが標準偏差 σ です。帯の端は μ ± 1.96σ です。</p>
+  <p>2か所、3か所と切ると、近くの水深は一緒に変わりやすくなります。どの有限個の位置を選んでも、その値がまとめて多変量正規分布に従う仕組みを<strong>ガウス過程</strong>と呼びます。ここでの「過程」は、場所に沿った値の集まりです。</p>
+  <details><summary>平均、分散、標準偏差はどうつながる？</summary>
+   <p>例として3 mと7 mを半々で取る分布を考えます。平均は5 m。平均からのずれは −2 m と +2 m で、そのまま足すと打ち消し合います。ずれを二乗してから平均したものが<strong>分散</strong>です。ここでは (4 + 4)/2 = 4 m²。平方根を取って、もとの単位に戻したものが<strong>標準偏差</strong>で、ここでは2 mです。</p>
+   <p>上の山では横幅の大きい水深ほど、その付近の値が出やすくなります。水深方向に広がるほど標準偏差は大きくなります。約95%という読み方は、釣り鐘型の正規分布を使っているためです。</p>
+  </details>
+  <details><summary>6本から平均を求めているの？</summary><p>6本は分布から引いた例です。平均と帯は分布の式から直接計算します。測る前の分布を<strong>事前分布</strong>、測った値を条件に更新した分布を<strong>事後分布</strong>といいます。細い線は同じ乱数を使って前後を対応させているので、どこが動いたか見比べられます。</p></details>
+ </div>
+</section>
+
+<section id="kernel">
+ <div class="eyebrow">03 <span></span> カーネルと測定ノイズ</div>
+ <h2>1点の情報は、どこまで届く？</h2>
+ <p>測る前はどこも平均5 m。位置10 mに1点だけ測定値を置きます。まず<strong>オレンジの点を上下</strong>に動かして、青い線と帯の幅を見比べてください。</p>
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h3>1点からの予測</h3><button class="expand" data-enlarge="one">拡大</button></div>
+    <div id="one" class="chart pick"></div>
+    <div class="legend"><span class="dot">測定値</span><span class="line">平均</span><span class="band">底の範囲</span><span class="old">比較用の予測</span></div>
+    <div class="row"><button id="pin">今の予測を残す</button><button id="resetOne">初期化</button><label class="check"><input id="reading" type="checkbox">次の測定値の範囲も表示</label></div>
+   </div>
+   <div class="controls" id="singleInputs">
+    <label for="obs">測定値 y <output id="obsOut"></output></label><input type="range" id="obs" min="2" max="8" step=".1" value="7">
+    <label for="probe">予測する位置 x <output id="probeOut"></output></label><input type="range" id="probe" min="0" max="30" step=".5" value="14">
+    <label for="length">長さ尺度 ℓ <output id="lengthOut"></output></label><input type="range" id="length" min=".5" max="12" step=".5" value="4">
+    <label for="noise">測定のばらつき σₙ <output id="noiseOut"></output></label><input type="range" id="noise" min="0" max="3" step=".1" value=".3">
+    <label for="amplitude">底のばらつき σf <output id="amplitudeOut"></output></label><input type="range" id="amplitude" min=".5" max="2.5" step=".1" value="1.5">
+   </div>
+  </div>
+  <div class="report" id="oneResult"></div>
+  <div class="mathrow" id="oneMath"></div>
+ </div>
+ <div class="explain">
+  <h3>近さと、測定をどれだけ信じるか</h3>
+  <p>距離 <var>d</var> が長さ尺度 ℓ と同じなら、近さは約0.61。2倍離れると約0.14です。この近さに、事前の水深の分散 σ<sub>f</sub>² を掛けたものが、ここで使う<strong>RBFカーネル</strong>です。2地点の深さが平均からどれくらい一緒にずれそうかを、共分散で表します。</p>
+  <p>測定に混じる誤差の標準偏差を σ<sub>n</sub> とします。誤差が大きいほど、1回の値には引っ張られにくくなります。ℓ、σ<sub>f</sub>、σ<sub>n</sub> は、学習の仕方を決める<strong>ハイパーパラメータ</strong>です。</p>
+  <details><summary>手計算で確認する　なぜ測定値を上下しても帯の幅が変わらない？</summary>
+   <p>測定地点を a とし、予測地点 x との事前共分散を k と書きます。測定が1点のとき、次の式で計算できます。exp は自然対数の底 e を使い、exp(t) = eᵗ を表します。</p>
+   <div class="formula">k = σ<sub>f</sub>² exp(−(x − a)² / (2ℓ²))<br>w = k / (σ<sub>f</sub>² + σ<sub>n</sub>²)<br>平均 μ = 5 + w (y − 5)<br>底の分散 v = σ<sub>f</sub>² − w k<br>次の測定値の分散 = v + σ<sub>n</sub>²</div>
+   <p>同じ位置で σ<sub>f</sub> = σ<sub>n</sub> = 1、y = 7 なら、k = 1、w = 1/2。平均は 5 + (7 − 5)/2 = 6 m、底の分散は 1 − 1/2 = 0.5 m²。<strong>y が出てくるのは平均の式だけ</strong>です。測定位置と設定が同じなら、測定値を変えても幅は変わりません。設定を選び直せば変わることがあります。</p>
+  </details>
+ </div>
+</section>
+
+<section id="matrix">
+ <div class="eyebrow">04 <span></span> 条件付き分布の計算</div>
+ <h2>すぐ隣の2点は、2倍の情報になる？</h2>
+ <p>地点Aで7 m、地点Bでも7 m。2点の近さをそのまま足すと、同じ地形の情報を二重に数えそうです。<strong>BをAに近づけて</strong>、測定点どうしの関係を計算に入れてみます。</p>
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h3>2点と予測地点 x</h3><button class="expand" data-enlarge="pair">拡大</button></div>
+    <div class="chart pick" id="pair"></div>
+    <div class="legend"><span class="dot">A・B</span><span class="line">2点の予測</span><span class="old">Aだけの予測</span></div>
+   </div>
+   <div class="controls">
+    <label for="bx">Bの位置 <output id="bxOut"></output></label><input id="bx" type="range" min="10" max="26" step=".5" value="14">
+    <label for="by">Bの測定値 <output id="byOut"></output></label><input id="by" type="range" min="3" max="8" step=".5" value="7">
+    <label for="query">予測する位置 x <output id="queryOut"></output></label><input id="query" type="range" min="0" max="30" step=".5" value="12">
+    <div class="row"><button id="same">Aに重ねる</button><button id="negative">負の重み</button><button id="resetPair">初期化</button></div>
+    <small>Aの位置は10 m。ℓ = 4 m、σ<sub>f</sub> = 1.5 m、σ<sub>n</sub> = 0.3 m で固定。</small>
+   </div>
+  </div>
+  <div class="steps">
+   <div class="row"><button id="startCalc">最初から</button><button id="backCalc">戻る</button><b id="stepNo"></b><button id="forwardCalc" class="primary">次の計算へ</button></div>
+   <div id="working" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="explain">
+  <h3>1点の割り算が、連立方程式になる</h3>
+  <p>測定点が増えると、共分散を表に並べて<strong>行列</strong>にします。測定点どうしの共分散行列 K の対角に、独立な測定誤差の分散を足したのが C。各測定点と予測地点との共分散を縦に並べたのが k です。</p>
+  <p>1点のときの「共分散 ÷ 測定値の分散」に対応するのが、<strong>C w = k</strong> を解くことです。AとBが同じ場所なら重みを分け合います。それでも独立な測定誤差を平均できるので、1回より少し確かになります。</p>
+  <details><summary>なぜ C w = k を解くと、ちょうどよい重みになる？</summary>
+   <p>本当の水深が事前平均からずれた量を g、各測定値のずれを並べたものを r として、g を wᵀr で予測します。重みを選ぶ基準は、測る前に見積もった二乗誤差の平均です。</p>
+   <div class="formula">E[(g − wᵀr)²]<br>= E[g²] − 2 wᵀE[rg] + wᵀE[rrᵀ]w<br>= k(x,x) − 2 wᵀk + wᵀCw</div>
+   <p>E は平均を取る操作です。中央の項は、測定と知りたい水深が一緒に動くほど誤差を減らします。最後の項には、測定点どうしの情報の重なりも入ります。w で微分してゼロと置くと、−2k + 2Cw = 0。ここから Cw = k が出ます。</p>
+   <p>この重みを使えば残った誤差と測定値の共分散は k − Cw = 0。まとめて正規分布なので、残りの誤差と測定値は独立になります。したがって測定後の平均は m(x) + wᵀr、分散は上の式に Cw = k を入れた k(x,x) − wᵀk です。</p>
+  </details>
+  <details><summary>実装まで進む　学習時の α と予測時の w はどう違う？</summary>
+   <p>事前平均を m、測定位置の列を X、平均からのずれを r = y − m(X) と書きます。添字の T は行と列を入れ替える転置です。</p>
+   <div class="formula">C = K + σ<sub>n</sub>² I = L Lᵀ<br>学習時　C α = r<br>予測時　μ(x) = m(x) + kᵀ α<br>　　　　v(x) = k(x,x) − ‖L⁻¹k‖²</div>
+   <p>設定が決まれば、C を下三角行列 L とその転置の積に分ける<strong>コレスキー分解</strong>を行い、連立方程式を解きます。逆行列を丸ごと作る必要はありません。α は予測地点が変わっても再利用できます。</p>
+   <div id="alpha" class="live formula"></div>
+   <p>C は対称なので kᵀα = kᵀC⁻¹r = wᵀr。w は「この場所の予測が、各測定値にどれだけ反応するか」です。負の値も取れ、合計が1になるとは限りません。分散で引く量は kᵀw と同じです。<a href="../norms/index.html">二乗和とノルムを復習する</a></p>
+  </details>
+ </div>
+</section>
+
+<section id="learn">
+ <div class="eyebrow">05 <span></span> ハイパーパラメータの学習</div>
+ <h2>滑らかさをデータから選べる？</h2>
+ <p>今度は同じ池で用意した固定の8点を使います。<strong>長さ尺度と測定ノイズの候補を1組選び</strong>、予測を見てから、学習に使わなかった位置でも確かめましょう。</p>
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h3>8点で学習した曲線</h3><button class="expand" data-enlarge="trained">拡大</button></div>
+    <div id="trained" class="chart"></div>
+    <div class="legend"><span class="dot">学習点</span><span class="line">平均</span><span class="band">底の約95%の範囲</span><span class="old" id="bestKey" hidden>推奨設定</span><span class="testKey" hidden id="testKey">検証点</span></div>
+    <div class="row"><button class="primary" id="best">周辺尤度で選ぶ</button><button id="smooth">極端に滑らか</button><button id="validate" aria-pressed="false">検証点を開く</button><button id="resetFit">初期化</button></div>
+   </div>
+   <div class="controls">
+    <h3>負の対数周辺尤度</h3>
+    <small>小さいほど学習データを説明しやすい。縦はノイズ σₙ、横は長さ尺度 ℓ（m）。</small>
+    <div id="grid"></div>
+    <small id="setting"></small>
+   </div>
+  </div>
+  <div class="report" role="status" id="fitReport"></div>
+  <div class="mathrow" id="cost"></div>
+ </div>
+ <div class="explain">
+  <h3>学習には、二つの計算がある</h3>
+  <p><strong>設定を固定して予測を更新する。</strong> 実験04の連立方程式で求まります。回帰の係数を少しずつ動かすための学習率や反復回数は、この部分にはありません。</p>
+  <p><strong>設定そのものを選ぶ。</strong> どんな曲線がありそうかを設定ごとに変え、あり得る曲線すべてを考慮して、今の測定値の組がどれくらい出やすいかを評価します。これが<strong>周辺尤度</strong>です。ここでは平均5 mと σ<sub>f</sub> = 1.5 m を固定して、表の20通りで比較します。連続的に探す場合は<a href="../loss-landscape/index.html#descent">勾配を使う最適化</a>も使えます。</p>
+  <details><summary>得点の内訳と、検証誤差の読み方</summary>
+   <div class="formula">負の対数周辺尤度<br>= ½ rᵀ C⁻¹ r + ½ log |C| + n/2 log(2π)</div>
+   <p>第1項は、ずれ r がその設定ではどれほど珍しいか。第2項は、予想が多くの方向にどれほど広がるかを表す項です。|C| は行列式で、この項は負にもなります。最後は同じ点数 n なら共通です。対数は自然対数です。</p>
+   <p>検証では別の位置で測った値と予測平均との差を二乗し、平均して平方根を取ります（RMSE、単位 m）。検証点は得点の計算には使いません。検証結果を見て設定を選び直したら、性能の最終確認にはさらに別のデータが必要です。ひし形の点にも測定誤差があるので、底の帯との比較には注意してください。</p>
+  </details>
+ </div>
+</section>
+
+<section id="features">
+ <div class="eyebrow">06 <span></span> 入力の変換と事前平均</div>
+ <h2>右上がりの式を入れると、予測も右上がり？</h2>
+ <p>仕上げは、紙飛行機のおもりの量 A と飛距離の架空の実験です。「おもりを増やすと遠くまで飛ぶ」という予想を、どこに組み込むかで違いが出ます。<strong>同じ4点で、特に最後の点より右を見比べましょう。</strong></p>
+ <div class="lab live">
+  <div class="split">
+   <div class="visual">
+    <div class="plothead"><h3>飛距離とおもりの量</h3><button class="expand" data-enlarge="plane">拡大</button></div>
+    <div id="plane" class="chart pick"></div>
+    <div class="legend"><span class="dot">測定値</span><span class="line">予測の平均</span><span class="prior">事前平均</span><span class="old">基本の予測</span></div>
+   </div>
+   <div class="controls">
+    <div class="choices" role="group" aria-label="仮説の入れ方">
+     <button data-mode="base" aria-pressed="true">基本　入力は A</button>
+     <button data-mode="input" aria-pressed="false">入力を A² / 10 にする</button>
+     <button data-mode="mean" aria-pressed="false">事前平均を右上がりにする</button>
+    </div>
+    <label for="amount">おもり A <output id="amountOut"></output></label><input id="amount" type="range" min="0" max="10" step=".1" value="9">
+    <div id="featureRead"></div>
+    <button id="resetPlane">初期化</button>
+   </div>
+  </div>
+  <div class="report" id="featureHint"></div>
+ </div>
+ <div class="explain">
+  <h3>近さを決める式と、予想の中心を決める式</h3>
+  <p>入力を z = A² / 10 に変えると、カーネルは z の差で近さを測ります。A が 1 → 2 と増えるときの差は 0.3、5 → 6 なら 1.1。元の差が同じでも影響の届き方は変わります。入力の式が単調増加でも、予測は途中で下がれます。</p>
+  <p>事前平均を m(A) = 3 + 0.5A にすると、GPRは<strong>この直線からのずれ</strong>を学びます。RBFカーネルでは、どの観測点からも十分離れると補正が弱まり、平均はこの直線に近づきます。観測の近くも含めた単調増加を保証するには、別途その制約が必要です。</p>
+  <details><summary>入力が複数なら？　A と B、A＋B の違い</summary>
+   <p>入力を A＋B だけにすると、(2, 5) と (5, 2) はどちらも 7。同じモデルなら予測分布は同一になります。A と B を別々に入れれば、2地点間の距離を各方向の差の二乗和から計算でき、区別できます。単位の影響を避けるには、学習データの平均と標準偏差で変換するか、方向別の長さ尺度を使う方法があります。</p>
+   <p>この実験では A を g 単位で読んだ数値として使い、変換の影響が見えるよう標準化せず ℓ = 1.5、σ<sub>f</sub> = 1.5 m、σ<sub>n</sub> = 0.3 m で固定します。一定の事前平均は 5 m です。</p>
+  </details>
+ </div>
+</section>
+
+<section id="review">
+ <div class="eyebrow">振り返り <span></span> 自分の言葉で説明する</div>
+ <h2>もう一度、池の上で考える</h2>
+ <details><summary>1　測定値を全部1 m深く直したら、帯も広がる？</summary><p>測定位置と設定を固定すれば幅は同じです。分散の式には水深 y が入りません。平均の変化は、各測定値への重みの合計に1 mを掛けた分です。<a href="#kernel">1点で確かめる</a></p></details>
+ <details><summary>2　同じ所で何度も測れば、次の測定誤差も消える？</summary><p>独立な測定を重ねると本当の深さは絞れますが、次の1回にも新たな誤差が加わります。σ<sub>n</sub> が正なら、その分の分散は残ります。<a href="#pond">繰り返してみる</a></p></details>
+ <details><summary>3　帯が狭いのに、実際の底が大きく外れたら？</summary><p>測り方を確認し、急な地形を表せる長さ尺度か、ノイズを小さく見積もっていないか、入力に大切な情報が抜けていないかを調べます。<a href="#learn">設定を比較する</a></p></details>
+ <p class="source">計算の参考　C. E. Rasmussen &amp; C. K. I. Williams, <cite>Gaussian Processes for Machine Learning</cite>, MIT Press, 2006.<br>
+ <a href="https://gaussianprocess.org/gpml/chapters/RW2.pdf">第2章　回帰・アルゴリズム2.1（PDF）</a>　<a href="https://gaussianprocess.org/gpml/chapters/RW5.pdf">第5章　モデル選択と周辺尤度（PDF）</a></p>
+</section>
+<footer><a href="#main">ページの先頭へ ↑</a><a href="../index.html">機械学習の一覧へ →</a></footer>
+</main>
+<dialog id="zoom" aria-label="グラフの拡大表示"><div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div><div id="zoomPlot"></div></dialog>
+</body>
+</html>
