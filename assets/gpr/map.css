@@ -1,0 +1,174 @@
+header {padding:26px 0 24px}
+h1 {font-size:clamp(28px,3.6vw,43px)}
+.intro {max-width:54em}
+#chapters {display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:13px}
+#chapters a {font-size:14px;font-weight:650;text-decoration:none}
+#chapters a:hover {text-decoration:underline}
+#distance h2 {font-size:25px}
+#distance>p {max-width:65em;margin-top:7px}
+#distance .eyebrow {display:none}
+.lab {margin-top:16px}
+.mapLayout,.pair,.scaleGrid,.twin {display:grid;grid-template-columns:1fr 1fr}
+.mapLayout {grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
+.scaleGrid {grid-template-columns:minmax(0,1fr) minmax(300px,.54fr)}
+.twin {gap:20px}
+.bar,.stepper {display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.bar button,.stepper button,#counts button {padding:6px 12px;min-height:36px}
+.rowCount {font-size:17px;padding:0 9px}
+.stepper {background:#f3f8f6}
+.stepper strong {color:var(--green)}
+.visual,.controls {gap:12px;padding:18px 24px;justify-content:flex-start}
+.controls {gap:14px;justify-content:center}
+.mapLayout .controls {padding:18px 28px}
+.diagram {width:100%;margin-inline:auto;min-width:0}
+.diagram svg {display:block;width:100%;overflow:visible}
+.diagram svg text {font-family:system-ui,sans-serif;font-weight:550}
+#map {max-width:420px}
+.drag {touch-action:pan-y;user-select:none;cursor:crosshair;-webkit-user-select:none}
+.mapKey {display:flex;justify-content:center;align-items:center;gap:5px 15px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.mapKey span {display:flex;align-items:center;gap:6px}
+.mapKey span:not(.gradient):before,#dims button:before {content:"";display:inline-block}
+.pointKey:before {width:11px;height:11px;background:var(--blue);border-radius:50%}
+.targetKey:before {width:9px;height:9px;transform:rotate(45deg);background:#ffbc43;border:1.5px solid #233e45}
+.gradient {background:linear-gradient(90deg,#eff6f5,#15887e);width:65px;height:11px;border-radius:10px;margin-right:-9px}
+.up:before,.down:before {width:14px;height:11px;border-radius:3px;background:#007a8f}
+.down:before {background:#d65b29}
+.cut:before,.total:before,.single:before {width:21px;border-top:3px solid var(--ink)}
+.single:before {border-top:2px dashed #116d9a}
+.slider {min-width:0}
+.slider input {display:block}
+.slider span {font-size:14px}
+.slider label {gap:5px}
+button.expand {flex-shrink:0}
+#shape,#stage {font-size:15px}
+#shape {color:var(--green)}
+table {width:100%;border-collapse:collapse;line-height:1.45;background:white;font-size:15px}
+#dataTable {border-radius:10px;border:1px solid var(--line);overflow:hidden}
+td,th {text-align:center;padding:7px 5px}
+th {font-weight:650;color:var(--sub);font-size:13px;background:#e7f0ef}
+td {border-top:1px solid var(--line)}
+#dataTable td:last-child {background:linear-gradient(to right,#a1e2cf80 var(--fill),transparent var(--fill));font-weight:650}
+#dataTable td:nth-child(4) {border-inline:1px solid var(--line)}
+.off {text-decoration:line-through;color:#718284;background:#f2f4f3}
+tr.selected {background:#edf6fa}
+#dataTable button {min-height:32px;width:32px;padding:2px;border-radius:50%;border:1.6px solid var(--row);color:var(--row)}
+#dataTable button[aria-pressed=true] {background:var(--row);color:white}
+.calc {font-size:16px;background:white;border:1px solid #d5e5e2;border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
+.calc b {color:var(--green)}
+.explain {max-width:900px}
+.pair>.visual+.visual {border-left:1px solid var(--line)}
+.pair .visual {justify-content:space-between}
+.pair .visual .diagram {margin-block:auto}
+.pair small {text-align:center}
+#terms {padding:14px 22px 18px;border-top:1px solid var(--line)}
+.termTitle {font-size:14px;font-weight:650}
+.termTitle small {font-weight:400}
+.termList {display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;margin-top:10px}
+.termList button {line-height:1.7;background:#fff;color:var(--ink);border-top:4px solid var(--row);padding:8px 4px}
+.termList button span {display:block}
+.termList button span:nth-child(2) {font-size:13px;font-weight:400}
+.termList button b {font-size:19px;color:var(--row)}
+.termList button[aria-pressed=true] {color:var(--ink);background:#f3fafc;border-color:var(--row);box-shadow:0 0 0 1px var(--row)}
+.termList button.pending {border-top-style:dashed;background:#f6f7f7;color:#5d6c76}
+.termList button.pending b {color:#667782}
+.adjust {padding:15px 24px;border-top:1px solid var(--line);gap:35px}
+.caption,.shortcuts {padding:0 24px 17px;font-size:14px;color:var(--sub)}
+.shortcuts {justify-content:center}
+.mathline {margin-top:18px;border-radius:12px;background:#e9f2f1;padding:18px 22px}
+.mathline div {font-size:clamp(16px,2vw,21px);line-height:1.7;margin-top:6px;overflow-wrap:anywhere}
+.mathline b {font-size:14px}
+.mathline b:not(:first-child) {display:block;border-top:1px solid #c7d9d7;margin-top:12px;padding-top:12px}
+.mathline em {font-style:normal;font-weight:650;color:var(--green)}
+.mathline div:last-child em {color:#116d9a}
+.mathline div:last-child em:nth-child(2) {color:#ac4618}
+.mathline div:last-child em:nth-child(3) {color:#007564}
+#expansion {background:#f4f8f7;border-block:1px solid var(--line);padding:16px 24px;margin-bottom:14px}
+#expansion h3 {font-size:17px}
+.functions {display:grid;gap:5px;margin-top:10px}
+.functionRow {display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:6px 14px;background:white;padding:7px 15px;color:var(--row);font-weight:600;border-left:4px solid var(--row);line-height:1.65}
+.functionRow.inactive {color:#647682;border-left-style:dashed;background:transparent}
+.matrixLine {display:flex;align-items:center;gap:10px;overflow-x:auto;font-size:14px;padding:12px 0}
+.matrixLine table {width:auto;border-inline:2px solid var(--ink)}
+.trio {grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio .visual {padding:18px 15px}
+.trio .plothead h3 {font-size:16px}
+.trio .diagram {margin-top:0!important}
+.trio small {min-height:44px;text-align:left}
+.matrixLine td {white-space:nowrap;padding:5px 10px;font-size:14px}
+#dims button:before {width:16px;border-top:3px solid var(--row);vertical-align:middle;margin-right:8px}
+#dims button[aria-pressed=true] {background:#edf7f6;color:var(--ink);box-shadow:0 0 0 1px #007764}
+#tableSketch>div {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,24px));gap:2px;margin-bottom:6px}
+#tableSketch i {height:8px;border-radius:1px}
+#counts {justify-content:center}
+#stats {margin:0;grid-template-columns:1fr}
+#stats strong {color:var(--green);font-size:30px}
+#zoomPlot {max-width:1000px;min-width:730px;margin:auto}
+#zoomPlot.square {max-width:690px;min-width:510px}
+#zoomResults {font-size:15px;padding:10px 13px;white-space:pre-wrap}
+#zoomSettings {line-height:1.6}
+@media(min-width:821px) and (max-width:985px){
+ .trio .plothead {flex-wrap:wrap}
+ .trio .plothead h3 {font-size:15px}
+ .trio .visual {padding:12px 9px}
+}
+@media(max-width:940px){
+ .controls,.visual,.mapLayout .controls {padding:15px}
+ .bar,.stepper {padding:12px 15px}
+ .twin {gap:12px}
+ .slider span {font-size:13px}
+ td,th {padding:5px 3px}
+}
+@media(max-width:820px){
+ .mapLayout,.scaleGrid,.pair {grid-template-columns:1fr}
+ .mapLayout .controls,.scaleGrid .controls {border-left:0;border-top:1px solid var(--line)}
+ .pair>.visual+.visual {border-left:0;border-top:1px solid var(--line)}
+ .pair .diagram,.scaleGrid .diagram {max-width:575px}
+ .bar {gap:10px}
+ .termList {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+ h1 {font-size:clamp(24px,6.3vw,31px);letter-spacing:0}
+ .intro {font-size:15px}
+ #chapters {gap:4px 12px;display:grid;grid-template-columns:1fr 1fr}
+ #chapters a {font-size:13px}
+ #distance h2 {font-size:22px}
+ .controls,.visual,.mapLayout .controls,.adjust,.bar,.stepper,#terms {padding:12px}
+ .bar button,.stepper button,#counts button,.controls button,.shortcuts button {padding:6px 8px;font-size:13px}
+ .bar .row,.stepper .row,#counts,#dims {gap:6px}
+ .bar span {font-size:13px}
+ .rowCount {font-size:15px;padding:0 3px}
+ .stepper strong,.calc,#shape {font-size:14px}
+ .twin {gap:12px}
+ .slider span,.slider output {font-size:13px}
+ .mapKey {font-size:12px;gap:5px 10px}
+ .gradient {width:38px;margin:0}
+ td,th {font-size:12px;padding:6px 2px}
+ #dataTable button {min-height:28px;width:28px}
+ .termList {grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+ .termList button {font-size:13px}
+ .termList button span:nth-child(2) {font-size:12px}
+ .caption,.shortcuts {padding:0 12px 12px;font-size:13px}
+ .mathline,.calc,#expansion {padding:12px}
+ .functionRow {font-size:13px;grid-template-columns:auto 1fr;padding:8px;gap:3px 7px}
+ .functionRow b:last-child {grid-column:2}
+ .trio small {min-height:0}
+ #dims button:before {width:10px;margin-right:4px}
+ footer {flex-wrap:wrap}
+}
+@media print {
+ .bar,.stepper .row,#counts,#chapters,.shortcuts {display:none}
+ .mapLayout,.pair,.scaleGrid {display:grid;grid-template-columns:1fr 1fr}
+ .termList button,#dataTable button,#dims button {display:block!important}
+ .diagram {max-width:85mm}
+ .lab {break-inside:auto}
+ .mapLayout,.pair,.scaleGrid,.visual {break-inside:avoid}
+ .controls,.visual {padding:8px!important}
+ .slider label {display:block}
+ #stats strong {font-size:20px}
+ .mapLayout .controls td,.mapLayout .controls th {font-size:11px}
+ .matrixLine {overflow:visible}
+ .trio {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .trio .visual {padding:6px!important}
+ #dims {display:flex!important}
+ #size .bar {display:block}
+}

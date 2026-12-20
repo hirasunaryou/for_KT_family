@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPRの山は、変数の数？ データの数？｜家族のまなび帳</title>
+<meta name="description" content="2つの仮説を地図の軸にして、距離が近さに変わる様子と、測定ごとの山や谷が重なって予測になる様子を追います。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/gpr/lesson.css">
+<link rel="stylesheet" href="../../../assets/gpr/map.css">
+<script defer src="../../../assets/gpr/model.js"></script>
+<script defer src="../../../assets/gpr/space-model.js"></script>
+<script defer src="../../../assets/gpr/space-draw.js"></script>
+<script defer src="../../../assets/gpr/map.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+ <span class="wordmark"><b>f.</b> 家族のまなび帳</span>
+ <a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="truth.html">正解の実験</a>
+</nav>
+<main id="main">
+<header>
+ <div class="eyebrow">機械学習 03 <span></span> ガウス過程回帰（GPR）・地図編</div>
+ <h1>山は、変数の数？ データの数？</h1>
+ <p class="intro">2つの仮説値を地図の横と縦に使います。測定が3行あれば、地図に点が3つ。各点に山か谷を置いて、同じ場所の高さを足すと予測になります。</p>
+ <nav id="chapters" aria-label="ページの目次">
+  <a href="#distance">01　近さを測る</a><a href="#sum">02　山と谷を足す</a><a href="#transform">03　2種類の釣鐘</a><a href="#size">04　115行で試す</a>
+ </nav>
+</header>
+<noscript><p>図を動かすにはJavaScriptを有効にしてください。各章の具体例と計算はこのまま読めます。</p></noscript>
+
+<section id="distance">
+ <div class="eyebrow">01 <span></span> 入力の地図</div>
+ <h2>「近い」のは、何と何？</h2>
+ <p>測った条件と、これから予測したい条件です。まずは横軸を日当たり H₁、縦軸を水分 H₂ とします。どちらも0〜10で表し、出力 y は植物の伸びが基準を何 cm 上回ったかです。架空の測定を使います。</p>
+ <div class="live lab" id="labMap">
+  <div class="bar" id="mapBar"></div>
+  <div class="mapLayout">
+   <div class="visual">
+    <div class="plothead"><h3 id="mapTitle"></h3><button class="expand" data-zoom="map">拡大</button></div>
+    <div id="map" class="diagram drag"></div>
+    <div class="mapKey"><span class="pointKey">学習行</span><span class="targetKey">予測点 Q</span><span class="gradient"></span><span>近さ 0 → 1</span></div>
+    <div class="twin" id="position"></div>
+   </div>
+   <div class="controls">
+    <div class="plothead"><h3>学習に使う表</h3><strong id="shape"></strong></div>
+    <div id="dataTable"></div>
+    <small>行を選ぶと色の中心が移ります。Q は地図を押すか、つまみで動かせます。</small>
+    <div id="ruler"></div>
+    <div id="workings" class="calc"></div>
+    <div class="row"><button id="snap">Q を選んだ行に重ねる</button><button id="example">3・4・5 に戻す</button></div>
+   </div>
+  </div>
+  <div id="mapReport" class="report" role="status"></div>
+ </div>
+ <div class="explain">
+  <h3>まず H₁ だけにして、もう一度 H₂ を加えてみよう</h3>
+  <p>最初の Q は (5, 6)。日当たりだけなら、日当たりが5の②と同じ場所です。水分も見ると②は (5, 1) で、Q から5離れます。③は (7, 6) なので距離は2。どの点が近いか、使う列で変わりました。</p>
+  <p>①の (2, 2) と Q は横に3、縦に4離れています。地図上の直線距離は √(3² + 4²) = 5。ここから「近さ」に換算するのが釣鐘型の関数です。</p>
+  <details><summary>なぜ距離をそのまま使わず、0〜1の値にするの？</summary>
+   <p>ここでは、近くの条件ほど出力も一緒に上下しやすいと仮定します。RBFカーネルでは、測る前の関数値どうしの相関が ρ = exp(−距離² / (2ℓ²))。この ρ を「近さ」と呼びます。距離0なら1、距離が幅 ℓ と同じなら約0.607、幅の2倍なら約0.135です。</p>
+   <p>近さ0.607は「60.7%の確率で当たる」という意味にはなりません。観測した y も距離の計算には入りません。次の章で y だけ変えて確かめられます。</p>
+  </details>
+  <details><summary>単位の違う変数や、仮説が10列ある場合は？</summary>
+   <p>ここでは両軸を同じ目盛りで測っています。単位が異なるときは、各列から学習時の平均を引いて標準偏差で割る方法があります。予測点にも学習時と同じ変換を使います。列ごとに別の幅を使うモデルもあります。</p>
+   <p>差の二乗を足してから列数 D で割る流儀もあります。距離を √D で割るので、和のまま幅 ℓ を √D 倍するのと同じです。列数を変える実験では、距離と幅の両方をどう定義したかが大切です。</p>
+  </details>
+ </div>
+</section>
+
+<section id="sum">
+ <div class="eyebrow">02 <span></span> 同じデータを横から見る</div>
+ <h2>1行ずつ足すと、曲面になる。</h2>
+ <p>今度は地図の上に、高さを立てます。<strong>1行目の「近さ」に、学習した係数 α₁ を掛ける</strong>と1つ目の面ができます。「1項だけ」から順番に足してみましょう。</p>
+ <div class="live lab" id="labSum">
+  <div class="bar" id="sumBar"></div>
+  <div class="stepper">
+   <div class="row"><button id="oneTerm">1項だけ</button><button id="prev">戻す</button><button class="primary" id="next">次の項を足す</button><button id="complete">全部足す</button></div>
+   <strong id="stage"></strong>
+  </div>
+  <div class="pair">
+   <div class="visual">
+    <div class="plothead"><h3>重ねた面</h3><button class="expand" data-zoom="surface">拡大</button></div>
+    <div class="diagram" id="surface"></div>
+    <div class="mapKey"><span class="up">＋ 山</span><span class="down">− 谷</span><span class="cut">Q を通る切り口</span></div>
+    <div id="angleCtrl"></div>
+   </div>
+   <div class="visual">
+    <div class="plothead"><h3 id="sliceTitle">切り口で足し算</h3><button class="expand" data-zoom="slice">拡大</button></div>
+    <div class="diagram drag" id="slice"></div>
+    <div class="mapKey"><span class="total">合計</span><span class="single">各行の項</span><span class="targetKey">Q</span></div>
+    <div class="twin" id="sliceCtrl"></div>
+   </div>
+  </div>
+  <div id="terms"></div>
+  <div class="report" id="sumReport" role="status"></div>
+  <div class="twin adjust"><div id="observation"></div><div id="widthCtrl"></div></div>
+  <div id="expansion"></div>
+  <div class="caption">上の「行を増やす」はデータを追加して再学習します。「次の項を足す」は学習済みの係数を固定して、式の途中までを描きます。最後まで足した値が予測平均です。</div>
+ </div>
+ <div class="explain">
+  <h3>2列と3行は、式のどこに入った？</h3>
+  <div class="mathline">
+   <b>① 横に読む　2列を使って、1行分の近さを出す</b>
+   <div>ρᵢ = exp(−[<em>(H₁ − H₁ᵢ)²</em> + <em>(H₂ − H₂ᵢ)²</em>] / (2ℓ²))</div>
+   <b>② 縦に読む　3行分の高さを足す</b>
+   <div>μ = <em>α₁ρ₁</em> + <em>α₂ρ₂</em> + <em>α₃ρ₃</em></div>
+  </div>
+  <p>H₁ᵢ は「i 行目の1列目」。ここでの掛け算と足し算の順番がポイントです。同じ行の横と縦の近さは、exp(a + b) = exp(a) × exp(b) により<strong>掛け算</strong>。その行の高さを決めたら、行どうしは<strong>足し算</strong>です。</p>
+  <details><summary>α は何を学習した値？　測定値をそのまま高さにできない？</summary>
+   <p>ある点での高さには、ほかの点から伸びた山の裾も含まれます。そこで、全部を重ねた高さが観測と整合するように係数をまとめて求めます。測定値が正でも係数が負になる場合があります。</p>
+   <div class="formula">学習　(K + 0.2² I) α = y<br>推論　μ(Q) = Σᵢ αᵢ ρᵢ(Q)</div>
+   <p>このページでは事前平均0、信号の標準偏差1、想定する独立な測定ノイズの標準偏差0.2で固定。K の i 行 j 列は学習行 i と j の近さです。尺度を固定したまま y だけ動かすと、K は同じでも、複数の係数が一緒に変わります。</p>
+   <div class="live" id="system"></div>
+   <p>ここで示すのは全行を使う厳密なGPRの予測平均です。事前平均や定数カーネルがあれば基準の高さも加わります。近似法では使う項数が変わることがあります。<a href="index.html#matrix">2行で連立方程式を解く →</a></p>
+  </details>
+  <details><summary>3項なら、完成した面にも必ず山や谷が3つある？</summary>
+   <p>隣り合う山は、重ねると1つの山に見えることがあります。逆向きなら打ち消し合います。係数が0の項もあります。「行数」は式に並ぶ項の数で、見える頂点の数は形の重なり方で変わります。</p>
+   <p>H₁ だけを使うと、H₂ 方向の距離はいつでも0として扱います。立体図では同じ断面が奥まで続き、山が尾根になります。</p>
+  </details>
+ </div>
+</section>
+
+<section id="transform">
+ <div class="eyebrow">03 <span></span> 仮説の釣鐘と、近さの釣鐘</div>
+ <h2>1行しかないのに、山が2つ？</h2>
+ <p>今度は日当たりを表す元の数値 R を0〜100とします。「中くらいがちょうどいい」という仮説で R を山形に変換してから、GPRに見せます。測ったのは R = 30、y = 2 の1行だけです。</p>
+ <div class="live lab">
+  <div class="bar">
+   <div class="row" id="modes"><button data-mode="raw">そのまま</button><button data-mode="bell">山形に変換</button><button data-mode="both">山形＋そのまま</button></div>
+   <button id="resetTransform">やり直す</button>
+  </div>
+  <div class="pair trio">
+   <div class="visual">
+    <div class="plothead"><h3>① 仮説値を作る</h3><button class="expand" data-zoom="feature">拡大</button></div>
+    <div id="feature" class="diagram drag"></div><small id="featureNote"></small>
+   </div>
+   <div class="visual">
+    <div class="plothead"><h3>② 近さを測る</h3><button class="expand" data-zoom="similarity">拡大</button></div>
+    <div id="similarity" class="diagram"></div><small id="similarityNote"></small>
+   </div>
+   <div class="visual">
+    <div class="plothead"><h3>③ 元の R で予測を見る</h3><button class="expand" data-zoom="prediction">拡大</button></div>
+    <div id="prediction" class="diagram drag"></div><small id="predictionNote"></small>
+   </div>
+  </div>
+  <div class="twin adjust" id="rawCtrl"></div>
+  <div class="row shortcuts"><button data-r="30">測った 30</button><button data-r="50">仮説の中心 50</button><button data-r="70">反対側の 70</button></div>
+  <div id="transformReport" class="report" role="status"></div>
+ </div>
+ <div class="explain">
+  <p>山形の仮説 H(R) = 10 exp(−(R − 50)² / (2 × 20²)) では、30 と 70 は同じ約6.07に変換されます。GPRから見ると距離は0。どちらも測定と同じ座標なので、元の R で描くと山が2つ現れます。</p>
+  <p>仮説の中心は50。GPR側の釣鐘の中心は、測定行の座標 H(30) です。仮説値が最大の場所で予測も最大になるとは限りません。「山形＋そのまま」で元の値も2列目として渡すと、30と70を区別できます。</p>
+  <details><summary>GPRの「ガウス」は、この釣鐘のこと？</summary><p>ガウス過程という名前は、いくつかの地点での関数値がまとめて多変量正規分布に従うことに由来します。ここで近さに釣鐘を使うのは、RBFカーネルを選んだからです。別のカーネルを使うガウス過程もあります。<a href="index.html#paths">曲線の分布を見る →</a></p></details>
+ </div>
+</section>
+
+<section id="size">
+ <div class="eyebrow">04 <span></span> 仮説を増やす実験と、測定を増やす実験</div>
+ <h2>10列 × 115行だと、何が変わる？</h2>
+ <p>正解に効くのは最初の2列だけ。残りの8列は独立な乱数です。まず行数を固定して、1列、2列、10列の順に選びます。次は列数を固定して、測定を増やしてみましょう。</p>
+ <div class="live lab">
+  <div class="bar">
+   <div class="row" id="dims"></div>
+   <div class="row"><button id="resample">点を引き直す</button><button id="resetScale">やり直す</button></div>
+  </div>
+  <div class="scaleGrid">
+   <div class="visual">
+    <div class="plothead"><h3>未測定100行での予測誤差</h3><button class="expand" data-zoom="scale">拡大</button></div>
+    <div class="diagram" id="scale"></div>
+    <div id="counts" class="row"></div>
+   </div>
+   <div class="controls">
+    <h3 id="sizeTitle"></h3>
+    <div id="tableSketch"></div>
+    <div class="readings" id="stats"></div>
+    <small id="seed"></small>
+   </div>
+  </div>
+  <div id="scaleReport" class="report" role="status"></div>
+ </div>
+ <div class="explain">
+  <p>10列なら、1行につき10個の差を二乗して足します。それで1つの近さが決まります。115行なら近さは115個、係数も115個。1回の予測で足すのは115項です。学習時に作る K は115行 × 115列になります。</p>
+  <details><summary>列や行が増えれば、予測は必ずよくなる？</summary>
+   <p>重要な変数が加われば、混ざっていた条件を区別できます。関係のない変数まで同じ重みで使うと、関係のある2列が似ていても遠く感じます。測定を増やすと近くに点が来る機会が増えますが、すべての追加で誤差が下がる保証はありません。</p>
+   <p>正解は y = sin(πH₁ / 5) + cos(πH₂ / 5)。全列を0〜10の一様乱数で作り、測定値にはノイズを加えません。GPR側は全列共通の ℓ = 2、想定ノイズ0.2。データの先頭から選んだ行だけを学習に使います。検証用の100行は全設定で共通です。</p>
+   <p>指標は正解との誤差の二乗平均平方根（RMSE）です。最短距離は各検証点から最も近い学習行までの距離を100行で平均した値です。幅を固定したこの例の結果から、必要なデータ数や最適な列数を一般には決められません。</p>
+  </details>
+  <p class="source">計算の参考　Rasmussen &amp; Williams, <cite>Gaussian Processes for Machine Learning</cite>（2006）<br>
+   <a href="https://gaussianprocess.org/gpml/chapters/RW2.pdf">第2章　式2.25、2.27 と予測平均（PDF）</a>　<a href="https://gaussianprocess.org/gpml/chapters/RW4.pdf">第4章　共分散関数（PDF）</a></p>
+ </div>
+</section>
+<footer><a href="#main">ページの先頭へ ↑</a><a href="index.html">池の実験</a><a href="truth.html">正解を作る実験 →</a></footer>
+</main>
+<dialog id="zoom" aria-label="図と計算を拡大">
+ <div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div>
+ <div id="zoomSettings"></div>
+ <div class="zoom-scroll"><div class="diagram" id="zoomPlot"></div></div>
+ <div id="zoomResults"></div>
+</dialog>
+</body>
+</html>
