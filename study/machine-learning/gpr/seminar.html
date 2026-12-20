@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPRをどう説明する？ みんなで試す9問｜家族のまなび帳</title>
+<meta name="description" content="ガウス過程回帰を予想・実験・対話で学ぶ9問。測定誤差、実験計画、因果、近さの定義、再学習、95%の帯を実際に計算。配布用と進行用のPDF付き。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/gpr/lesson.css">
+<link rel="stylesheet" href="../../../assets/gpr/seminar.css">
+<script defer src="../../../assets/gpr/model.js"></script>
+<script defer src="../../../assets/gpr/seminar-cases.js"></script>
+<script defer src="../../../assets/gpr/seminar-model.js"></script>
+<script defer src="../../../assets/gpr/seminar-plot.js"></script>
+<script defer src="../../../assets/gpr/seminar.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+ <span class="wordmark"><b>f.</b> 家族のまなび帳</span>
+ <a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="index.html">GPR入門</a>
+</nav>
+<main id="main">
+<header class="mast">
+ <div>
+  <div class="eyebrow">機械学習 03 <span></span> ガウス過程回帰・勉強会編</div>
+  <h1>GPRをどう説明する？</h1>
+  <p>予想を聞く。条件をひとつ変える。最後は、自分の言葉で説明する。</p>
+ </div>
+ <div class="files"><a href="../../../print/gpr-questions.pdf">参加者用の問い <b>PDF</b></a><a href="../../../print/gpr-facilitator.pdf">進行役用の解説 <b>PDF</b></a></div>
+</header>
+<details id="guide">
+ <summary>初めての方へ　30秒で話すGPRと、勉強会の進め方</summary>
+ <div class="guideGrid">
+  <div>
+   <h2>どんなことができるの？</h2>
+   <p>たとえば、庭の数か所で苗の草丈を測ります。測っていない場所の草丈を知りたいとき、日当たりや水分が似た鉢が手掛かりになりそうです。</p>
+   <p>ガウス過程回帰（GPR）は、条件が似た場所の値がどのくらい一緒に変わるかを決め、測定で予想を更新します。予測の中心と、まだどれくらい分からないかを一緒に計算できます。</p>
+  </div>
+  <div>
+   <h2>1問だけでも、3問ずつでも</h2>
+   <p>最初に各自で選び、違う予想をした人に理由を聞きます。答えを開き、つまみを動かした後で、別の人に説明を頼みます。選択はこの画面だけのもので、集計や送信はしません。</p>
+   <p>投影表示では図と問いを大きく表示します。左右の矢印キーで段階を移動し、Esc で投影を終了できます。参加者用は答えなし、進行役用は解説と問い返し付きです。各PDFは1テーマ1ページです。</p>
+  </div>
+ </div>
+</details>
+<noscript><p>図を動かすにはJavaScriptを有効にしてください。上のPDFで9問すべての図と解説を読めます。</p></noscript>
+
+<div class="live" id="workshop">
+ <nav class="paths" aria-label="テーマから選ぶ">
+  <a href="#sprout"><b>はじめての3問</b><span>01 – 03　予測と測定誤差</span></a>
+  <a href="#target"><b>実験を組み立てる3問</b><span>04 – 06　次の測定と検証</span></a>
+  <a href="#clock"><b>数式を読み解く3問</b><span>07 – 09　距離と予測の意味</span></a>
+ </nav>
+ <nav id="questions" aria-label="9つの問い"></nav>
+ <article id="board" aria-labelledby="question">
+  <div class="toolbar">
+   <div class="progress"><b id="number"></b><span id="phase"></span></div>
+   <div class="row">
+    <button id="share">問いのリンクをコピー</button>
+    <button id="project" aria-pressed="false">投影表示</button>
+   </div>
+  </div>
+  <div id="copyStatus" role="status"></div><input hidden readonly id="copyFallback" aria-label="この問いのリンク">
+  <h2 id="question" tabindex="-1"></h2>
+  <p id="setup"></p>
+  <div class="content">
+   <div class="figure">
+    <div class="plothead"><strong id="figTitle"></strong><button class="expand" id="expand">図を拡大</button></div>
+    <div id="chart"></div>
+    <div id="tune" hidden>
+     <label for="slider"><span id="knobLabel"></span><output id="value"></output></label>
+     <div class="row"><input type="range" id="slider"><button id="default">初期値</button></div>
+     <small id="action"></small>
+    </div>
+   </div>
+   <div class="side">
+    <div id="think">
+     <h3>どう予想しますか？</h3>
+     <div id="choices" role="group" aria-label="予想を選ぶ"></div>
+     <div id="selected" role="status"></div>
+     <p>理由もひとつ、考えてみてください。</p>
+    </div>
+    <div id="reveal" hidden>
+     <strong class="label">最初の問いへの答え</strong>
+     <h3 id="answer"></h3>
+     <p id="why"></p>
+     <div id="stats"></div>
+     <p id="note" role="status"></p>
+    </div>
+    <div id="explain" hidden>
+     <strong class="label">隣の人に、どう説明しますか？</strong>
+     <p id="say"></p>
+     <h3>もう一歩、考えてみる</h3>
+     <p id="ask"></p>
+     <details id="coach"><summary>進行役のヒントを開く</summary><p id="tip"></p></details>
+     <a id="further"></a>
+    </div>
+   </div>
+  </div>
+  <div class="controlsRow">
+   <div class="row"><button id="back">戻る</button><button id="reset">この問いをやり直す</button></div>
+   <button class="primary" id="advance"></button>
+  </div>
+  <details id="calculation"><summary>計算の条件と式を確認する</summary><p id="setting"></p><div class="formula" id="formula"></div></details>
+ </article>
+ <div class="under row"><button id="previous">← 前の問い</button><span id="remaining"></span><button id="skip">次の問い →</button></div>
+ <section id="finish" hidden>
+  <h2 tabindex="-1">自分の言葉で振り返る</h2>
+  <p>いちばん予想が外れたのはどの問いでしたか？ 「初めはこう思った」「この条件を変えるとこうなった」「次はこれを測りたい」の順に、ひとつだけ説明してみてください。</p>
+  <button id="restart">1問目からもう一度</button>
+ </section>
+</div>
+
+<section id="more">
+ <h2>質問が出たら、ここを動かす</h2>
+ <div class="guideGrid">
+  <div>
+   <h3>「何を学んだの？」</h3>
+   <a href="index.html#paths">あり得る曲線を測る前と後で比べる</a>
+   <a href="map.html#sum">各測定から作った山や谷を重ねる</a>
+   <a href="index.html#learn">曲線の滑らかさをデータから選ぶ</a>
+  </div>
+  <div>
+   <h3>「どこまで信じていい？」</h3>
+   <a href="truth.html#hidden">大事な変数を隠したときの予測を見る</a>
+   <a href="truth.html#extrapolate">測定範囲の外で直線の続きを予測する</a>
+   <a href="map.html#size">関係のない変数を増やして誤差を比べる</a>
+  </div>
+ </div>
+ <p class="source">数値はすべて架空です。通常の実験では近さにRBFカーネルを使い、図の帯は各位置の関数値の平均 ± 1.96標準偏差です。数値は表示時に丸めます。<br>参考　Rasmussen &amp; Williams, <cite>Gaussian Processes for Machine Learning</cite>（2006）　
+  <a href="https://gaussianprocess.org/gpml/chapters/RW2.pdf">第2章　予測分布（PDF）</a>　
+  <a href="https://gaussianprocess.org/gpml/chapters/RW4.pdf">第4章　共分散と周期性（PDF）</a>
+ </p>
+</section>
+<footer><a href="#main">先頭へ ↑</a><a href="../index.html">機械学習の一覧 →</a></footer>
+</main>
+<dialog id="zoom" aria-label="問いとグラフを拡大">
+ <div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div>
+ <div id="zoomSettings"></div><div class="zoom-scroll"><div id="zoomPlot"></div></div>
+ <div id="zoomResults"></div>
+</dialog>
+</body>
+</html>
