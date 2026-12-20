@@ -37,12 +37,14 @@ const GP = (() => {
   }
 
   function fit(points, {length = 4, noise = 0.3, scale = 1.5,
-                        mean = () => 5, feature = x => x} = {}) {
+                        mean = () => 5, feature = x => x,
+                        squaredDistance = (a,b) => (feature(a) - feature(b)) ** 2,
+                        jitter = 0} = {}) {
     const prior = scale ** 2;
-    const kernel = (a, b) => prior * Math.exp(-0.5 * ((feature(a) - feature(b)) / length) ** 2);
+    const kernel = (a, b) => prior * Math.exp(-0.5 * squaredDistance(a, b) / length ** 2);
     const cross = x => points.map(p => kernel(x, p.x));
     const K = points.map(p => cross(p.x));
-    const C = K.map((row, i) => row.map((v, j) => v + (i === j ? noise ** 2 : 0)));
+    const C = K.map((row, i) => row.map((v, j) => v + (i === j ? noise ** 2 + jitter : 0)));
     const L = cholesky(C);
     const residuals = points.map(p => p.y - mean(p.x));
     const alpha = solve(L, residuals);
@@ -57,7 +59,7 @@ const GP = (() => {
       return {x, k, mu: mean(x) + sumProduct(k, alpha), variance, reduction,
               sd: Math.sqrt(variance), readingSD: Math.sqrt(variance + noise ** 2)};
     }
-    return {predict, points, kernel, mean, length, noise, scale, C, K, L, alpha, residuals,
+    return {predict, points, kernel, mean, length, noise, scale, jitter, C, K, L, alpha, residuals,
             weights: x => solve(L, cross(x)), fitCost, volume, constant, nll: fitCost + volume + constant};
   }
 

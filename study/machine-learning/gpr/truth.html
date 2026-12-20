@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正解を作って、GPRを試す。｜機械学習 03 実験編 | 家族のまなび帳</title>
+<meta name="description" content="直線・山・波を組み合わせて測定データを作り、ガウス過程回帰を試す。0点、1点、見えない変数、測定誤差、外挿を正解と比較する。">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/family/navigation.css">
+<link rel="stylesheet" href="../../../assets/gpr/lesson.css">
+<link rel="stylesheet" href="../../../assets/gpr/truth.css">
+<script defer src="../../../assets/gpr/model.js"></script>
+<script defer src="../../../assets/gpr/experiment.js"></script>
+<script defer src="../../../assets/gpr/truth-charts.js"></script>
+<script defer src="../../../assets/gpr/truth.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+ <span class="wordmark"><b>f.</b> 家族のまなび帳</span>
+ <a class="site-home-link" href="../../../index.html">サイトのトップ</a><a href="../index.html">機械学習の一覧</a><a href="index.html">池の実験</a>
+</nav>
+<main id="main">
+<header>
+ <div class="eyebrow">機械学習 03 <span></span> ガウス過程回帰・実験編</div>
+ <h1>正解を作って、GPRを試す。</h1>
+ <p class="intro">正解の式を知っているのはあなたです。GPRには見せる変数と測定値を渡し、測定誤差をどれくらい見込むかを決めます。どこまで元の曲線を再現できるでしょう？</p>
+ <nav aria-label="このページの目次" class="jump"><a href="#work">実験する</a><a href="#compare">4つのデータセット</a><a href="#inside">予測式を分解</a><a href="#guide">考えてみる</a></nav>
+</header>
+<noscript><p>グラフを動かすには JavaScript を有効にしてください。下の「考えてみる」では、正解の式と具体例をそのまま読めます。</p></noscript>
+<section id="work" aria-label="実験する" class="live">
+ <div class="preset-list" role="group" aria-label="実験の初期条件" id="presets"></div>
+ <div class="lab">
+  <div class="banner">
+   <div><h2 id="question"></h2><p id="tip"></p></div>
+   <div class="row"><button id="action" class="primary"></button><button id="reset">やり直す</button></div>
+  </div>
+  <div class="split">
+   <div class="visual">
+    <div class="plothead">
+     <div class="legend">
+      <label class="check"><input id="showTruth" type="checkbox" checked><span class="truth">正解</span></label>
+      <span class="dot">測定値</span><span class="line">予測</span>
+      <label class="check"><input id="showBand" type="checkbox" checked><span class="band">約95%の帯</span></label>
+      <span class="old" id="pastKey" hidden>比較用</span>
+     </div>
+     <button class="expand" data-zoom="mainPlot">拡大</button>
+    </div>
+    <div class="chart pick" id="mainPlot"></div>
+    <div class="cursorRow"><label for="cursor">予測する A <output id="cursorVal"></output></label><input id="cursor" type="range" min="0" max="10" step=".0125"><button id="addHere">ここを測る</button></div>
+    <div class="tallies" id="readout"></div>
+    <div class="row minor">
+     <div id="slice" hidden><span>B の断面</span> <button data-side="-1">−1</button><button data-side="1">＋1</button></div>
+     <button id="pin">予測を残す</button><button id="unpin" hidden>比較を消す</button>
+     <label for="range">縦軸 <select id="range"><option value="6">±6</option><option value="12">±12</option><option value="30">±30</option></select></label>
+    </div>
+    <div id="pinInfo" hidden></div>
+   </div>
+   <div class="controls">
+    <div class="panels" role="group" aria-label="変える条件">
+     <button data-panel="law">正解の式</button><button data-panel="data">測定条件</button><button data-panel="fit">GPR</button>
+    </div>
+    <div id="lawPanel" class="pane">
+     <div id="parameters"></div>
+     <label class="check"><input id="two" type="checkbox">B = −1、＋1 の2条件で測る</label>
+     <small>高さや係数を0にすると、その項は消えます。B を使うときは「B の効果」や「A と B」も動かしてみましょう。</small>
+    </div>
+    <div id="dataPanel" class="pane" hidden>
+     <label for="design">A をどこで測る？</label>
+     <select id="design"><option value="full">全域に置く（0〜10）</option><option value="left">左半分だけ（0〜5）</option><option value="gap">中央を空ける（3〜7の内側なし）</option></select>
+     <small>配置を変えると手動で追加した位置は消えます。</small>
+     <h3>実際に混ぜるノイズ σ</h3>
+     <div id="levels" class="panels" role="group" aria-label="実際の測定ノイズ"></div>
+     <small>0なら測定値と正解がぴったり一致します。「GPR」でモデルが想定するノイズを別に設定できます。</small>
+     <div class="row"><button id="reroll">乱数を変える</button><button id="seedReset">元の乱数</button></div>
+     <small id="seedText"></small>
+     <label for="point">測った行を調べる</label><select id="point"></select>
+     <div id="readingDetail"></div>
+    </div>
+    <div id="fitPanel" class="pane" hidden>
+     <label for="inputs">GPRに見せる変数</label>
+     <select id="inputs"><option value="A">A だけ</option><option value="AB">A と B</option><option value="B">B だけ</option><option value="none">何も見せない（0変数）</option></select>
+     <label for="assumed">想定するノイズ σₙ</label>
+     <select id="assumed"><option value="match">実際の σ と同じにする</option><option value="0">0 で固定</option><option value="0.2">0.2 で固定</option><option value="0.6">0.6 で固定</option><option value="1.2">1.2 で固定</option></select>
+     <label for="length">長さ尺度 ℓ <output id="lengthVal"></output></label>
+     <input id="length" type="range" min=".2" max="5" step=".1">
+     <label class="check"><input type="checkbox" id="auto">ℓ を周辺尤度で選ぶ</label>
+     <div id="scores"></div>
+     <small>事前平均 0、信号の標準偏差 2。使う変数の差から距離を計算します。</small>
+    </div>
+   </div>
+  </div>
+  <div class="timeline">
+   <label for="n">測定した位置 <output id="size"></output></label>
+   <input id="n" type="range" min="0" max="17" step="1">
+   <div class="row"><button id="zero">0点</button><button id="back">1つ戻す</button><button class="primary" id="next">次の位置を測る</button><button id="all">全部</button></div>
+  </div>
+  <div id="report" class="report" role="status"></div>
+  <div id="conditions"></div>
+ </div>
+ <div class="equation">
+  <div class="plothead"><h3>あなたが作った正解</h3><button id="edit">式を調整する ↑</button></div>
+  <div id="truthFormula"></div>
+  <div id="parts"></div>
+  <div id="arithmetic"></div>
+ </div>
+ <details>
+  <summary>作った式から予測まで、どうつながっている？</summary>
+  <ol>
+   <li>正解 f は定数、直線、山、波、条件 B の効果、A と B の掛け算から作ります。数値はすべて架空です。A を 0〜10 とし、直線には u = (A − 5) / 5 を使います。</li>
+   <li>測定値 y = f + σz。z は平均0、標準偏差1の正規乱数です。測定する順番は固定です。「ここを測る」は選んだ位置を次の順番に挿入します。B を有効にすると毎回2行を同時に追加します。</li>
+   <li>GPRに渡すのは、選んだ入力と測定値 y です。初期設定では測定のばらつき σ も既知として使います。入力が0変数なら地点間の距離は常に0。すべてを同じ未知の値の繰り返し測定として扱います。</li>
+   <li>正解の式と検証データは、当てはまりの評価に使います。測定位置やつまみを変えるたび、選んだ分のデータで学習し直します。0点のときは測る前の分布だけを表示します。</li>
+  </ol>
+ </details>
+</section>
+
+<section id="compare">
+ <div class="eyebrow">比較実験 <span></span> 測定のばらつき</div>
+ <h2>同じ正解から、4つのデータセットを作る</h2>
+ <p>位置と乱数をそろえ、ノイズの大きさを4段階に変えます。測定値をどれだけ覚えたかと、まだ見ていない場所で正解にどれだけ近づいたかを比較してください。</p>
+ <div class="live">
+  <div id="comparison" role="group" aria-label="各データセットの結果を選択"></div>
+  <div id="compareNote"></div>
+  <div class="row tools"><button id="drawAgain">乱数を変えて4組を再生成</button><button id="export">4組のCSVを保存</button><a href="#work">上のグラフで見る ↑</a></div>
+ </div>
+ <details><summary>誤差の読み方と、正解を使わずに設定を選ぶ方法</summary>
+  <p><b>学習誤差</b>は学習に使った測定値 y と予測平均のずれ。<b>正解との誤差</b>は未測定の位置で、ノイズのない f と予測平均がどれだけ違うかです。<b>別の測定との誤差</b>はその検証位置で新たに誤差を加えた y とのずれ。すべて二乗平均平方根（RMSE）で、小さいほど近いことを示します。</p>
+  <p>検証位置は A = 0.033, 0.133, …, 9.933 の100か所。B があるときは両条件を含む200行で計算します。テスト用の乱数は学習用と分けています。帯は各位置で真の関数値に対する平均 ± 1.96σ（ここでの σ は事後標準偏差）です。1つの正解の上で95%の点を必ず含む保証はありません。</p>
+  <p>「ℓ を周辺尤度で選ぶ」では、学習データで負の対数周辺尤度が最も小さい候補を選びます。検証点は使いません。入力が全部同じなら距離で差がつかず、ℓ を選べません。<a href="index.html#learn">周辺尤度の計算に戻る</a></p>
+  <p>CSVには4組の学習行と検証行、正解の各項、乱数、測定値、予測、仮定したノイズと長さ尺度が入ります。矛盾して学習できなかった組は予測欄が空白になります。</p>
+ </details>
+</section>
+
+<section id="inside">
+ <div class="eyebrow">計算の中身 <span></span> 学習と推論</div>
+ <h2>結局、どんな式を当てはめた？</h2>
+ <p>この実験でGPRが作る予測平均は、測定点ごとに置いた山や谷の足し算です。<strong>学習で高さと向きを決め、推論でその位置の高さを足します。</strong> 正解を作った部品と見比べてください。</p>
+ <div class="live lab" id="decompose">
+  <div class="visual">
+   <div class="plothead"><h3>選んだ1項と合計</h3><button class="expand" data-zoom="sumPlot">拡大</button></div>
+   <div id="sumPlot" class="chart pick"></div>
+   <div class="legend"><span class="term">選んだ項</span><span class="other">残りの合計</span><span class="line">すべての合計</span></div>
+   <div class="cursorRow"><label for="probe">予測する A <output id="probeVal"></output></label><input id="probe" type="range" min="0" max="10" step=".0125"><button id="simple">1点で試す</button></div>
+   <div class="row"><label for="term">見る項</label><select id="term"></select><span id="termSide"></span></div>
+   <div id="sumText" class="formula"></div>
+   <div class="tableWrap" tabindex="0" role="region" aria-label="予測への各項の寄与"><table id="contribution"></table></div>
+  </div>
+ </div>
+ <details><summary>学習の係数 α と推論の重み w は何が違う？</summary>
+  <p>「直線＋波」という正解に近い曲線が描けても、GPRが直線と波の仕組みを突き止めたとは限りません。この実験では、RBFカーネルと呼ばれる山の形を決めておきます。</p>
+  <p>1行の入力を x とします。A だけなら距離は |A − Aᵢ|、両方なら √((A − Aᵢ)² + (B − Bᵢ)²)。この距離 d から共分散 k = 4 exp(−d² / (2ℓ²)) を計算します。</p>
+  <p><strong>学習</strong>では点どうしの共分散を並べた K を使い、C = K + σₙ² I として Cα = y を解きます。事前平均を0としたので右辺は測定値です。α は予測する場所が変わっても同じです。</p>
+  <p><strong>推論</strong>では予測地点と各測定点の共分散を並べた k を使い、予測平均 μ = Σ kᵢ αᵢ を計算します。Cw = k を解いて μ = Σ wᵢ yᵢ と書くこともできます。分散は 4 − Σ kᵢ wᵢ です。<a href="index.html#matrix">2点の行列を追いかける</a></p>
+  <p>想定ノイズが0で同じ入力に同じ値が重なるときは1行にまとめます。異なる値なら矛盾を表示します。0ノイズで異なる入力が3個以上のときだけ、数値計算を安定させるために対角へ 10⁻⁹ を加えます。非常に近い点や長い ℓ では大きな正負の項が打ち消し合うため、丸めた値の合計と予測がずれることがあります。</p>
+ </details>
+</section>
+
+<section id="guide">
+ <div class="eyebrow">予想してから試す <span></span> 答え合わせ</div>
+ <h2>データからは、何がわからない？</h2>
+ <details><summary>1点だけで、定数の式だとわかる？</summary>
+  <p>正解がどこでも2.5で、A = 5 の1点だけを誤差なしで観測した場合を考えます。このモデルの予測は 2.5 exp(−(A − 5)² / (2ℓ²))。1点を通って、遠くで事前平均0に戻る山です。定数と判断する材料はまだありません。</p><a href="#constant">1点の実験へ ↑</a>
+ </details>
+ <details><summary>ノイズがゼロで5点とも正確なら、波を見つけられる？</summary>
+  <p>正解を 3 sin(2πA / 5) とします。A = 0、2.5、5、7.5、10 で測るとすべて0です。ずっと0の関数でも、全く同じ測定結果になります。正確さと、どこで測ったかは別の問題です。A = 1.25 を測れば、初めて高さ3の山が見えます。</p><a href="#alias">波の実験へ ↑</a>
+ </details>
+ <details><summary>測定に誤差がなくても、同じ入力に違う答えが出る？</summary>
+  <p>正解が A と B で決まっているのに、A だけを渡すと B の違いがばらつきに見えます。B の値で予測が変わらないのはモデルに情報がないためです。B が現実に効かないとはいえません。</p><a href="#hidden">Bを隠す実験へ ↑</a>
+ </details>
+ <details><summary>この更新のどこがベイズ的？</summary>
+  <p>測る前から「近くなら似た値になりやすい」という形の予想を置きます。測定のばらつきも仮定すると、各曲線が今回の測定結果をどれだけ説明しやすいかが決まります。それを使って曲線の分布を更新するのがベイズ推論です。長さ尺度を固定して、0点から1点ずつ進めてみてください。帯が狭くても、その前提が現実に合わなければ大きく外れます。</p>
+  <p>この実験の自動設定では ℓ を候補から1つ選びます。ℓ の不確かさまですべて平均した分布ではありません。</p><a href="index.html#paths">曲線の分布を目で見る →</a>
+ </details>
+</section>
+<footer><a href="#main">ページの先頭へ ↑</a><a href="index.html">池の実験へ →</a></footer>
+</main>
+<dialog id="zoom" aria-label="グラフと実験条件の拡大表示">
+ <div class="plothead"><strong id="zoomTitle"></strong><button id="closeZoom">閉じる</button></div>
+ <div id="zoomSettings"></div><div class="zoom-scroll"><div id="zoomPlot"></div></div>
+ <div id="zoomResults"></div><p id="zoomPoints"></p>
+</dialog>
+</body>
+</html>
