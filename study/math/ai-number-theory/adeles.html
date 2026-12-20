@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103b40">
+  <title>1に近いのは、2と1025のどっち？ | 数学のトピックス · 家族のまなび帳</title>
+  <meta name="description" content="いつもの数直線なら、答えは2。ところが「2で何回割れるか」で測ると、順位が逆転します。割り算からアデールをのぞいてみましょう。">
+  <link rel="icon" href="../../../assets/icon.svg">
+  <link rel="stylesheet" href="../../../assets/family/style.css">
+  <link rel="stylesheet" href="../../../assets/family/navigation.css">
+  <link rel="stylesheet" href="topic.css">
+  <script defer src="topic.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+  <a class="site-home-link" href="../../../index.html">サイトのトップ</a>
+  <a href="../index.html">数学の一覧</a>
+  <a href="#contents">目次</a>
+  <a href="index.html">本編へ ↗</a>
+</nav>
+<main id="main">
+<header class="cover">
+  <div class="bound">
+    <div>
+      <p class="kicker">数学のトピックス　 /　別冊　アデール</p>
+      <h1>1に近いのは、<br>2と1025のどっち？</h1>
+      <p class="dek">いつもの数直線なら、答えは2。ところが「2で何回割れるか」で測ると、順位が逆転します。割り算からアデールをのぞいてみましょう。</p>
+      <a href="#near">距離を比べる ↓</a>
+    </div>
+    <svg viewBox="0 0 360 240" role="img" aria-label="1から2までの差は1、1から1025までの差は2を10回かけた数。">
+      <g fill="#f9fbef" font-family="Georgia,serif" font-size="28" text-anchor="middle">
+        <text x="180" y="40">1025 − 1 = 1024</text>
+        <text x="180" y="208">2 − 1 = 1</text>
+      </g>
+      <path d="M180 56V78M27 78H333M27 78V94M333 78V94" fill="none" stroke="#90dad0" stroke-width="2"/>
+      <g text-anchor="middle" fill="#ffe499" font-size="21" font-family="Georgia,serif">
+        <circle cx="27" cy="114" r="15" fill="#23555b"/><text x="27" y="121">2</text>
+        <circle cx="61" cy="114" r="15" fill="#23555b"/><text x="61" y="121">2</text>
+        <circle cx="95" cy="114" r="15" fill="#23555b"/><text x="95" y="121">2</text>
+        <circle cx="129" cy="114" r="15" fill="#23555b"/><text x="129" y="121">2</text>
+        <circle cx="163" cy="114" r="15" fill="#23555b"/><text x="163" y="121">2</text>
+        <circle cx="197" cy="114" r="15" fill="#23555b"/><text x="197" y="121">2</text>
+        <circle cx="231" cy="114" r="15" fill="#23555b"/><text x="231" y="121">2</text>
+        <circle cx="265" cy="114" r="15" fill="#23555b"/><text x="265" y="121">2</text>
+        <circle cx="299" cy="114" r="15" fill="#23555b"/><text x="299" y="121">2</text>
+        <circle cx="333" cy="114" r="15" fill="#23555b"/><text x="333" y="121">2</text>
+      </g>
+      <text x="180" y="156" font-size="14" fill="#c6e3db" text-anchor="middle">2 を 10 回かける</text>
+    </svg>
+  </div>
+</header>
+<div class="bound layout">
+<nav id="contents" aria-label="このページの目次">
+  <strong>このページの目次</strong>
+  <a href="#near"><b>01</b>近さの逆転</a>
+  <a href="#powers"><b>02</b>割れる回数</a>
+  <a href="#product"><b>03</b>積が1になる理由</a>
+  <a href="#adele"><b>04</b>アデールとは</a>
+  <a href="#try"><b>05</b>紙で挑戦・資料</a>
+</nav>
+<article>
+<section id="near">
+  <p class="kicker">01　2つのものさし</p>
+  <h2>どちらも、まずは差をとる</h2>
+  <p>1から2までの差は1。1から1025までの差は1024です。普通の距離なら、差の絶対値が小さいほうが近くなります。</p>
+  <p>今日はもう一つ、<strong>差が2で何回も割り切れるほど近い</strong>、というルールを使います。なぜそんな測り方が便利なのでしょう？</p>
+  <div class="tile live">
+    <div class="choices" role="group" aria-label="距離の測り方">
+      <button data-p="0" aria-pressed="true">普通の距離</button><button data-p="2" aria-pressed="false">2進距離</button><button data-p="3" aria-pressed="false">3進距離</button>
+    </div>
+    <p>1から、それぞれの数までの距離</p>
+    <div class="ruler"><b>2</b><div class="scale"><i id="markA"></i></div><strong id="distanceA">1</strong></div>
+    <div class="ruler"><b>1025</b><div class="scale"><i id="markB"></i></div><strong id="distanceB">1024</strong></div>
+    <div class="ticks"><span>1/1024</span><span>1</span><span>1024</span></div>
+    <small>左ほど近い。中心は1で、左右に1目盛り進むごとに距離が半分または2倍になる対数目盛りです。</small>
+    <p id="verdict" class="result" aria-live="polite"></p>
+  </div>
+  <p>2と1の差は、2では一度も割り切れません。一方、1025と1の差は 1024 ＝ 2¹⁰。2で10回も割り切れます。だから2進距離は、それぞれ 1 と 1/1024。<strong>1025のほうが1に近い</strong>のです。3で調べると、どちらの差も3で割れず、同じ距離1になります。</p>
+  <figure class="tile binary">
+    <div><b>1</b><code>0<mark>0000000001</mark></code></div>
+    <div><b>1025</b><code>1<mark>0000000001</mark></code></div>
+    <figcaption>どちらも2進法で11桁にそろえました。右の10桁が同じです。</figcaption>
+  </figure>
+  <p>差が2¹⁰で割り切れるとは、2進法で書いたとき下10桁が一致すること。2進距離は、この<strong>下の桁のそろい方</strong>を測っています。数字を0と1で書く「2進法」と、距離を決める「2進絶対値」は違う役割をもちます。</p>
+</section>
+
+<section id="powers">
+  <p class="kicker">02　割り算の実験</p>
+  <h2>割る数を変えてみよう</h2>
+  <p>2、3、5のように、1と自分自身だけが正の約数である、1より大きい整数を<strong>素数</strong>と呼びます。素数を一つ選んで p と書きましょう。差を p で1回割り切るごとに、距離も p 分の1にします。</p>
+  <div class="tile live">
+    <div class="controls">
+      <label>素数 p <select id="prime"><option>2</option><option>3</option><option>5</option><option>7</option></select></label>
+      <label>1と比べる数 <select id="other"><option>13</option><option>17</option><option>26</option><option>28</option><option>50</option><option>1025</option><option>1</option></select></label>
+    </div>
+    <div aria-live="polite">
+      <p id="diff"></p>
+      <div id="division"></div>
+      <p id="stepInfo" class="result"></p>
+    </div>
+    <div class="controls"><button id="back">一つ戻る</button><button id="next">次へ</button><button id="restart">最初から</button></div>
+  </div>
+  <p>例えば1と13の差は12。2で割ると 12 → 6 → 3 で止まり、距離は 1/4。3なら 12 → 4 で止まり、距離は 1/3。5では割れないので距離は1です。</p>
+  <details><summary>式で書くと？　同じ数を選んだら？</summary>
+    <p>ゼロでない整数 n が p で割り切れる回数を v<sub>p</sub>(n) と書きます。例えば v₂(12) ＝ 2 です。</p>
+    <div class="equation">|n|<sub>p</sub> ＝ p<sup>−v<sub>p</sub>(n)</sup></div>
+    <p>2つの数 a, b の距離は |a − b|<sub>p</sub>。同じ数の差は0で、何回割っても0なので、|0|<sub>p</sub> ＝ 0 と別に定めます。分数では、分子の回数から分母の回数を引きます。</p>
+  </details>
+</section>
+
+<section id="product">
+  <p class="kicker">03　積公式</p>
+  <h2>全部かけると、なぜ1に戻る？</h2>
+  <p>今度はゼロからの距離、つまり数の大きさに注目します。例えば 12 ＝ 2 × 2 × 3。普通の大きさに、素数ごとの大きさをかけてみましょう。</p>
+  <figure class="tile">
+    <div class="equation"><span class="pair">2 × 2</span> × <span class="pair second">3</span> × <span class="pair">1/4</span> × <span class="pair second">1/3</span> ＝ 1</div>
+    <figcaption>2が2個ある分を 1/4 が、3が1個ある分を 1/3 が打ち消します。</figcaption>
+  </figure>
+  <div class="tile live">
+    <label for="fraction">別の数でも試す</label>
+    <select id="fraction"><option>12</option><option>60</option><option>1024</option><option>13</option><option>12/5</option><option>6/8</option><option>−18</option><option>1</option><option>0</option></select>
+    <div aria-live="polite">
+      <p id="factorText"></p>
+      <div id="places"></div>
+      <p id="identity" class="result"></p>
+    </div>
+    <small>素因数として現れない素数の欄は、値がすべて1なのでまとめて表示します。0のときは例外です。</small>
+  </div>
+  <p>分数 12/5 なら、5は分母にあります。5進絶対値は逆向きに働いて5になり、分母の5が消えます。負の数も、普通の絶対値をとると符号が消えます。</p>
+  <p>ゼロでない有理数は、分子と分母をそれぞれ素数の積に分けられます。各素数が出てきた分だけ、その素数の絶対値が反対向きに働きます。だから<strong>どんなゼロでない有理数でも積は1</strong>。これが積公式です。</p>
+  <details><summary>記号で積公式を読む</summary>
+    <div class="equation">|x|<sub>∞</sub> × ∏<sub>p</sub> |x|<sub>p</sub> ＝ 1</div>
+    <p>∞ はいつもの絶対値の印。∏ は全部かける記号です。素数は無限にありますが、一つの有理数の分子や分母に登場するのは有限個です。ほかは1なので、実際に計算するのは有限個です。</p>
+  </details>
+</section>
+
+<section id="adele">
+  <p class="kicker">04　アデール</p>
+  <h2>素数ごとの情報を、ひと組にする</h2>
+  <p>ここまで同じ数をいろいろな方法で測ってきました。次はそれぞれの測り方に合う「数の世界」を用意します。</p>
+  <p>いつもの距離なら、有理数のすき間を埋めると、√2 のような数を含む実数の世界になります。同じことを p 進距離で行うと、<strong>p 進数</strong>の世界ができます。</p>
+  <figure class="tile coordinates">
+    <table>
+      <caption>アデールの例と、そこで測った値</caption>
+      <thead><tr><th>見る場所</th><th>実数</th><th>2進</th><th>3進</th><th>5進</th><th>…</th></tr></thead>
+      <tbody>
+        <tr><th>同じ12</th><td>12</td><td>12</td><td>12</td><td>12</td><td>…</td></tr>
+        <tr><th>絶対値</th><td>12</td><td>1/4</td><td>1/3</td><td>1</td><td>…</td></tr>
+        <tr><th>別の組</th><td>7</td><td>1/2</td><td>4</td><td>1</td><td>…</td></tr>
+      </tbody>
+    </table>
+    <figcaption>1行目と3行目がアデールの例。2行目は1行目の各成分を測った結果です。3行目の残りの成分はすべて1とします。</figcaption>
+  </figure>
+  <p>アデールは、実数と、各素数 p に対する p 進数を一つずつそろえた組です。成分は場所ごとに違ってもかまいません。ただし、<strong>p 進絶対値が1を超える成分は有限個</strong>という条件があります。</p>
+  <p>3行目の組で絶対値をかけると 7 × 2 × 1 × 1 × … ＝ 14。積公式が働いたのは、1行目のように<strong>同じゼロでない有理数</strong>をすべての場所に入れたからです。</p>
+  <details><summary>発展　アデール環の「′」の意味</summary>
+    <div class="equation">𝔸<sub>ℚ</sub> ＝ ℝ × ∏′<sub>p</sub> ℚ<sub>p</sub></div>
+    <p>ℚ<sub>p</sub> は p 進数の世界。右肩の ′ は「制限直積」の印です。例えばすべての素数 p について 1/p を入れると、毎回 p 進絶対値が p になります。1を超える場所が無限にあるので、これはアデールになりません。</p>
+  </details>
+  <a class="bridge" href="index.html#comparison-note"><small>本編へ戻る</small><strong>一つの数からテンソルに広げると？ →</strong>積公式から、ずれの合計を抑える不等式へ</a>
+</section>
+
+<section id="try">
+  <p class="kicker">05　自分で確かめる</p>
+  <h2>紙で挑戦　1の近くにある数</h2>
+  <p>1からの2進距離がちょうど 1/8、3進距離がちょうど 1/3 になる、1より大きい最小の整数を探そう。</p>
+  <details><summary>ヒントを見る</summary><p>1との差に、2がちょうど3個、3がちょうど1個含まれていればよいはずです。</p></details>
+  <details><summary>答えと理由を見る</summary><p>答えは<strong>25</strong>。差は 24 ＝ 2³ × 3 です。条件を満たす正の差は必ず24の倍数で、24自身が両方の回数を満たします。だからこれが最小です。</p></details>
+  <h3>もう少し詳しく</h3>
+  <ul class="refs">
+    <li><a href="https://kconrad.math.uconn.edu/blurbs/gradnumthy/characterQ.pdf">Keith Conrad の講義資料 ↗</a>　有理数のアデールと制限条件</li>
+    <li><a href="https://math.bu.edu/people/drhast/Notes/Math845-Class-field-theory-notes.pdf">Boston University の講義ノート ↗</a>　15.2節の積公式</li>
+    <li><a href="../../machine-learning/norms/index.html">まなび帳のノルムの実験 →</a>　長さの測り方を変える別の例</li>
+  </ul>
+</section>
+</article>
+</div>
+</main>
+<footer class="footer"><a href="../../../index.html">家族のまなび帳</a><a href="../index.html">数学の一覧</a><a href="#top">ページの先頭 ↑</a></footer>
+</body>
+</html>

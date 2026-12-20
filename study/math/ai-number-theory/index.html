@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ja" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103b40">
+  <title>行列のかけ算が、なぜ数論につながる？ | 数学のトピックス · 家族のまなび帳</title>
+  <meta name="description" content="計算を速くする研究から、素数の謎へ。OpenAIが公開した原稿を、三角形と小さな表を使って読み解きます。">
+  <link rel="icon" href="../../../assets/icon.svg">
+  <link rel="stylesheet" href="../../../assets/family/style.css">
+  <link rel="stylesheet" href="../../../assets/family/navigation.css">
+  <link rel="stylesheet" href="topic.css">
+  <script defer src="topic.js"></script>
+</head>
+<body class="has-site-navigation">
+<a class="skip" href="#main">本文へスキップ</a>
+<nav class="site-return-nav" aria-label="サイト内の移動">
+  <a class="site-home-link" href="../../../index.html">サイトのトップ</a>
+  <a href="../index.html">数学の一覧</a>
+  <a href="#contents">目次</a>
+  <a href="adeles.html">アデール編へ ↗</a>
+</nav>
+<main id="main">
+<header class="cover">
+  <div class="bound">
+    <div>
+      <p class="kicker">数学のトピックス　 /　本編　AI と数論</p>
+      <h1>行列のかけ算が、<br>なぜ数論につながる？</h1>
+      <p class="dek">計算を速くする研究から、素数の謎へ。OpenAIが公開した原稿を、三角形と小さな表を使って読み解きます。</p>
+      <a href="#cost">図で試す ↓</a>
+    </div>
+    <svg viewBox="0 0 360 260" role="img" aria-label="2か所で共有する添字を線分、3か所で共有する添字を正三角形で表した図">
+      <g fill="none" stroke="#90dad0" stroke-width="2">
+        <path d="M29 177H129"/>
+        <path d="M190 177L260 55L330 177Z" fill="#20565b"/>
+        <path d="M190 177L260 136L330 177M260 136V55" stroke-dasharray="3 5"/>
+      </g>
+      <g fill="#ffe499"><circle cx="29" cy="177" r="6"/><circle cx="129" cy="177" r="6"/><circle cx="190" cy="177" r="6"/><circle cx="260" cy="55" r="6"/><circle cx="330" cy="177" r="6"/></g>
+      <g fill="white" font-family="Georgia,serif" font-size="22" text-anchor="middle" font-style="italic">
+        <text x="29" y="204">x</text><text x="129" y="204">y</text><text x="79" y="159">j</text>
+        <text x="190" y="204">x</text><text x="330" y="204">y</text><text x="260" y="37">w</text><text x="260" y="127">j</text>
+      </g>
+      <g fill="#c6e3db" font-size="13" text-anchor="middle"><text x="79" y="240">2か所で共有</text><text x="260" y="240">3か所で共有</text></g>
+    </svg>
+  </div>
+</header>
+<div class="bound layout">
+<nav id="contents" aria-label="このページの目次">
+  <strong>このページの目次</strong>
+  <a href="#cost"><b>01</b>三角形で測る</a>
+  <a href="#matrix"><b>02</b>余りで見えること</a>
+  <a href="#four"><b>03</b>4つの予想</a>
+  <a href="#evidence"><b>04</b>証明の確かめ方</a>
+  <a href="#sources"><b>05</b>動画と原稿</a>
+</nav>
+<article>
+<section id="cost">
+  <p class="kicker">01　計算と図形</p>
+  <h2>同じ番号を、何か所で使う？</h2>
+  <p>表と表をかける「行列の積」では、左の表の横一列と、右の表の縦一列を取り出します。例えば、次の計算で同じ色の組を見てください。</p>
+  <figure class="tile">
+    <div class="equation" aria-label="2かける5、たす、3かける7は31"><span class="pair">2 × 5</span> ＋ <span class="pair second">3 × 7</span> ＝ 31</div>
+    <figcaption>左の表から（2, 3）、右の表から（5, 7）。1番目どうし、2番目どうしをかけて足します。</figcaption>
+  </figure>
+  <p>「何番目どうしを組にするか」を表す番号を<strong>添字</strong>といいます。行列積では同じ番号を左右で共有します。たくさんの組み合わせを一つにまとめて表せば、計算全体にどんな重複があるかを調べられます。</p>
+  <details><summary>配列とテンソルはどうつながる？</summary>
+    <p>表の一つのマスは「行と列」で決まります。表を何枚も重ねると「行・列・何枚目」の3つで決まります。テンソルは、基準となる座標を選ぶと、このようにいくつもの添字をもつ配列で表せます。</p>
+    <p>行列積そのものも、左のマス・右のマス・答えのマスの3つを指定し、「この組のかけ算をこのマスに足すなら1、それ以外は0」と記録できます。この表し方を使うと、計算を少ないかけ算の組に分解できるか、という問いが生まれます。</p>
+  </details>
+  <h3>番号の選択肢が増えると、負担はどう変わる？</h3>
+  <p>論文では、同じ番号を使う場所を平面上の点で表します。2か所なら点の間の距離、3か所なら三角形の周りの長さの半分。そこに、番号を表すのに必要なビット数をかけます。</p>
+  <div class="tile live" id="geometry">
+    <div class="choices" role="group" aria-label="共有する場所の数"><button data-sites="2" aria-pressed="false">2か所</button><button data-sites="3" aria-pressed="true">3か所</button></div>
+    <div class="split">
+      <svg viewBox="0 0 240 218" role="img" aria-label="一辺1の正三角形と、長さ1の底辺を比較">
+        <path d="M30 180L120 24.115L210 180Z" stroke="#aabeb8" stroke-dasharray="4 5" fill="none"/>
+        <g id="summit"><path d="M30 180L120 24.115L210 180" fill="#dff1e9" stroke="#207467" stroke-width="3"/>
+          <circle cx="120" cy="24.115" r="6" fill="#b6502f"/><text x="53" y="100">1</text><text x="176" y="100">1</text></g>
+        <path d="M30 180H210" stroke="#207467" stroke-width="3"/><circle cx="30" cy="180" r="6" fill="#b6502f"/><circle cx="210" cy="180" r="6" fill="#b6502f"/><text x="115" y="207">1</text>
+      </svg>
+      <div>
+        <label for="bits">共有する番号の選択肢　<strong id="options">2通り</strong></label>
+        <input type="range" id="bits" min="1" max="5" value="1">
+        <div class="ends"><span>2通り</span><span>32通り</span></div>
+        <p class="result" aria-live="polite" id="costValue"></p>
+        <small id="comparison"></small>
+      </div>
+    </div>
+    <button class="reset" id="resetCost">最初に戻す</button>
+  </div>
+  <p>一辺が1の正三角形なら、周りの長さは3。2通りなら1ビットなので、コストは 3 ÷ 2 × 1 ＝ <strong>1.5</strong>。4通りなら「00、01、10、11」の2ビットで、コストは<strong>3</strong>です。これは論文が定義した量で、実際の通信時間や配線の長さとは区別します。</p>
+  <p>この量を測る利点は、点ごとに決められた変換をしても、共有する番号の組から別の組を作るときに、コストを増やせないことです。例えばコスト1の材料だけで1.5のものを作れない、と図から判断できます。</p>
+</section>
+
+<section id="matrix">
+  <p class="kicker">02　計算から数論へ</p>
+  <h2>「余り」にすると、表の一部が消える</h2>
+  <p>今度は同じ表を、素数ごとに違う方法で見ます。右下が12の表を、すべてのマスについて「2で割った余り」にすると、何が起きるでしょう。</p>
+  <div class="tile live">
+    <div class="choices" role="group" aria-label="割る素数"><button data-mod="2" aria-pressed="true">2で割る</button><button data-mod="3" aria-pressed="false">3で割る</button><button data-mod="5" aria-pressed="false">5で割る</button></div>
+    <div class="matrices">
+      <div>元の表<div class="matrix"><span>1</span><span>0</span><span>0</span><b id="entry">12</b></div></div>
+      <span>→</span>
+      <div>余りの表<div class="matrix"><span>1</span><span>0</span><span>0</span><b id="rem">0</b></div></div>
+    </div>
+    <label for="number">右下の数を変える</label>
+    <select id="number"><option>12</option><option>2</option><option>4</option><option>8</option><option>15</option></select>
+    <p id="rank" aria-live="polite" class="result"></p>
+    <button class="reset" id="resetMatrix">最初に戻す</button>
+  </div>
+  <p>12は2で割り切れるので、余りの表の下の行はすべて0。独立な行の数を「ランク」と呼びます。ここでは2から1に減ります。5で割ると右下に2が残り、ランクは2のままです。</p>
+  <h3>見落とした情報は何だろう？</h3>
+  <p>右下を 2、4、8 と変えても、2で割った余りはすべて0です。ところが、2で割り切れる回数は1回、2回、3回。もう一歩詳しく測るには、<strong>どの素数で、何回割れるか</strong>が必要です。</p>
+  <a class="bridge" href="adeles.html"><small>別冊　割り算から始めるアデール</small><strong>1に近いのは、2と1025のどっち？ →</strong>素数を切り替えて、近さが逆転する理由を確かめる</a>
+  <h3 id="comparison-note">各地の情報を、一つの制約にまとめる</h3>
+  <p>普通の大きさを12とすると、2の側では 1/4、3の側では 1/3。かけるとぴったり1です。これが数に対する<strong>積公式</strong>。一つの見方で見落としたことを、別の見方が補います。</p>
+  <p>では、表が長方形だったり、添字が3つ以上あったりしたら？　OpenAIの原稿は、図形を使う測り方と素数ごとの測り方を比べ、<strong>ずれの合計がどこまで大きくなれるか</strong>を抑えます。ここで、計算の研究から来た幾何学と数論が出会います。</p>
+  <details><summary>もう一歩進む　等式から不等式へ</summary>
+    <p>正方行列なら、行列式という一つの数を作れます。上の例の行列式は右下の数です。長方形の行列や一般のテンソルでは同じ方法を使えません。</p>
+    <p>そこで、テンソルをかけ合わせると値が足し算になる測り方を使います。距離1の2点に置いたゼロでない行列の場合、大域的な値はランクの対数です。</p>
+    <p>12月12日公開の比較定理では、所定の条件のもと、局所的な測定値とその上限とのずれを平均し、重みを付けて足します。その合計を、尺度を表す正の数と、係数の複雑さを測る「対数的な高さ」の積で上から抑えます。先ほどの余りの実験は、比較が必要な理由を示す例です。</p>
+    <a href="https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026">比較定理の原稿を読む ↗</a>
+  </details>
+</section>
+
+<section id="four">
+  <p class="kicker">03　研究をたどる</p>
+  <h2>4つの予想は、何が難しい？</h2>
+  <p>参考動画が取り上げた4題です。それぞれの原稿で、テンソルを使う場面は異なります。まずは、足し算だけで試せる問題から。</p>
+  <div class="problem">
+    <h3><em>A</em> abc予想</h3>
+    <p>1 ＋ 8 ＝ 9。8は2だけ、9は3だけで作れます。3つの数に出てくる素数を1回ずつかけると、2 × 3 ＝ 6。答えの9よりも小さくなりました。</p>
+    <div class="tile live">
+      <label for="abc">足し算を選ぶ</label>
+      <select id="abc"><option value="1,8">1 ＋ 8 ＝ 9</option><option value="3,5">3 ＋ 5 ＝ 8</option><option value="1,80">1 ＋ 80 ＝ 81</option><option value="5,27">5 ＋ 27 ＝ 32</option></select>
+      <div id="factors" aria-live="polite"></div>
+      <div class="barline">和 c <b id="sumValue"></b></div><div class="track"><i id="sumBar"></i></div>
+      <div class="barline">素数の積 rad(abc) <b id="radValue"></b></div><div class="track"><i id="radBar"></i></div>
+      <small>棒の目盛りは共通で、左端が0、右端が100です。</small>
+    </div>
+    <p>素数の種類が少ないまま、和だけがどこまでも大きくなることに、どんな制限があるでしょう。OpenAIの原稿は、素数との出会いを一度ずつ数えるヴォイタ予想の不等式から具体的な上限を導き、別の証明ではテンソルのアデール的比較を使います。</p>
+    <details><summary>「和がいつも小さい」とは言えない。正確には？</summary><p>共通の素因数をもたない正の整数 a, b, c で a ＋ b ＝ c とします。どんなに小さい ε ＞ 0 に対しても、ε だけで決まる定数 K が存在して、すべての組で c ≤ K × rad(abc)<sup>1＋ε</sup> となる、という予想です。</p></details>
+    <a href="https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026">abc予想の原稿 ↗</a>
+  </div>
+  <div class="problem">
+    <h3><em>B</em> ビール予想とフェルマーの最終定理</h3>
+    <div class="equation">2³ ＋ 2³ ＝ 2⁴</div>
+    <p>8 ＋ 8 ＝ 16。指数がすべて3以上の整数でも、底の数が共通の素因数2をもてば、このような例が作れます。</p>
+    <p>では、正の整数の累乗でこの足し算が成立するとき、3つの底には必ず共通の素因数があるでしょうか。これがビール予想です。原稿では、多くの素数を同時に比較する方法から、数の大きさを制限する不等式へ進みます。</p>
+    <details><summary>指数をそろえるとフェルマーにつながるのはなぜ？</summary><p>もし xⁿ ＋ yⁿ ＝ zⁿ（整数 n ≥ 3）に正の整数解があれば、x, y, z を最大公約数で割っても式は保たれます。こうして共通の素因数をもたない解ができますが、ビール予想が正しいと、そんな解は存在できません。</p></details>
+    <a href="https://github.com/openai/math/tree/main/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026">ビール予想の原稿 ↗</a>
+  </div>
+  <div class="problem">
+    <h3><em>C</em> シャヌエル予想</h3>
+    <div class="equation">e<sup>iπ</sup> ＝ −1</div>
+    <p>複雑そうな数 iπ を指数に入れると、答えは整数。出力だけを見ると、入力の複雑さが消えたように見えます。では、入力と出力を一緒に数えたら？</p>
+    <p>この予想は、入力に有理数を使った一次関係がないとき、入力と出力の中に、どれだけ多くの数が多項式の関係に縛られずに残るかを問います。原稿では、指数とその結果を結ぶ経路に沿った積分を使い、積分の値どうしの関係を扱う研究につなげています。</p>
+    <details><summary>入力が n 個のときの言い方</summary><p>有理数上で一次独立な複素数 z₁, …, zₙ を用意します。これらと e<sup>z₁</sup>, …, e<sup>zₙ</sup> を合わせた2n個から、少なくとも n 個を代数的に独立になるように選べる、という主張です。代数的に独立とは、その組を代入すると0になる有理数係数のゼロでない多項式が一つもないことです。</p></details>
+    <a href="https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026">シャヌエル予想の原稿 ↗</a>
+  </div>
+  <div class="problem">
+    <h3><em>D</em> 拡張リーマン予想</h3>
+    <figure class="tile">
+      <svg viewBox="0 0 360 158" role="img" aria-label="実部が0と1の間の帯。中央の縦線は実部が2分の1。">
+        <rect x="80" y="8" width="200" height="116" fill="#e0f1ed"/>
+        <path d="M25 124H335M80 8V124M280 8V124" stroke="#406660" fill="none"/>
+        <path d="M180 8V124" stroke="#b6502f" stroke-width="3"/>
+        <g font-size="15" fill="#253b39" text-anchor="middle"><text x="80" y="146">0</text><text x="180" y="146">1/2</text><text x="280" y="146">1</text><text x="329" y="146">実部</text><text x="45" y="24">虚部 ↑</text><text x="227" y="62" fill="#993c20">中央の線</text></g>
+      </svg>
+      <figcaption>複素数を横と縦の2つの数で描いた平面の一部。予想が指定する位置を示しています。</figcaption>
+    </figure>
+    <p>素数の現れ方を調べる手がかりに、ゼータ関数という関数があります。値が0になる入力を「零点」と呼びます。図の帯の中にある零点は、すべて中央の線上にあるでしょうか。</p>
+    <p>数の範囲を有理数からさまざまな数体に広げ、デデキントゼータ関数について同じことを問うのが、ここでの拡張版です。原稿では素数に重みを付けて数え、その合計を抑えるために、表のランクの変化を手がかりにテンソルの不等式を使います。</p>
+    <a href="https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026">拡張リーマン予想の原稿 ↗</a>
+  </div>
+</section>
+
+<section id="evidence">
+  <p class="kicker">04　発表を読む</p>
+  <h2>「AIが解いた」は、どこまで確かめた？</h2>
+  <ol class="timeline">
+    <li><time datetime="2026-11-24">2026年11月24日</time>行列積などの計算量を調べる研究で、テンソルを平面に置いて測る方法を発表。行列積に必要な計算回数の増え方を表す指数について、9/4という値を報告。</li>
+    <li><time datetime="2026-12-12">12月12日</time>数論的テンソル幾何学（算術テンソル幾何学）やアデール的比較の原稿とともに、シャヌエル予想、abc予想、拡張リーマン予想などの証明を公開。</li>
+    <li><time datetime="2026-12-14">12月14日</time>同じ比較を多くのテンソルや尺度に一斉に適用できる形へ発展させ、ビール予想などの証明を公開。</li>
+  </ol>
+  <p>これは原稿の公開順です。OpenAIは、検証の進み具合が原稿ごとに異なると説明しています。ニュースを読むときは、次の3点を分けてみましょう。</p>
+  <dl>
+    <dt>原稿には何と書いてある？</dt><dd>結論と、そこにたどり着くまでの理由を読むことができます。</dd>
+    <dt>計算機は何を確認した？</dt><dd>Lean は、記号で正確に書いた命題が、指定した前提から論理的に導けるかを検査する仕組みです。公開された形式証明がどの命題を対象にしているかも確認します。</dd>
+    <dt>専門家は何を読む？</dt><dd>記号に直した命題が元の問いと一致するか、原稿の途中の議論が正しいか、どこに新しい考えがあるかを調べます。</dd>
+  </dl>
+  <p class="question"><strong>家族で話してみよう</strong>　1万個の例がすべて正しかったら、次の1個も必ず正しいと言える？　では、反例が1個見つかったときは？</p>
+</section>
+<section id="sources">
+  <p class="kicker">05　さらに読む</p><h2>参考動画と研究原稿</h2>
+  <ul class="refs">
+    <li><a href="https://youtu.be/K3GoXambT6E">趣味の大学数学「数論的テンソル幾何学入門」↗</a><br>木村すらいむさんの動画。4つの予想を紹介しています。</li>
+    <li><a href="https://github.com/openai/math/blob/main/history.md">OpenAI の発表履歴 ↗</a>　11月と12月の原稿の関係</li>
+    <li><a href="https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic tensor geometry ↗</a>　共有する添字と三角形</li>
+    <li><a href="https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026">同時アデール的比較の原稿 ↗</a>　ビール予想への準備</li>
+    <li><a href="https://github.com/openai/math">OpenAI の公開資料と検証範囲 ↗</a> ／ <a href="https://www.nature.com/articles/d41586-026-04079-8">Nature の報道 ↗</a></li>
+  </ul>
+  <small>2026年12月20日時点。各原稿の主張を紹介しています。ここで試した例だけでは、4つの予想の証明にはなりません。</small>
+  <a href="adeles.html" class="bridge"><small>次に読む　別冊</small><strong>割り算から始めるアデール →</strong></a>
+</section>
+</article>
+</div>
+</main>
+<footer class="footer"><a href="../../../index.html">家族のまなび帳</a><a href="../index.html">数学の一覧</a><a href="#top">ページの先頭 ↑</a></footer>
+</body>
+</html>
