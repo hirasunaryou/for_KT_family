@@ -45,7 +45,7 @@
 | `study/index.html` | 勉強の入口・教科一覧 |
 | `study/machine-learning/index.html` | 機械学習トピックスの一覧 |
 | `study/machine-learning/gpr/index.html` | ガウス過程回帰。水深の模擬測定、事前・事後分布、1点の影響、2点の重み、周辺尤度と検証誤差、入力変換と事前平均の6実験。計算は `assets/gpr/model.js`、数値・操作テストは `node tests/gpr.cjs` |
-| `study/machine-learning/gpr/truth.html` | GPR実験編。正解の合成、4水準のノイズ、0〜2変数、未測定位置での評価、予測の項別表示、CSV。データ生成と実験は `assets/gpr/experiment.js`、テストは `node tests/gpr-truth.cjs` |
+| `study/machine-learning/gpr/truth.html` | GPR実験編。正解の合成、4水準のノイズ、0〜2変数、未測定位置での評価、予測の項別表示、CSV。「Bを隠す」ではヒーターのつまみと電源を使い、学習に渡す列と表示条件を比較。データ生成と実験は `assets/gpr/experiment.js`、2条件の表示は `assets/gpr/truth-pairs.js`、テストは `node tests/gpr-truth.cjs` |
 | `study/machine-learning/gpr/map.html` | GPR地図編。2列の距離、行ごとの山・谷と断面、仮説変換、最大115行×10列の模擬実験。計算は `assets/gpr/space-model.js`、テストは `node tests/gpr-map.cjs` |
 | `study/machine-learning/gpr/seminar.html` | GPR勉強会編。予測と測定誤差、次の測定と検証、距離と予測の意味を扱う9問。計算と図は `assets/gpr/seminar-*.js`。日本語フォントのある環境で `node scripts/build-gpr-seminar.cjs` を実行して `print/gpr-questions.pdf` と `print/gpr-facilitator.pdf` を再生成。テストは `node tests/gpr-seminar.cjs` |
 | `study/machine-learning/loss-landscape/amari.html` | 損失ゼロの範囲が広がる模型、300コマでたどる谷底の変化、100個の初期値と最適解の距離、訓練出力の一致と関数の同値、幅と NTK。曲線と接線、幅1との学習比較、出力・損失・出力差を切り替えて検証。重み・データを1個ずつ変え、速度調節・コマ送りで比較。甘利俊一先生の参考動画へ時刻別にリンク |

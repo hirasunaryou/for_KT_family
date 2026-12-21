@@ -166,3 +166,70 @@ td button {font-size:13px;padding:4px 10px;min-height:32px}
  .tableWrap {max-height:none}
  .chart svg {max-height:250px}
 }
+
+/* Two conditions, one input. The chosen slice is marked in the table and plot. */
+#pairStory {display:grid;grid-template-columns:minmax(315px,.85fr) minmax(0,1.45fr);align-items:center;gap:14px 32px;padding:15px 24px;background:#f6faf8;border-bottom:1px solid var(--line)}
+.device {display:flex;align-items:center;gap:18px}
+#heater {width:32%;max-width:125px;flex-shrink:0}
+#heater:not(.on) .heat {display:none}
+.device>div {min-width:0;flex:1}
+.device label {justify-content:space-between}
+#room {font-size:14px;line-height:1.6;color:var(--ink);font-weight:650;margin-top:6px}
+#pairSwitch #slice {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:650}
+#pairSwitch button {font-size:14px;min-height:34px;padding:5px 11px}
+#pairStory .pairNumbers {min-width:0}
+.pairTable {background:#fff;font-size:14px;white-space:normal;line-height:1.45}
+.pairTable th,.pairTable td {padding:6px 10px}
+.pairTable thead {background:transparent;color:var(--sub);position:static;font-size:13px}
+.pairTable tbody {font-variant-numeric:tabular-nums}
+.pairTable th:first-child,.pairTable td:first-child {text-align:left}
+.pairNumbers tbody td:nth-child(3) {color:#863978;font-weight:700}
+.pairNumbers tbody td:last-child {color:var(--blue);font-weight:700}
+.pairTable .viewing {background:#e0f2ed;box-shadow:inset 3px 0 var(--green)}
+#pairInsight {font-size:14px;line-height:1.6;margin-top:9px}
+#slopeHint {font-size:14px;line-height:1.65;margin:0;border-left:3px solid var(--blue);padding-left:12px}
+#slopeHint:empty {display:none}
+#work:has(#pairStory:not([hidden])) .banner>div:first-child {flex:1 1 32em}
+#pairData {border-bottom:1px solid #c5dcd4;padding-bottom:12px}
+#pairData h3 {font-size:16px}
+#pairData p {font-size:13px;margin-top:4px;line-height:1.6}
+#trainingPair {margin:6px 0 8px}
+#trainingPair .masked {background:#ebefee;color:#4d5e63;font-size:13px}
+#floorNote {background:#f3f8f6;font-size:14px;padding:12px 22px;border-bottom:1px solid var(--line)}
+#readWhy {display:inline-block}
+#pairGuide {scroll-margin-top:22px}
+#pairGuide p {margin-bottom:10px}
+.legend .otherDot:before {width:10px;height:10px;background:white;border:2px solid #bf5519;border-radius:50%}
+@media (max-width:1050px) {
+ #pairStory {gap:15px;padding:13px 15px}
+ .device {gap:10px}
+ #pairSwitch button {padding:5px 8px}
+}
+@media (max-width:850px) {
+ #pairStory {grid-template-columns:minmax(0,1fr)}
+ .device {gap:18px;max-width:450px;width:100%;margin:auto}
+}
+@media (max-width:600px) {
+ #pairStory {padding:12px;gap:9px}
+ .device {gap:12px}
+ #pairInsight,#floorNote {font-size:13px}
+ #floorNote {padding:10px 12px}
+ .pairTable th,.pairTable td {padding:6px}
+ #pairSwitch #slice {gap:5px;font-size:13px}
+ #pairSwitch button {font-size:13px;padding:5px 8px}
+}
+@media (max-width:390px) {
+ .pairTable {font-size:13px}
+ .pairTable th,.pairTable td {padding:6px 3px}
+ .pairTable th:first-child {padding-left:5px}
+ .pairTable thead {font-size:12px}
+ #heater {width:26%}
+ #pairSwitch button {padding:4px 6px}
+ #room {font-size:12px}
+}
+@media print {
+ #pairStory {break-inside:avoid;grid-template-columns:1fr 1.65fr}
+ #pairSwitch,#readWhy {display:none}
+ .legend #otherKey:has(input:not(:checked)) {display:none!important}
+ #pairData {break-inside:avoid}
+}

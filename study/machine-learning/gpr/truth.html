@@ -12,6 +12,7 @@
 <script defer src="../../../assets/gpr/model.js"></script>
 <script defer src="../../../assets/gpr/experiment.js"></script>
 <script defer src="../../../assets/gpr/truth-charts.js"></script>
+<script defer src="../../../assets/gpr/truth-pairs.js"></script>
 <script defer src="../../../assets/gpr/truth.js"></script>
 </head>
 <body class="has-site-navigation">
@@ -28,7 +29,7 @@
  <p><a href="map.html"><strong>地図編　変数の数とデータの数を立体図で比べる →</strong></a></p>
  <nav aria-label="このページの目次" class="jump"><a href="#work">実験する</a><a href="#compare">4つのデータセット</a><a href="#inside">予測式を分解</a><a href="#guide">考えてみる</a></nav>
 </header>
-<noscript><p>グラフを動かすには JavaScript を有効にしてください。下の「考えてみる」では、正解の式と具体例をそのまま読めます。</p></noscript>
+<noscript><p>グラフを動かすには JavaScript を有効にしてください。下の「考えてみる」では、正解の式と具体例をそのまま読めます。<a href="#pairGuide">「Bを隠す」の例を読む ↓</a></p></noscript>
 <section id="work" aria-label="実験する" class="live">
  <div class="preset-list" role="group" aria-label="実験の初期条件" id="presets"></div>
  <div class="lab">
@@ -36,12 +37,45 @@
    <div><h2 id="question"></h2><p id="tip"></p></div>
    <div class="row"><button id="action" class="primary"></button><button id="reset">やり直す</button></div>
   </div>
+  <div id="pairStory" hidden>
+   <div class="device">
+    <svg id="heater" viewBox="0 0 134 114" aria-hidden="true">
+     <ellipse cx="66" cy="105" rx="59" ry="6" fill="#d7e3df"/>
+     <path class="heat" d="M26 23q-7-5 0-10t0-10 M47 23q-7-5 0-10t0-10 M68 23q-7-5 0-10t0-10" fill="none" stroke="#cc5a28" stroke-width="3" stroke-linecap="round"/>
+     <path d="M26 91v12m82-12v12" stroke="#224c56" stroke-width="10" stroke-linecap="round"/>
+     <rect x="6" y="28" width="122" height="70" rx="11" fill="#e0ebe7" stroke="#315563" stroke-width="2"/>
+     <rect x="14" y="36" width="67" height="54" rx="6" fill="#294d57"/>
+     <path class="heat" d="M24 80V48q0-7 6-7t6 7v31q0 6 6 6t6-6V48q0-7 6-7t6 7v31q0 6 6 6t6-6V47" fill="none" stroke="#ffb477" stroke-width="4" stroke-linecap="round"/>
+     <path d="M15 53h65M15 64h65M15 75h65" stroke="#8ea9aa" stroke-width="2"/>
+     <circle cx="104" cy="53" r="14" fill="white" stroke="#315563" stroke-width="2"/>
+     <path id="needle" d="M104 53V43" stroke="#006958" stroke-width="3" stroke-linecap="round"/>
+     <rect x="92" y="74" width="24" height="13" rx="6.5" fill="#819498"/>
+     <rect class="heat" x="92" y="74" width="24" height="13" rx="6.5" fill="#b54713"/>
+     <circle id="switchLamp" cx="99" cy="80.5" r="4.5" fill="white"/>
+    </svg>
+    <div>
+     <label for="dial"><span id="dialName">つまみ A</span><output id="dialVal"></output></label>
+     <input id="dial" type="range" min="0" max="10" step=".0125">
+     <div id="pairSwitch"></div>
+     <div id="room"></div>
+    </div>
+   </div>
+   <div class="pairNumbers">
+    <table class="pairTable" aria-label="同じ A の2条件を比較">
+     <thead><tr><th id="conditionLabel">電源 B</th><th>GPRの入力</th><th>正解 f</th><th>予測 μ</th></tr></thead>
+     <tbody id="pairRows"></tbody>
+    </table>
+    <p id="pairInsight" role="status"></p>
+   </div>
+  </div>
   <div class="split">
    <div class="visual">
     <div class="plothead">
      <div class="legend">
       <label class="check"><input id="showTruth" type="checkbox" checked><span class="truth">正解</span></label>
-      <span class="dot">測定値</span><span class="line">予測</span>
+      <span class="dot" id="observedKey">測定値</span>
+      <label id="otherKey" class="check" hidden><input id="showOther" type="checkbox" checked><span class="otherDot" id="otherText"></span></label>
+      <span class="line">予測</span>
       <label class="check"><input id="showBand" type="checkbox" checked><span class="band">約95%の帯</span></label>
       <span class="old" id="pastKey" hidden>比較用</span>
      </div>
@@ -50,7 +84,8 @@
     <div class="chart pick" id="mainPlot"></div>
     <div class="cursorRow"><label for="cursor">予測する A <output id="cursorVal"></output></label><input id="cursor" type="range" min="0" max="10" step=".0125"><button id="addHere">ここを測る</button></div>
     <div class="tallies" id="readout"></div>
-    <div class="row minor">
+    <p id="slopeHint"></p>
+    <div class="row minor" id="minor">
      <div id="slice" hidden><span>B の断面</span> <button data-side="-1">−1</button><button data-side="1">＋1</button></div>
      <button id="pin">予測を残す</button><button id="unpin" hidden>比較を消す</button>
      <label for="range">縦軸 <select id="range"><option value="6">±6</option><option value="12">±12</option><option value="30">±30</option></select></label>
@@ -58,6 +93,15 @@
     <div id="pinInfo" hidden></div>
    </div>
    <div class="controls">
+    <aside id="pairData" hidden>
+     <h3 id="pairCount"></h3>
+     <p id="pairSample"></p>
+     <table class="pairTable" id="trainingPair" aria-label="同じ A で測った2行">
+      <thead><tr><th>A</th><th>B</th><th>測定値 y</th></tr></thead>
+      <tbody id="observations"></tbody>
+     </table>
+     <p id="pairDistance"></p>
+    </aside>
     <div class="panels" role="group" aria-label="変える条件">
      <button data-panel="law">正解の式</button><button data-panel="data">測定条件</button><button data-panel="fit">GPR</button>
     </div>
@@ -97,6 +141,7 @@
    <div class="row"><button id="zero">0点</button><button id="back">1つ戻す</button><button class="primary" id="next">次の位置を測る</button><button id="all">全部</button></div>
   </div>
   <div id="report" class="report" role="status"></div>
+  <div id="floorNote" hidden><span id="floorText"></span> <a id="readWhy" href="#pairGuide">初期の例で、なぜ中間に線が引かれるのかを読む ↓</a></div>
   <div id="conditions"></div>
  </div>
  <div class="equation">
@@ -168,8 +213,14 @@
  <details><summary>ノイズがゼロで5点とも正確なら、波を見つけられる？</summary>
   <p>正解を 3 sin(2πA / 5) とします。A = 0、2.5、5、7.5、10 で測るとすべて0です。ずっと0の関数でも、全く同じ測定結果になります。正確さと、どこで測ったかは別の問題です。A = 1.25 を測れば、初めて高さ3の山が見えます。</p><a href="#alias">波の実験へ ↑</a>
  </details>
- <details><summary>測定に誤差がなくても、同じ入力に違う答えが出る？</summary>
-  <p>正解が A と B で決まっているのに、A だけを渡すと B の違いがばらつきに見えます。B の値で予測が変わらないのはモデルに情報がないためです。B が現実に効かないとはいえません。</p><a href="#hidden">Bを隠す実験へ ↑</a>
+ <details id="pairGuide"><summary>「Bを隠す」なぜ電源を切っているのに、予測は右上がり？</summary>
+  <p>同じ部屋を毎回20℃に戻し、ヒーターの強さ A と電源 B を変えて10分後に何℃変わるかを調べる架空の実験です。B の −1 と ＋1 は切と入を表す記号です。</p>
+  <p><strong>正解の仕組み</strong>　何もしないと室温は1.50℃下がります。電源を入れると、弱い設定でも1℃、つまみを1上げるごとにさらに0.40℃分の熱が加わるとします。切なら f = −1.50、入なら f = −1.50 + 1 + 0.40A。これが初期の式 f = u + 1.5B + uB に B を代入した結果です。u = (A − 5) / 5 です。</p>
+  <p><strong>A = 5.75 で比べる</strong>　切は18.50℃（−1.50℃）、入は21.80℃（＋1.80℃）。測定誤差はゼロです。GPRに電源の列を渡さなくても、両方の測定値 y は渡します。A だけではどちらの予測を求められたか区別できません。</p>
+  <p><strong>青い線が通る場所</strong>　両方を同じ回数測ると、2つの正解に対する二乗誤差を最小にするのは中点の＋0.15℃です。つまみを1上げると切は変わらず、入は0.40℃上がるので、中点も0.20℃上がります。GPRは周りの点も使うため、予測が常に中点に一致するわけではありません。</p>
+  <p><strong>測定を増やす？ 列を増やす？</strong>　「ここを測る」で切と入を何回追加しても、A だけでは予測は1通り。次に「Bも渡す」を押して、測定を増やさずに予測が分かれる様子を見てください。B の表示切替は見る条件を選ぶ操作です。学習に使う列は「GPR」で選びます。</p>
+  <p><strong>青い帯が細くても外れる理由</strong>　初期設定ではGPRは測定のばらつきを標準偏差0.6℃と仮定しています。帯が示すのは、その仮定のもとで学んだ関数の不確かさです。伝えていない電源の違いまで自動で含む保証はありません。</p>
+  <div class="row"><button id="keepPair" hidden>今の条件で図に戻る ↑</button><a href="#hidden">Bを隠す実験を最初から ↑</a></div>
  </details>
  <details><summary>この更新のどこがベイズ的？</summary>
   <p>測る前から「近くなら似た値になりやすい」という形の予想を置きます。測定のばらつきも仮定すると、各曲線が今回の測定結果をどれだけ説明しやすいかが決まります。それを使って曲線の分布を更新するのがベイズ推論です。長さ尺度を固定して、0点から1点ずつ進めてみてください。帯が狭くても、その前提が現実に合わなければ大きく外れます。</p>

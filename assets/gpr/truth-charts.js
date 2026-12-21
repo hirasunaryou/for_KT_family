@@ -20,13 +20,15 @@ const TruthCharts = (() => {
     return {w,left,right,top,height,bottom:top+height,h:top+height+(small?6:33)};
   }
 
-  function draw({id,width,s,r,limit,selected=0,truth=true,band=true,old=null,sum=false,small=false}) {
+  function draw({id,width,s,r,limit,selected=0,truth=true,band=true,old=null,sum=false,small=false,other=false,heater=false}) {
     const {w,left,right,top,height,bottom,h}=geometry(width,small);
     const X=a=>left+a*(right-left)/10;
     const Y=y=>top+height*(limit-y)/(2*limit);
     const b=s.two?s.side:0;
     const title=sum?'各カーネル項と合計':'正解の関数とガウス過程回帰の予測';
-    let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}${s.two?'、B = '+b:''}">
+    const both=other && s.two && !sum;
+    const view=heater?(b===1?'電源 入':'電源 切'):'B = '+b;
+    let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}${s.two?'、'+view:''}${both?'、白抜きはもう一方の測定':''}">
       <defs><clipPath id="clip-${id}"><rect x="${left}" y="${top}" width="${right-left}" height="${height}"/></clipPath></defs>
       <rect x="${left}" y="${top}" width="${right-left}" height="${height}" fill="#f3f8fa"/>`;
     if (!small) {
@@ -37,7 +39,9 @@ const TruthCharts = (() => {
         const y=t*limit/2;
         svg+=path([[left,Y(y)],[right,Y(y)]],stroke('#c8dfe2'))+text(left-8,Y(y)+4,y,'end');
       }
-      svg+=text(left,12,sum?'各項の値':'出力 y','start')+text(right,bottom+31,'入力 A','end');
+      svg+=text(left,12,sum?'各項の値':heater?'室温の変化 y（℃）':'出力 y','start')+
+        text(right,bottom+31,heater?'つまみ A':'入力 A','end');
+      if(!sum && s.two) svg+=text(right,12,view,'end');
     }
     svg+=path([[left,Y(0)],[right,Y(0)]],stroke('#88aab2'));
     const count=small?100:200;
@@ -76,6 +80,13 @@ const TruthCharts = (() => {
       }
     }
     if(!sum) {
+      // Hollow circles keep the other observations visible without adding
+      // another prediction or uncertainty band to the active cross-section.
+      if(both) for(const {x,y} of r.train) {
+        if(x.b===b) continue;
+        if(Math.abs(y)>limit) {clipped=true;continue;}
+        svg+=dot(X(x.a),Y(y),5.2,'white','#bf5519');
+      }
       for(const {x,y} of r.train) {
         if(x.b!==b) continue;
         if(Math.abs(y)>limit) {clipped=true;continue;}
