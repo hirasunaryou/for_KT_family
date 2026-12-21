@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const E=Experiment, C=TruthCharts;
+  const E=Experiment, C=TruthCharts, pairs=TruthPairs;
   const $=id=>document.getElementById(id);
   const all=selector=>[...document.querySelectorAll(selector)];
   const fmt=(v,d=2)=>Math.abs(v)<.5*10**(-d)?(0).toFixed(d):v.toFixed(d);
@@ -27,7 +27,7 @@
     pinned=null;
     changed=actionDone=false;
     panel=({mix:'law',constant:'fit',alias:'data',noisy:'fit',hidden:'fit',extrapolate:'data'})[id];
-    $('showTruth').checked=$('showBand').checked=true;
+    $('showTruth').checked=$('showBand').checked=$('showOther').checked=true;
     $('range').value=6;
     render();
   }
@@ -49,7 +49,7 @@
     constant:['1点だけ見せたら、どんな式になる？','正解はどこでも 2.5。ℓ を動かすと、測定点から遠くの予測が変わります。','0点に戻す',()=>{s.n=0;}],
     alias:['5点とも正しいのに、波が消えた。','測定値はすべて0。山の頂点 A = 1.25 を知らせると、反対側の波も見えるでしょうか？','山を1点追加',()=>{s.n=6;}],
     noisy:['測定値にぴったり合えば成功？','実際のノイズは 1.2。まず想定を0から1.2に変え、正解との誤差を比べます。','想定を1.2に',()=>{s.assumed='1.2';}],
-    hidden:['同じ A なのに答えは2通り。','A だけで学習中。B の断面を切り替えた後、同じ測定値のまま B も渡しましょう。','B も渡す',()=>{s.inputs='AB';}],
+    hidden:['同じ A なのに答えは2通り。','','Bも渡す',()=>{s.inputs=s.inputs==='AB'?'A':'AB';}],
     extrapolate:['直線を学んだら、先も直線？','測ったのは A ≤ 5 だけ。まず A = 9 の予測を読み、右側を1点だけ測ります。','A = 9 を測る',()=>{s.cursor=9;insertReading();}]
   };
   function insertReading() {
@@ -93,10 +93,9 @@
       constant:'0点のときはどこでも同じ幅です。「次の位置を測る」で1点に戻し、帯の変化を見てみましょう。',
       alias:'山の近くは変わりました。右の山も同じ形だと判断できる材料は、まだありません。',
       noisy:'学習誤差は増えました。未測定の位置では、どちらが正解の直線に近いでしょう？',
-      hidden:'B の断面を切り替えましょう。灰色の予測は同じで、青い予測は変わります。',
       extrapolate:'右側の予測が大きく変わりました。遠くまで直線が続くことはGPRに教えていません。'
     };
-    $('tip').textContent=changed?'設定を動かすと、4組の測定と予測を更新します。やり直すと例の初期条件に戻ります。':actionDone?findings[s.id]:tip;
+    $('tip').textContent=changed?'設定を動かすと、4組の測定と予測を更新します。やり直すと例の初期条件に戻ります。':actionDone?(findings[s.id]||tip):tip;
     $('action').textContent=action;
     $('action').hidden=changed||actionDone;
     setPanel(panel);
@@ -126,6 +125,7 @@
     $('addHere').disabled=s.positions.length>=25;
     $('addHere').textContent=$('addHere').disabled?'追加は8回まで':'ここを測る';
     $('slice').hidden=!s.two;
+    pairs.configure(s,r);
     $('pin').disabled=!r.model;
     $('unpin').hidden=!pinned;
     $('pastKey').hidden=!pinned;
@@ -169,6 +169,7 @@
   }
   function options(sum=false) {
     return {s,r,sum,selected,limit:Number($('range').value),band:$('showBand').checked,
+      other:pairs.paired(s) && $('showOther').checked, heater:pairs.heater(s),
       truth:$('showTruth').checked,old:sum?null:pinned?.model};
   }
   function plot(id){
@@ -181,6 +182,7 @@
       $(id+'Val').textContent=Number(fmt(x.a))===x.a?fmt(x.a):String(x.a);
     }
     press('[data-side]','side',s.side);
+    pairs.update(s,r,$('showTruth').checked);
     const tile=(name,val)=>`<div>${name}<strong>${val}</strong></div>`;
     $('readout').innerHTML=tile('正解 f',$('showTruth').checked?fmt(f):'非表示')+
       tile('予測 μ',p?show(p.mu,2):'—')+tile('絶対誤差',p&&$('showTruth').checked?show(Math.abs(p.mu-f),2):'—')+
@@ -189,7 +191,7 @@
     if(pinned) {
       const sameLaw=pinned.formula===equation();
       const delta=sameLaw && r.validation?'　正解との誤差 '+show(pinned.rmse)+' → '+show(r.validation.truthRMSE):'';
-      $('pinInfo').textContent='灰色の予測 '+show(pinned.model.predict(x).mu,2)+delta+'　／　'+pinned.description+
+      $('pinInfo').textContent='保存した予測（灰色） '+show(pinned.model.predict(x).mu,2)+delta+'　／　保存時の条件　'+pinned.description+
         (sameLaw?'':'　変更前の正解 '+pinned.formula);
     }
     plot('mainPlot');
@@ -284,6 +286,7 @@
     if(sum) copy($('sumText'));
     else {
       copy($('readout'));
+      if(pairs.paired(s)) copy($('pairRows').closest('table'));
       if(pinned) copy($('pinInfo'));
       copy($('report'));
     }
@@ -356,9 +359,19 @@
   $('back').onclick=()=>{s.n--;custom();};
   $('next').onclick=()=>{s.n++;custom();};
   $('addHere').onclick=()=>{insertReading();custom();};
-  for(const id of ['cursor','probe']) $(id).oninput=()=>setCursor(Number($(id).value));
+  for(const id of ['cursor','probe','dial']) $(id).oninput=()=>setCursor(Number($(id).value));
   for(const id of ['mainPlot','sumPlot']) C.onPosition($(id),setCursor);
-  for(const id of ['showBand','showTruth']) $(id).onchange=updateCrossSection;
+  for(const id of ['showBand','showTruth','showOther']) $(id).onchange=updateCrossSection;
+  $('readWhy').onclick=e=>{
+    e.preventDefault();
+    $('pairGuide').open=true;
+    $('pairGuide').querySelector('summary').focus({preventScroll:true});
+    $('pairGuide').scrollIntoView({block:'start'});
+  };
+  $('keepPair').onclick=()=>{
+    $('dial').focus({preventScroll:true});
+    $('work').scrollIntoView({block:'start'});
+  };
   $('range').onchange=()=>{updateCrossSection();renderComparison();};
   $('term').onchange=()=>{selected=$('term').selectedIndex;renderTerms();};
   $('contribution').onclick=e=>{
@@ -385,6 +398,7 @@
   });
   document.documentElement.classList.add('ready');
   loadPreset(pickPreset()||'mix');
+  if(pickPreset()==='hidden') $('work').scrollIntoView({block:'start'});
   let frame;
   window.addEventListener('resize',()=>{
     cancelAnimationFrame(frame);

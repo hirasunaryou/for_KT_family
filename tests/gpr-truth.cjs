@@ -31,6 +31,19 @@ function checkModel() {
   const hidden=current(s), visible=current({...s,inputs:'AB'});
   assert.deepEqual(hidden.train,visible.train);
   assert.equal(hidden.test.length,200);
+  for(const a of [0,5.75,10]){
+    near(E.truth(s,{a,b:-1}),-1.5);
+    near(E.truth(s,{a,b:1}),-.5+.4*a);
+  }
+  const lowerBound=E.pairedFloor(hidden.test);
+  near(lowerBound,Math.sqrt(hidden.test.reduce((sum,{x})=>sum+(.5+.2*x.a)**2,0)/200));
+  assert.ok(hidden.validation.truthRMSE>=lowerBound);
+  assert.ok(visible.validation.truthRMSE<lowerBound);
+  assert.equal(E.pairedFloor(before.test),null);
+  assert.equal(E.pairedFloor([]),null);
+  near(hidden.model.predict({a:5.75,b:-1}).mu,.1519,.0001);
+  near(visible.model.predict({a:5.75,b:-1}).mu,-1.4226,.0001);
+  near(visible.model.predict({a:5.75,b:1}).mu,1.7252,.0001);
   near(hidden.model.predict({a:8,b:1}).mu,hidden.model.predict({a:8,b:-1}).mu);
   assert.ok(visible.validation.truthRMSE<hidden.validation.truthRMSE/10);
   assert.ok(current({...s,assumed:'0'}).error);
@@ -114,12 +127,66 @@ async function checkBrowser() {
     await click('#seedReset');
     assert.equal(await read('#readingDetail'),detail);
 
-    await preset('hidden');
+    await page.goto(url+'#hidden');
+    await page.waitForSelector('#pairStory');
+    assert.match(await read('#question'),/ヒーター/);
+    assert.match(await read('#room'),/18\.50/);
+    const predictions=()=>page.locator('#pairRows td:last-child').allTextContents();
+    const measured=()=>page.locator('#observations td:last-child').allTextContents();
+    assert.deepEqual(await predictions(),['＋0.15','＋0.15']);
+    assert.deepEqual(await page.locator('#pairRows td:nth-child(3)').allTextContents(),['−1.50','＋1.80']);
+    assert.equal(await page.locator('#observations .masked').count(),2);
+    const original=await measured();
+    assert.match(await read('#floorText'),/1\.604/);
+    const hollow='#mainPlot circle[stroke="#bf5519"]';
+    assert.equal(await page.locator(hollow).count(),9);
+    await click('#showOther');
+    assert.equal(await page.locator(hollow).count(),0);
+    await click('#showOther');
     const input=await read('#readout div:nth-child(2)');
+    await click('[data-side="1"]');
+    assert.match(await read('#room'),/21\.80/);
+    assert.deepEqual(await measured(),original);
+    assert.equal(await read('#readout div:nth-child(2)'),input);
     await click('[data-side="-1"]');
     assert.equal(await read('#readout div:nth-child(2)'),input);
     await click('#action');
     assert.match(await read('#pinInfo'),/1\.604 → 0\.078/);
+    assert.deepEqual(await predictions(),['−1.42','＋1.73']);
+    assert.deepEqual(await measured(),original);
+    assert.equal(await page.locator('#observations .masked').count(),0);
+    assert.match(await read('#pairDistance'),/距離は 2/);
+    await click('#action');
+    await click('#addHere');
+    assert.match(await read('#pairCount'),/20 行/);
+    assert.deepEqual(await measured(),['−1.50','＋1.80']);
+    await click('#action');
+    assert.match(await read('#pairCount'),/20 行/);
+    assert.deepEqual(await measured(),['−1.50','＋1.80']);
+    await click('#showTruth');
+    assert.doesNotMatch(await read('#pairRows'),/−1\.50/);
+    await page.locator('#dial').press('Home');
+    assert.equal(await read('#cursorVal'),'0.00');
+    await page.locator('#probe').press('End');
+    assert.equal(await read('#dialVal'),'10');
+    await click('#zero');
+    assert.ok(!await page.isVisible('#trainingPair'));
+    assert.deepEqual(await predictions(),['0.00','0.00']);
+    await click('#reset');
+    await click('#readWhy');
+    assert.ok(await page.isVisible('#pairGuide p'));
+    await click('#keepPair');
+    assert.equal(await read('#dialVal'),'5.75');
+    await click('#pairGuide a');
+    await click('[data-panel="law"]');
+    await page.locator('#offset').press('End');
+    assert.ok(!await page.isVisible('#heater'));
+    assert.doesNotMatch(await read('#room'),/20℃/);
+    await click('#two');
+    assert.ok(!await page.isVisible('#pairStory'));
+    assert.ok(!await page.isVisible('#slopeHint'));
+    await click('#reset');
+    await click('#action');
     await page.selectOption('#inputs','none');
     await page.selectOption('#assumed','0');
     assert.ok(await page.isVisible('#allowNoise'));
@@ -137,6 +204,8 @@ async function checkBrowser() {
     await page.locator('#probe').press('Home');
     assert.equal(await read('#cursorVal'),'0.00');
     await preset('mix');
+    assert.ok(!await page.isVisible('#pairData'));
+    assert.ok(!await page.isVisible('#slopeHint'));
     await page.locator('#wave').press('End');
     assert.match(await read('#truthFormula'),/3sin/);
     await click('#two');
@@ -155,6 +224,12 @@ async function checkBrowser() {
       for(const id of Object.keys(E.presets)) {
         await preset(id);
         await click('#action');
+        if(id==='hidden'){
+          await click('[data-side="1"]');
+          await click('[data-zoom="mainPlot"]');
+          assert.equal(await page.locator('#zoomResults .pairTable tbody tr').count(),2);
+          await page.keyboard.press('Escape');
+        }
         assert.ok(await page.isVisible('#mainPlot svg'));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' '+width);
         assert.ok(!await page.locator('path[d*="NaN"]').count());
@@ -179,6 +254,8 @@ async function checkBrowser() {
     assert.ok(!await plain.isVisible('#work'));
     assert.ok(await plain.isVisible('#guide summary'));
     assert.ok(await plain.isVisible('noscript p'));
+    await plain.click('#pairGuide summary');
+    assert.match(await plain.locator('#pairGuide').innerText(),/21\.80℃/);
   } finally {
     await browser.close();
   }

@@ -9,7 +9,7 @@ const Experiment = ((gp) => {
     constant: {title:'1点の正体', n:1, bias:2.5, cursor:7},
     alias: {title:'波が消える', n:5, wave:3, cursor:1.25},
     noisy: {title:'誤差を覚える', n:17, slope:2, level:3, assumed:'0', length:0.5, cursor:4},
-    hidden: {title:'Bを隠す', n:9, two:true, slope:1, offset:1.5, cross:1, assumed:'0.6', cursor:8},
+    hidden: {title:'Bを隠す', n:9, two:true, slope:1, offset:1.5, cross:1, assumed:'0.6', cursor:5.75, side:-1},
     extrapolate: {title:'範囲の外', n:9, design:'left', slope:3, bias:1, cursor:9}
   };
   const base = {
@@ -62,6 +62,18 @@ const Experiment = ((gp) => {
 
   function project(x,inputs) {
     return [inputs.includes('A') ? x.a : 0, inputs.includes('B') ? x.b : 0];
+  }
+  // A single prediction m for both sides has mean squared error
+  // (m - midpoint)^2 + ((fPlus - fMinus) / 2)^2. The second part is unavoidable.
+  function pairedFloor(test) {
+    let sum=0;
+    if(!test.length || test.length%2) return null;
+    for(let i=0;i<test.length;i+=2) {
+      const a=test[i], b=test[i+1];
+      if(a.x.a!==b.x.a || a.x.b!==1 || b.x.b!==-1) return null;
+      sum+=((a.f-b.f)/2)**2;
+    }
+    return Math.sqrt(sum/(test.length/2));
   }
   function trainModel(s,observations,noise) {
     // In the exact model, a single input cannot have two different function values.
@@ -130,6 +142,6 @@ const Experiment = ((gp) => {
     });
     return lines.map(row=>row.join(',')).join('\r\n')+'\r\n';
   }
-  return {levels,lengths,designs,presets,design,start,terms,truth,generate,trainModel,evaluate,run,explain,csv};
+  return {levels,lengths,designs,presets,design,start,terms,truth,generate,pairedFloor,trainModel,evaluate,run,explain,csv};
 })(typeof module==='undefined' ? GP : require('./model.js'));
 if (typeof module!=='undefined') module.exports=Experiment;
