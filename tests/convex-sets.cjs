@@ -171,11 +171,29 @@ function mathTests() {
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
       await page.goto(url);
-      await click('[data-page="0"]');
+      await page.reload();
+      assert.ok(await $('#labOverview').isVisible());
+      assert.ok(await $('#resumeLab').isHidden());
+      assert.match(await text('#overviewTitle'), /1\.4 kg/);
+      assert.match(await text('#exampleAmounts'), /800 g.*100 g.*100 g/s);
+      await click('[data-sample="1"]');
+      assert.match(await text('#exampleAmounts'), /200 g.*600 g.*200 g/s);
+      await click('[data-sample="2"]');
+      assert.match(await text('#exampleAmounts'), /500 g.*350 g.*150 g/s);
+      await capture('overview-' + width);
+      await click('.journey a[href="#conditions"]');
+      await $('#readM').waitFor();
+      assert.match(await text('#who'), /A.*800 g.*100 g.*B.*200 g.*600 g/s);
+      assert.ok(await $('#labOverview').isHidden());
       await click('#reset');
       assert.match(await text('#readM'), /0.5000, 0.3500/);
       await capture('conditions-' + width);
       await click('#one');
+      assert.match(await text('#readM'), /0.7940, 0.1050/);
+      assert.match(await text('#who'), /A 99% ＋ B 1%/);
+      await click('#prev');
+      assert.ok(await $('#labOverview').isVisible());
+      await click('#resumeLab');
       assert.match(await text('#readM'), /0.7940, 0.1050/);
       await click('#stack');
       assert.equal(await $('.check input:checked').count(), 1);
@@ -218,6 +236,10 @@ function mathTests() {
       await click('#answerbtn');
       assert.match(await text('#note'), /全点が同点/);
       await click('[data-type="2"]');
+      assert.match(await text('#who'), /気温を予測する3モデル/);
+      await click('#whyHere');
+      assert.match(await text('#storyBody'), /実測の 18 ℃/);
+      await click('#whyHere');
       assert.equal(await text('#answerbtn'), '答え合わせ');
       await click('#answerbtn');
       assert.match(await text('#note'), /1.0000/);
@@ -240,6 +262,7 @@ function mathTests() {
       for (const id of [0, 1, 2]) {
         await click('[data-mode="' + id + '"]');
         await click('[data-pct="1"]');
+        assert.match(await text('#who'), id === 2 ? /B.*X 800 g/s : /B.*X 600 g/s);
         assert.match(await text('#test'), id === 1 ? /使用不可/ : /合格/);
         assert.match(await text('#diff'), id === 2 ? /^\+/ : /^−/);
         await capture('proof-' + id + '-' + width);
@@ -267,6 +290,15 @@ function mathTests() {
       }
       assert.match(await text('#note'), /合格案があった/);
       await capture('midpoint-inside-' + width);
+      await click('#whyHere');
+      assert.match(await text('#storyBody'), /0\.125.*0\.080.*150 g/s);
+      await capture('midpoint-recap-' + width);
+      await click('#overviewBtn');
+      assert.match(await text('#resumeLab'), /06.*中点/);
+      await click('#resumeLab');
+      assert.equal(await $('#midStep').inputValue(), '4');
+      assert.ok(await $('#storyBody').isVisible());
+      await click('#whyHere');
       await click('#midBack');
       assert.doesNotMatch(await text('#note'), /合格案があった/);
       await click('[data-radius="75"]');
@@ -282,6 +314,7 @@ function mathTests() {
       assert.equal(await $('#midStep').inputValue(), '0');
       for (const id of [1,2]) {
         await click('[data-mode="' + id + '"]');
+        assert.match(await text('#who'), id === 2 ? /B.*X 800 g/s : /B.*X 600 g/s);
         assert.equal(await $('#midStep').inputValue(), '0');
         await click('#midHalf');
         assert.match(await text('#midComparison'), id === 1 ? /判定外/ : /悪い/);
@@ -359,6 +392,9 @@ function mathTests() {
       assert.equal(await text('#fewBest'), await text('#allBest'));
       assert.ok(await $('#valley svg').isVisible());
       assert.match(await text('#valley'), /667 行/);
+      await click('#overviewBtn');
+      await click('#resumeLab');
+      assert.equal(await text('#fewCalls'), '17 回');
       await capture('cost-' + width);
       await click('#workload details:has(#continuous) > summary');
       assert.equal(await $('#certificate .cert span').count(), 4);
@@ -383,6 +419,10 @@ function mathTests() {
     await page.goto(url + '#term-hull');
     await page.reload();
     assert.match(await text('#wordCard'), /Convex hull/);
+    await click('[data-return]');
+    assert.ok(await $('#labOverview').isVisible());
+    await click('#resumeLab');
+    assert.match(await text('#wordCard'), /Convex hull/);
     await page.goto(url + '#term-midpoint');
     await page.reload();
     assert.match(await text('#wordCard'), /Midpoint/);
@@ -390,17 +430,21 @@ function mathTests() {
     await $('#midHalf').waitFor();
     await page.reload();
     assert.match(await text('#midDistance'), /150 g/);
+    assert.match(await text('#who'), /450 g.*550 g.*600 g.*400 g/s);
+    assert.ok(await $('#labOverview').isHidden());
+    assert.ok(await $('#whyHere').isVisible());
     await page.goto(url + '#cost');
     await page.reload();
     assert.ok(await $('#advanceCost').isVisible());
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     await fallback.goto(url);
+    assert.match(await fallback.locator('#labOverview').innerText(), /800 g.*600 g/s);
     assert.match(await fallback.locator('body').innerText(), /局所最小点/);
     assert.match(await fallback.locator('body').innerText(), /中点を重ねる/);
     assert.equal(await fallback.locator('.site-return-nav a').count(), 2);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS convex sets: projections, regression, local minima, 1% proof, 144 midpoint cases, bilingual terms, 212 grid comparisons, responsive UI and offline fallback'
+      'PASS convex sets: overview, contextual roles, resume, projections, regression, local minima, 1% proof, 144 midpoint cases, bilingual terms, 212 grid comparisons, responsive UI and offline fallback'
     );
   } finally {
     await browser.close();

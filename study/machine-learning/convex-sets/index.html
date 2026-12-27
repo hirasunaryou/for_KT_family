@@ -12,15 +12,18 @@
     <link rel="stylesheet" href="../../../assets/family/navigation.css" />
     <link rel="stylesheet" href="../../../assets/convex-sets/lesson.css" />
     <link rel="stylesheet" href="../../../assets/convex-sets/extra.css" />
+    <link rel="stylesheet" href="../../../assets/convex-sets/overview.css" />
     <script defer src="../../../assets/convex-sets/model.js"></script>
     <script defer src="../../../assets/convex-sets/view.js"></script>
     <script defer src="../../../assets/convex-sets/words.js"></script>
     <script defer src="../../../assets/convex-sets/cost.js"></script>
     <script defer src="../../../assets/convex-sets/extra.js"></script>
     <script defer src="../../../assets/convex-sets/midpoint.js"></script>
+    <script defer src="../../../assets/convex-sets/overview.js"></script>
     <script defer src="../../../assets/convex-sets/lesson.js"></script>
     <noscript
       ><style>
+        .startActions, .journey a, .mixSwitch, .recap, .nextIdea,
         .topact,
         .morelab,
         .tabs,
@@ -53,7 +56,8 @@
               <circle cx="22" cy="26" r="2.5" fill="white" /></svg
             >凸集合の実験室<span>機械学習 04　·　最適化</span>
           </div>
-          <nav class="morelab" aria-label="用語と計算">
+          <nav class="morelab" aria-label="全体像・用語・計算">
+            <button id="overviewBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>全体像</button>
             <button id="wordBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6q0-3 3-3Zm-3 15q0-3 3-3h14M8 7h8m-8 4h5"/></svg>英日用語集</button>
             <button id="costBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15v-4m5 4V5m5 10V8" stroke-width="2.3"/></svg>計算コスト</button>
           </nav>
@@ -86,6 +90,104 @@
       </div>
     </header>
     <main id="main" class="wrap">
+      <section id="labOverview" aria-labelledby="overviewTitle">
+        <div class="opening">
+          <div class="storyStart">
+            <div class="chapterLine">機械学習 04　／　凸集合と最適化</div>
+            <h1 id="overviewTitle">理想は 1.4 kg。<br />1 kg に収めるには？</h1>
+            <p>試作品に材料 X を <b>800 g</b>、Y を <b>600 g</b> 入れたい。でも作れるのは 1,000 g で、Y は全体の 2/3 まで。どちらを何 g 減らせば、理想にいちばん近づけるでしょう。</p>
+            <p>この配合を例に、最適化で「凸」が役立つ理由を探ります。<strong>近くにもっと良い案がなければ、遠くまで探す必要はあるでしょうか。</strong></p>
+            <div class="startActions">
+              <a href="#conditions" class="begin">01 から試す →</a>
+              <a href="#blend">配合を決める 03 →</a>
+              <button id="resumeLab" hidden></button>
+            </div>
+          </div>
+          <div class="recipeBoard">
+            <div class="recipeHead"><b>材料の量を比べる</b><span>単位　g</span></div>
+            <div class="ruler" role="img" aria-label="理想は X 800 g と Y 600 g。上限を400 g 超える">
+              <div class="capLine"><span>1,000 g の上限</span></div>
+              <div class="barName">理想</div>
+              <div class="mixBar"><b class="partX" style="width:57.142857%">X　800</b><b class="partY" style="width:42.857143%">Y　600</b></div>
+              <div class="overBy">400 g 超過</div>
+              <div class="barName" id="exampleName">配合 A</div>
+              <div class="mixBar" id="exampleBar"><b class="partX" style="width:57.142857%">800</b><b class="partY" style="width:7.142857%"></b><b class="partZ" style="width:7.142857%"></b></div>
+            </div>
+            <div class="sampleKey" id="exampleAmounts" aria-live="polite"><span>X　800 g</span><span>Y　100 g</span><span>基材　100 g</span></div>
+            <div class="mixSwitch" role="group" aria-label="01 の初期配合を比べる">
+              <button data-sample="0" aria-pressed="true">配合 A</button>
+              <button data-sample="1" aria-pressed="false">配合 B</button>
+              <button data-sample="2" aria-pressed="false">半々の M</button>
+            </div>
+            <p>01 で使う例です。X と Y は材料、A と B は配合案。1 kg に足りない分は、量を調整するための材料「基材」で埋めます。</p>
+          </div>
+        </div>
+        <div class="storyBridge">
+          <div>
+            <h2>動画の図と、配合はどうつながる？</h2>
+            <p>動画の横軸 x を X の量、縦軸 y を Y の量に読み替えます。単位は kg。たとえば点 (0.8, 0.1) は、X が 800 g、Y が 100 g の配合 A です。</p>
+          </div>
+          <div class="rulesList">
+            <p><b>x ≥ 0　y ≥ 0</b>量はどちらも 0 以上</p>
+            <p><b>y ≤ 2/3</b>Y は最大で 2/3 kg</p>
+            <p><b>x + y ≤ 1</b>材料は合わせて 1 kg まで</p>
+          </div>
+          <div class="sourceLesson">
+            <a href="https://www.youtube.com/watch?v=eUhnyZ--kGY&amp;t=741s" target="_blank" rel="noopener noreferrer">元動画の4条件を見る ↗</a>
+            <span>Steve Brunton · Convex Sets　12:21</span>
+            <p>配合と気温予測は勉強会用に作った例です。</p>
+          </div>
+        </div>
+        <div class="journeyHeading"><h2>何を確かめる実験だった？</h2><span>知りたいところから始められます</span></div>
+        <div class="journey">
+          <article>
+            <svg viewBox="0 0 248 90" role="img" aria-label="4条件を満たす紫の領域。2つの配合案 A と B を結ぶ線分が中にある">
+              <path d="M66 8V76H183" stroke="#8693b4" fill="none" stroke-width="1.5"/>
+              <path d="M66 76V16H96L156 76Z" fill="#ddd5ff" stroke="#7262cf" stroke-width="2"/>
+              <path d="M138 67L84 22" stroke="#ad660d" stroke-width="2.5"/>
+              <circle cx="138" cy="67" r="4" fill="#ad660d"/><circle cx="84" cy="22" r="4" fill="#ad660d"/>
+              <path d="M111 39L116.5 44.5 111 50 105.5 44.5Z" fill="#00765e"/>
+              <text x="148" y="63">A</text><text x="71" y="35">B</text><text x="92" y="56">M</text>
+            </svg>
+            <h3>選べる範囲を決める</h3>
+            <p>条件を全部満たせば合格です。どんな2つの合格案も、好きな割合で混ぜて合格するなら、その範囲は<strong>凸集合</strong>です。</p>
+            <div class="roleHint">01 では A・B が自分で動かせる配合、M が混ぜた結果です。02 では同じ関係を図形で見ます。</div>
+            <a href="#conditions"><b>01</b>4条件を重ねて配合を混ぜる</a>
+            <a href="#shapes"><b>02</b>「かつ」と「または」を比べる</a>
+          </article>
+          <article>
+            <svg viewBox="0 0 248 90" role="img" aria-label="紫の範囲から、外側の理想に近い案を探す">
+              <path d="M66 8V76H183" stroke="#8693b4" fill="none" stroke-width="1.5"/>
+              <path d="M66 76V16H96L156 76Z" fill="#ddd5ff" stroke="#7262cf" stroke-width="2"/>
+              <path d="M120 22a18 18 0 0 0 18 18M106 22a32 32 0 0 0 32 32M93 22a45 45 0 0 0 45 45" fill="none" stroke="#8578c9" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <path d="M133 17L143 27M133 27L143 17" fill="none" stroke="#bc4838" stroke-width="3"/>
+              <circle cx="111" cy="44.5" r="4.5" fill="#ad660d"/>
+              <text x="155" y="23">理想</text><text x="77" y="64">候補</text>
+            </svg>
+            <h3>良さを数値で比べる</h3>
+            <p>X と Y それぞれの目標からのずれを二乗して足します。条件を満たし、この値が最小になる案を選ぶのが、今回の<strong>最適化</strong>です。</p>
+            <div class="roleHint">03 の応用では、材料の割合を予測モデルの重みに置き換え、実測に近い予測を作ります。</div>
+            <a href="#blend"><b>03</b>目標に近い配合を探す</a>
+            <a href="#ensemble"><b>応用</b>3つの気温予測を混ぜる</a>
+            <a href="#cost"><b>計算</b>配合の採点回数を比べる</a>
+          </article>
+          <article>
+            <svg viewBox="0 0 248 90" role="img" aria-label="左の A に向かって、右の B から中点を繰り返しとる">
+              <path d="M47 10V76H204" stroke="#8693b4" fill="none" stroke-width="1.5"/>
+              <path d="M65 20Q125 68 185 68" stroke="#087962" stroke-width="2.5" fill="none"/>
+              <circle cx="65" cy="20" r="5" fill="#6754cf"/><circle cx="185" cy="68" r="5" fill="#087962"/>
+              <circle cx="125" cy="56" r="3.3" fill="#af6809"/><circle cx="95" cy="41" r="3.3" fill="#af6809"/>
+              <text x="76" y="19">A</text><text x="181" y="55">B</text>
+            </svg>
+            <h3>近くと全体をつなぐ</h3>
+            <p>選べる範囲も採点のしかたも凸なら、近くで一番良い案（<strong>局所最小</strong>）が、全体でも一番（<strong>大域最小</strong>）です。どうしてでしょう。</p>
+            <div class="roleHint">04 では出発点を変えます。05・06 では別の2案に固定し、調べる案 A と、遠くにある改善案 B を比べます。</div>
+            <a href="#starts"><b>04</b>5つの配合から探索する</a>
+            <a href="#proof"><b>05</b>A から B へ 1% だけ進む</a>
+            <a href="#midpoint"><b>06</b>B から A へ中点を重ねる</a>
+          </article>
+        </div>
+      </section>
       <section id="lexicon" class="extra" aria-label="英日用語集" hidden></section>
       <section id="workload" class="extra" aria-label="計算コストを比べる" hidden></section>
       <section class="lead">
@@ -94,6 +196,13 @@
           <p id="sub"></p>
         </div>
         <div id="source"></div>
+      </section>
+      <section class="recap" aria-label="この実験の前提">
+        <div id="who"></div>
+        <details id="backstory">
+          <summary id="whyHere"></summary>
+          <div id="storyBody"></div>
+        </details>
       </section>
       <section class="main">
         <figure>
@@ -117,6 +226,7 @@
         </div>
         <div id="midReason" hidden></div>
         <div id="read"></div>
+        <div class="nextIdea" id="nextIdea"></div>
       </section>
       <section class="related">
         <b>前のトピックとつなげる</b>　<a href="../norms/index.html">二乗距離と L2 ノルム</a>　<a

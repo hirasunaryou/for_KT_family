@@ -1,4 +1,4 @@
-// 実験の状態を保持して行き来できる、用語集と計算量の比較。
+// 実験の状態を保って全体像・用語集・計算コストと行き来する。
 const LabExtra = (() => {
   const byKey = new Map(ConvexWords.map((w) => [w.id, w]));
   const names = {
@@ -20,6 +20,7 @@ const LabExtra = (() => {
       .toLowerCase()
       .replace(/[\s・、\-]/gu, '');
   let active = 'convex',
+    resume = null,
     unit = 10,
     result,
     step = 0;
@@ -40,19 +41,34 @@ const LabExtra = (() => {
   function open(id) {
     const term = id === 'glossary' ? 'convex' : id.startsWith('term-') ? id.slice(5) : '';
     const cost = id === 'cost';
-    if (!cost && !byKey.has(term)) return false;
+    const overview = !id || id === 'overview';
+    if (!overview && !cost && !byKey.has(term)) return false;
     stop();
     drag = null;
-    document.body.dataset.extra = cost ? 'cost' : 'words';
-    $('lexicon').hidden = cost;
+    const previous = document.body.dataset.extra;
+    if (overview && previous !== 'overview') {
+      if (previous === 'words') resume = wordHash(active);
+      else if (previous === 'cost') resume = 'cost';
+      else if (document.body.dataset.lab) resume = 'experiment';
+      $('resumeLab').hidden = !resume;
+      const back = resume === 'experiment' ? names[experimentHash()] : (names[resume] || '英日用語集');
+      setText('resumeLab', '← ' + back + ' に戻る');
+    }
+    document.body.dataset.extra = overview ? 'overview' : cost ? 'cost' : 'words';
+    $('labOverview').hidden = !overview;
+    $('lexicon').hidden = cost || overview;
     $('workload').hidden = !cost;
-    $('wordBtn').setAttribute('aria-pressed', String(!cost));
+    $('overviewBtn').setAttribute('aria-pressed', String(overview));
+    $('wordBtn').setAttribute('aria-pressed', String(!cost && !overview));
     $('costBtn').setAttribute('aria-pressed', String(cost));
     document.querySelectorAll('[data-page]').forEach((el) => el.removeAttribute('aria-current'));
     if (cost) {
       if (result && result.grid.h !== states[2].h) clearResult();
       displayCost();
-    } else {
+    } else if (!overview) {
+      document.querySelector('[data-return]').textContent = document.body.dataset.lab
+        ? '← 実験に戻る'
+        : '← 全体像に戻る';
       if (!filtered().some((w) => w.id === term)) resetFilter();
       chooseWord(term);
     }
@@ -61,10 +77,14 @@ const LabExtra = (() => {
   }
   function close() {
     delete document.body.dataset.extra;
-    $('lexicon').hidden = $('workload').hidden = true;
-    for (const id of ['wordBtn', 'costBtn']) $(id).setAttribute('aria-pressed', 'false');
+    $('labOverview').hidden = $('lexicon').hidden = $('workload').hidden = true;
+    for (const id of ['overviewBtn', 'wordBtn', 'costBtn']) $(id).setAttribute('aria-pressed', 'false');
   }
   function reset() {
+    if (document.body.dataset.extra === 'overview') {
+      LabOverview.sample(0);
+      return true;
+    }
     if (document.body.dataset.extra === 'words') {
       resetFilter();
       go('glossary');
@@ -94,7 +114,7 @@ const LabExtra = (() => {
     put(
       'lexicon',
       `<div class="extraHead"><div><h1>凸最適化の英日用語集</h1>
-      <p>英語で聞いた言葉を、図と数式、AIの例で確かめよう。</p></div>
+      <p>「凸集合」は選べる配合の範囲、「凸関数」は採点のしかた。材料 X・Y と配合案 A・B の違いは「全体像」で確認できます。</p></div>
       <button class="small" data-return>← 実験に戻る</button></div>
       <div class="book"><div class="wordIndex">
         <div class="filterWord"><input type="search" id="wordFind" autocomplete="off" placeholder="英語・日本語を検索" aria-label="英語・日本語を検索">
@@ -255,7 +275,7 @@ const LabExtra = (() => {
     put(
       'workload',
       `<div class="extraHead"><div><h1>配合を何回採点すれば、最適とわかる？</h1>
-    <p>03 と同じ目標は X 800 g、Y 600 g。合計は 1,000 g 以内。残りは基材です。</p></div>
+    <p>目標の X 800 g と Y 600 g は 1 kg の容器に入りません。残りを基材で埋める配合のうち、目標とのずれが最小の案を探します。Y の上限は実験03と共通です。</p></div>
     <a class="toLab" href="#blend">03 で配合を試す →</a></div>
     <div class="costTop">
       <div><b>量を変える刻み幅</b><div role="group" aria-label="刻み幅" class="unitRow">${BlendCost.units.map((v) => `<button data-unit="${v}">${v} g</button>`).join('')}</div></div>
@@ -569,9 +589,12 @@ const LabExtra = (() => {
   function init() {
     dictionary();
     costs();
+    $('overviewBtn').onclick = () => go('overview');
+    $('resumeLab').onclick = () => (resume === 'experiment' ? navigate(page) : go(resume));
     $('wordBtn').onclick = () => go(wordHash(active));
     $('costBtn').onclick = () => go('cost');
-    document.querySelector('[data-return]').onclick = () => navigate(page);
+    document.querySelector('[data-return]').onclick = () =>
+      document.body.dataset.lab ? navigate(page) : go('overview');
   }
   return { init, open, close, reset };
 })();

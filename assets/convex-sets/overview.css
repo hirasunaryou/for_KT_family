@@ -1,0 +1,701 @@
+/* 入口は全体の問い、各実験の直前にはそこで使う前提だけを置く。 */
+body[data-extra] .recap,
+body[data-extra='overview'] .related,
+#labOverview[hidden],
+#resumeLab[hidden] {
+  display: none;
+}
+.morelab button {
+  white-space: nowrap;
+}
+#labOverview {
+  padding: 24px 0 16px;
+}
+.opening {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 62px);
+  padding: 0 0 24px;
+}
+.storyStart {
+  padding: 5px 0;
+}
+.chapterLine {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--pop);
+  letter-spacing: 0.04em;
+}
+.storyStart h1 {
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.35;
+  margin: 9px 0 14px;
+  letter-spacing: 0.01em;
+}
+.storyStart p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.storyStart p + p {
+  margin-top: 7px;
+}
+.storyStart strong {
+  color: #403098;
+}
+.startActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 18px;
+}
+.startActions a {
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+.startActions .begin {
+  background: var(--pop);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+}
+.startActions .begin:hover {
+  background: #36299f;
+}
+#resumeLab {
+  order: -1;
+  color: var(--pop);
+  border-color: #a998ff;
+  padding: 10px 14px;
+}
+.recipeBoard {
+  color: white;
+  border-radius: 19px;
+  padding: 22px clamp(16px, 2.2vw, 32px);
+  background: radial-gradient(ellipse at 18% 30%, #253258, #121c37 85%);
+}
+.recipeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+}
+.recipeHead span {
+  font: 13px var(--mono);
+  color: #c7d4f8;
+}
+.ruler {
+  position: relative;
+  margin-top: 16px;
+}
+.capLine {
+  position: absolute;
+  left: 71.428571%;
+  top: 4px;
+  bottom: -4px;
+  border-left: 1.5px dashed #fafbff;
+  z-index: 1;
+}
+.capLine span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: white;
+  white-space: nowrap;
+  transform: translate(-51%, -9px);
+  background: #202d51;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.barName {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.mixBar {
+  display: flex;
+  height: 34px;
+  background: #0b142d;
+  box-shadow: 0 0 0 1px #546484;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mixBar b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #14203e;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.mixBar b + b {
+  border-left: 1px solid #182843;
+}
+/* 上限を示す線の右側に「Y 600」を収める。 */
+.ruler .mixBar:not(#exampleBar) .partY {
+  padding-left: 14.285714%;
+}
+.partX,
+.sampleKey span:first-child::before {
+  background: #76e5d3;
+}
+.partY,
+.sampleKey span:nth-child(2)::before {
+  background: #c2afff;
+}
+.partZ,
+.sampleKey span:nth-child(3)::before {
+  background: #e0e7f7;
+}
+.overBy {
+  margin: 5px 0 -1px auto;
+  width: 28.571429%;
+  text-align: center;
+  color: #ffcb70;
+  font-size: 13px;
+  font-weight: bold;
+  border-top: 2px solid currentColor;
+  padding-top: 2px;
+}
+.sampleKey {
+  display: flex;
+  gap: 7px 16px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sampleKey span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 6px;
+}
+.mixSwitch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.mixSwitch button {
+  background: #23345d;
+  border-color: #50658c;
+  padding: 8px 2px;
+  color: white;
+}
+.mixSwitch button[aria-pressed='true']:not(.quiet) {
+  background: #f1efff;
+  color: #352977;
+  border-color: white;
+}
+.recipeBoard p {
+  color: #cbd6f0;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.65;
+}
+.storyBridge {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 19px 23px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--soft);
+}
+.storyBridge h2,
+.journeyHeading h2 {
+  font-size: 20px;
+  line-height: 1.55;
+}
+.storyBridge p,
+.storyBridge span,
+.sourceLesson a {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.storyBridge h2 + p {
+  margin-top: 6px;
+}
+.rulesList {
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid #dfe4f0;
+}
+.rulesList p {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rulesList p + p {
+  margin-top: 5px;
+}
+.rulesList b {
+  min-width: 94px;
+  color: #4f3bc5;
+}
+.sourceLesson {
+  border-left: 1px solid #dfe4f0;
+  padding-left: 20px;
+}
+.sourceLesson a {
+  font-weight: 700;
+}
+.sourceLesson span,
+.sourceLesson p {
+  color: var(--sub);
+  font-size: 13px;
+  display: block;
+}
+.journeyHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 24px 0 14px;
+}
+.journeyHeading span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.journey article {
+  background: white;
+  border: 1px solid var(--soft);
+  border-radius: 14px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.journey svg {
+  height: 86px;
+  display: block;
+  align-self: center;
+  max-width: 100%;
+  background: #f7f8fe;
+  border-radius: 9px;
+  width: 100%;
+}
+.journey svg text {
+  font-size: 12px;
+  fill: #1b2748;
+  font-weight: bold;
+}
+.journey h3 {
+  font-size: 18px;
+  margin: 13px 0 6px;
+}
+.journey p {
+  font-size: 14px;
+  line-height: 1.72;
+  padding-bottom: 13px;
+  flex: 1;
+}
+.journey p strong {
+  color: #4432a3;
+}
+.roleHint {
+  font-size: 13px;
+  line-height: 1.68;
+  padding: 9px 11px;
+  color: #364778;
+  border-radius: 8px;
+  background: #f3f5fc;
+  margin-bottom: 12px;
+}
+.journey a {
+  font-size: 14px;
+  text-decoration: none;
+  padding: 9px 0;
+  border-top: 1px solid #e5e9f2;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 650;
+}
+.journey a b {
+  min-width: 2.2em;
+  font-size: 13px;
+  color: #616f89;
+}
+.journey a::after {
+  content: '→';
+  margin-left: auto;
+}
+.journey a:hover,
+.startActions a:not(.begin):hover {
+  text-decoration: underline;
+}
+.recap {
+  background: white;
+  border: 1px solid var(--soft);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  padding: 11px 16px 8px;
+}
+#who {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+#who > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+#who > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--soft);
+}
+#who b {
+  color: #30276a;
+}
+#who span {
+  color: #455574;
+}
+#backstory {
+  margin-top: 7px;
+  font-size: 14px;
+}
+#backstory summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pop);
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 0;
+}
+#storyBody {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-top: 7px;
+  border-top: 1px solid var(--soft);
+  padding: 13px 0 7px;
+}
+#storyBody p {
+  line-height: 1.75;
+}
+#storyBody strong {
+  display: block;
+  font-size: 14px;
+  color: #2b3773;
+  margin-bottom: 3px;
+}
+.nextIdea {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--soft);
+  font-size: 14px;
+  line-height: 1.65;
+  color: #414b69;
+}
+.nextIdea::before {
+  content: 'ここから先へ';
+  margin-right: 10px;
+  color: #126251;
+  font-weight: 700;
+}
+body[data-lab='5'] .nextIdea::before {
+  content: '振り返り';
+}
+
+@media (max-width: 1190px) {
+  .brand span {
+    display: none;
+  }
+  .storyBridge {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 16px;
+  }
+  .rulesList,
+  .sourceLesson {
+    padding-left: 14px;
+  }
+  .rulesList p {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rulesList b {
+    min-width: 78px;
+  }
+}
+@media (max-width: 990px) {
+  .topact .wideonly,
+  .morelab .ic {
+    display: none;
+  }
+  .opening {
+    gap: 18px;
+  }
+  .storyStart p {
+    font-size: 14px;
+  }
+  .storyBridge {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+  }
+  .sourceLesson {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+    border: 0;
+    border-top: 1px solid var(--soft);
+    padding: 10px 0 0;
+  }
+  .journey {
+    gap: 9px;
+  }
+  .journey article {
+    padding: 10px 13px;
+  }
+  #who {
+    gap: 10px;
+  }
+  #who > div + div {
+    padding-left: 10px;
+  }
+  #who > div {
+    font-size: 13px;
+  }
+}
+@media (max-width: 800px) {
+  .opening {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+  .storyStart {
+    padding: 0;
+  }
+  .journey {
+    grid-template-columns: 1fr;
+  }
+  .journey article {
+    display: grid;
+    grid-template-columns: minmax(115px, 30%) 1fr;
+    column-gap: 18px;
+    padding: 12px 17px;
+  }
+  .journey article svg {
+    grid-row: 1/3;
+  }
+  .journey article a,
+  .journey article .roleHint {
+    grid-column: 2;
+  }
+  .journey h3 {
+    margin-top: 0;
+  }
+  .morelab button {
+    padding: 6px 7px;
+  }
+}
+@media (max-width: 740px) {
+  .morelab {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .morelab .ic {
+    display: inline;
+  }
+  #labOverview {
+    padding: 16px 0 12px;
+  }
+  .storyBridge {
+    display: block;
+    padding: 14px 16px;
+  }
+  .rulesList {
+    margin: 10px 0;
+    padding: 8px 14px;
+    background: #f5f4ff;
+    border-radius: 10px;
+    border: 0;
+  }
+  .rulesList b {
+    min-width: 96px;
+  }
+  .sourceLesson {
+    gap: 4px 12px;
+  }
+  .journeyHeading {
+    margin: 20px 0 12px;
+    gap: 2px 12px;
+  }
+  #who {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #who > div {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    justify-content: space-between;
+  }
+  #who > div + div {
+    border: 0;
+    border-top: 1px solid var(--soft);
+    padding: 5px 0 0;
+  }
+  .recap {
+    padding: 10px 13px 6px;
+  }
+  #storyBody {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .journey article {
+    display: block;
+    padding: 14px;
+  }
+  .journey article svg {
+    height: 77px;
+  }
+  .journey h3 {
+    margin-top: 11px;
+  }
+  .startActions {
+    margin-top: 12px;
+    gap: 8px 13px;
+  }
+  .startActions .begin {
+    padding: 11px;
+  }
+  .recipeBoard {
+    padding: 15px;
+  }
+  .storyStart h1 {
+    font-size: 25px;
+    margin: 7px 0 9px;
+  }
+  .storyBridge h2,
+  .journeyHeading h2 {
+    font-size: 18px;
+  }
+  .chapterLine {
+    font-size: 12px;
+  }
+  .recipeHead {
+    font-size: 16px;
+  }
+  .mixSwitch button {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .sampleKey {
+    gap: 5px 10px;
+    font-size: 12px;
+  }
+  .ruler {
+    margin-top: 12px;
+  }
+  .overBy {
+    font-size: 12px;
+  }
+  .mixBar b {
+    font-size: 13px;
+  }
+  #who > div {
+    flex-direction: column;
+    gap: 1px;
+  }
+  #who > div:last-child {
+    display: block;
+  }
+  #who > div:last-child b {
+    margin-right: 10px;
+  }
+  #storyBody {
+    gap: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .morelab .ic {
+    display: none;
+  }
+  .morelab {
+    gap: 4px;
+  }
+  .morelab button {
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+  .sampleKey {
+    gap: 3px 8px;
+  }
+  .sampleKey span::before {
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+  }
+  .overBy {
+    font-size: 11px;
+  }
+  .storyStart h1 {
+    font-size: 23px;
+  }
+}
+@media print {
+  #labOverview {
+    padding-top: 8px;
+  }
+  .startActions,
+  .mixSwitch,
+  .journey a {
+    display: none;
+  }
+  .opening {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .recipeBoard {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .journey {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .journey article {
+    display: block;
+  }
+  .recap,
+  .journey,
+  .opening,
+  .storyBridge {
+    break-inside: avoid;
+  }
+  #storyBody {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    font-size: 12px;
+  }
+  #who {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .storyStart h1 {
+    font-size: 22px;
+  }
+  .storyStart p,
+  .journey p,
+  .storyBridge p {
+    font-size: 12px;
+  }
+}

@@ -141,8 +141,9 @@ function stop() {
 }
 function draw(animate = false) {
   if (document.body.dataset.extra) return;
-  if (page === 5) return MidpointLab.draw(animate);
-  [draw1, draw2, draw3, draw4, draw5][page]();
+  if (page === 5) MidpointLab.draw(animate);
+  else [draw1, draw2, draw3, draw4, draw5][page]();
+  LabOverview.refresh();
 }
 const anchors = ['conditions', 'shapes', 'blend', 'starts', 'proof', 'midpoint'];
 function selectObjective(id) {
@@ -157,8 +158,11 @@ function setLimit(value) {
   s.p = project(s.p, s.h);
   s.show = false;
 }
+function experimentHash() {
+  return page === 2 && s.ml ? 'ensemble' : page === 2 && s.lp ? 'linear' : anchors[page];
+}
 function setHash() {
-  const hash = page === 2 && s.ml ? 'ensemble' : page === 2 && s.lp ? 'linear' : anchors[page];
+  const hash = experimentHash();
   if (location.hash.slice(1) !== hash)
     try {
       history.replaceState(null, '', '#' + hash);
@@ -166,16 +170,19 @@ function setHash() {
 }
 function route() {
   const id = location.hash.slice(1);
+  if (id === 'main' && (document.body.dataset.extra || document.body.dataset.lab)) return;
   if (LabExtra.open(id)) return;
   if (['ensemble', 'blend', 'linear'].includes(id)) {
     selectObjective(id);
     navigate(2, false);
   } else navigate(Math.max(0, anchors.indexOf(id)), false);
+  window.scrollTo(0, 0);
 }
 function navigate(i, scroll = true) {
   stop();
   LabExtra.close();
   drag = null;
+  if (page !== i) $('backstory').open = false;
   page = i;
   s = states[i];
   document.body.dataset.lab = i;
@@ -197,7 +204,7 @@ function navigate(i, scroll = true) {
       '',
     ][i]
   );
-  $('prev').disabled = i === 0;
+  setText('prev', i === 0 ? '← 全体像' : '← 戻る');
   setText('next', i === anchors.length - 1 ? 'まとめ →' : '次へ →');
   svg.dataset.drag = page === 0 || page === 2 ? 'yes' : 'no';
   if (page === 0 || page === 2) {
@@ -227,6 +234,7 @@ function ready() {
   };
   guide();
   LabExtra.init();
+  LabOverview.init();
   $('guideBtn').onclick = () => showGuide();
   $('references').onclick = () => showGuide(true);
   $('closeGuide').onclick = () => $('guide').close();
@@ -237,7 +245,7 @@ function ready() {
       navigate(+b.dataset.go);
     }
   };
-  $('prev').onclick = () => navigate(Math.max(0, page - 1));
+  $('prev').onclick = () => page === 0 ? $('overviewBtn').click() : navigate(page - 1);
   $('next').onclick = () => (page === anchors.length - 1 ? showGuide(false, true) : navigate(page + 1));
   $('basic').onclick = () => {
     expert = false;
