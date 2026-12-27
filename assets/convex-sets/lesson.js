@@ -1,4 +1,5 @@
 function controls(i) {
+  if (i === 5) return MidpointLab.controls();
   if (i === 0)
     return `<div class="chhead"><h2>どの条件を使う？</h2><button class="small" id="stack"></button></div>
   <div class="checks">${['x ≥ 0', 'y ≥ 0', 'y ≤ 2/3', 'x + y ≤ 1'].map((name, j) => `<label class="check" id="cond${j}"><input type="checkbox" id="c${j}" data-cond="${j}"><span class="formula">${name}</span><span id="real${j}" class="nums"></span><span id="pass${j}"></span></label>`).join('')}</div>
@@ -44,6 +45,7 @@ function reading() {
     '<p><strong>図にルールを1つ足すだけで、同じ道具で解き直せます。</strong> 「Y を 0.30 kg に制限」を押し、目標に最も近い案を比べましょう。次は「性能を上げる」に切り替えます。得点を決めるときは、斜めの線を平行に動かし、最後に触れる位置を探します。</p>',
     '<p><strong>近くに改善案がない場所を「局所最小」、全候補の中で一番良い場所を「大域最小」と呼びます。</strong> 選べる範囲が凸で、評価も凸なら、局所最小は必ず大域最小です。制約か評価の片方だけを変え、どこで止まるかを見比べてください。</p>',
     '<p><strong>「合格のまま進める」と「進めば良くなる」は別々の役割です。</strong> どの2点を選んでも、その間で評価の曲線が2点を結ぶ線分を上回らないとき、評価関数は凸です。</p><p> もっと良い B があると仮定しましょう。制約の凸性で一歩先が合格。評価の凸性でその一歩は必ず改善。0.1% よりさらに小さくしても同じなら、A のすぐ近くで改善できないという前提と矛盾します。</p>',
+    '<p><strong>毎回、比べる相手は A です。</strong> <a href="#term-midpoint">中点</a>では材料の量を半々にします。制約が凸なら中点も合格。評価も凸なら、その値は2案の評価の平均以下です。次も「A と、A より良い案」の半々。前回より値が上がっても、A より良いままです。</p><p><strong>「もっと近くなら A が一番かも？」</strong> どんなに小さな範囲を選んでも、距離を半分にし続ければ、そこに改善案を持ち込めます。だから、遠くにもっと良い案がある限り、A は近くで一番とは言えません。</p><p><strong>制約も評価も凸なら、局所最小は必ず大域最小です。</strong> 本当に近くで一番なら、全体でも一番。同点の案はあってもかまいません。</p>',
   ];
   const formal = [
     '<p><strong>各制約を1行ずつ検査すれば十分です。</strong> ベクトル z = (x, y)ᵀ に対し、行列 G の行を (−1, 0), (0, −1), (0, 1), (1, 1)、b = (0, 0, 2/3, 1)ᵀ とすれば、動画の不等式は Gz ≤ b です。チェックを外すと該当行を除きます。</p><p class="math">G[(1 − t)A + tB] = (1 − t)GA + tGB ≤ (1 − t)b + tb = b　　(0 ≤ t ≤ 1).</p><p>次元や行数には依存しません。一般にも凸集合 Cᵢ の任意の共通部分は凸です。条件が矛盾して共通部分が空でも、定義上は凸ですが、実行可能な案はありません。</p>',
@@ -51,6 +53,7 @@ function reading() {
     '<p><strong>二次計画（QP）と線形計画（LP）。</strong> 目標 u = (0.8, 0.6) への二乗距離のヘッセ行列は 2I。狭義凸なので解は一意です。上限を h とすると、この例の射影は y* = min(h, 0.4), x* = min(0.8, 1 − y*)。実装は各辺の最近点を比較します。一般の二次目的の最小化で凸性を保証するには、二次項の対称行列が半正定値であることが十分です。</p><p>得点 x + ky はアフィン関数。使い切る辺で 1 + (k−1)y となるので k &gt; 1 なら (1−h, h)、k &lt; 1 なら (1, 0)、k = 1 なら辺全体が最適です。<strong>凸性だけから一意性は言えません。</strong></p>',
     '<p><strong>射影勾配法で比較。</strong> x + y = 1 より x ∈ [1/3, 1]。03 の初期条件で f(x) = (x−0.8)² + (1−x−0.6)² = 2(x−0.60)² + 0.080。現在の点から x − f′(x)/16 へ動かし、最も近い許容点に戻します。凸の場合、毎回最適点との距離が 3/4 倍になります。</p><p>制約だけ非凸の場合は (0.45, 0.55) を除外。評価だけ非凸の場合は f(x) = min{2(x−0.45)² + 0.125, 2(x−0.80)² + 0.080} とし、小さい側の式で更新します。同値なら左を使います。有限回の試行は定理の証明ではありません。学習率や解の存在、停止基準は別途検討が必要です。</p>',
     '<p><strong>背理法。</strong> 凸集合 C 上で凸関数 f を最小化し、A ∈ C が局所最小とします。もし f(B) &lt; f(A) となる B ∈ C があれば、任意の t ∈ (0, 1] で次の2行が同時に成立します。</p><p class="math">zₜ = (1−t)A + tB ∈ C<br>f(zₜ) ≤ (1−t)f(A) + tf(B) &lt; f(A).</p><p>‖zₜ−A‖ = t‖B−A‖ は任意に小さくできるので、局所最小の定義に矛盾。よって A は大域最小です。微分可能性も狭義凸性も不要です。非凸の比較例は、この2行のどちらが崩れるかを示します。</p>',
+    '<p><strong>中点だけで示す背理法。</strong> 凸集合 C 上で凸関数 f を最小化する。A が局所最小なら、ある r &gt; 0 について、C 内で ‖z−A‖ &lt; r なら常に f(z) ≥ f(A)。ここで f(B) &lt; f(A) となる B ∈ C を仮定する。</p><p class="math">M₀ = B， Mₙ₊₁ = (A + Mₙ)/2 ∈ C<br>f(Mₙ₊₁) ≤ [f(A) + f(Mₙ)]/2 &lt; f(A)</p><p>1行目は集合の凸性、2行目は関数の凸性と帰納法による。n 回進めると</p><p class="math">‖Mₙ−A‖ = 2⁻ⁿ ‖B−A‖ → 0<br>f(Mₙ) ≤ f(A) − 2⁻ⁿ [f(A) − f(B)] &lt; f(A).</p><p>どんな r &gt; 0 でも、2ⁿ &gt; ‖B−A‖/r となる有限の n で矛盾。よって A は大域最小。極限点での厳密な不等式も、微分可能性や解の一意性も必要ない。実験の距離は X の量だけで測り、表示は12回で区切った。</p>',
   ];
   if (page === 2 && s.ml) {
     intro[2] =
@@ -89,11 +92,16 @@ const demos = [
     '1% で説明する',
     '3通りの条件で 1% 進めます。「候補として選べるか」「評価は改善するか」を別々に答えてもらい、最後に上級の証明を開きます。',
   ],
+  [
+    '06　2分',
+    '近所はどれだけ狭くできる？',
+    '差が 10 g 未満になる回数を予想し、「中点をとる」を押します。「1 g なら？」「前回より悪くなったのに、なぜ証明に使える？」と問いかけます。最後に制約だけ、評価だけを非凸にして、どこで説明が崩れるか確かめます。',
+  ],
 ];
 function guide() {
   put(
     'guidebody',
-    `<h3>8分で試す、5つの実験</h3><p>最初は「初級」で図を眺め、理由を議論するときに「上級」を開いてください。各実験の状態は、ページを切り替えても残ります。リセットは今の実験だけに効きます。</p>
+    `<h3>10分で試す、6つの実験</h3><p>最初は「初級」で図を眺め、理由を議論するときに「上級」を開いてください。各実験の状態は、ページを切り替えても残ります。リセットは今の実験だけに効きます。</p>
   <div class="script">${demos.map(([n, t, d], i) => `<button data-go="${i}">${n} →</button><p><b>${t}</b><br>${d}</p>`).join('')}</div>
   <h3>あと3分あれば</h3>
   <p>「計算コスト」で100 g → 10 g → 1 g と細かくし、採点回数を予想してから「最後まで比較」を押します。「最初へ」で戻し、「1手進む」で左右のどちらを捨てられるか説明し、125 g では連続解との違いも調べます。「英日用語集」は英語・日本語で検索でき、字幕の読み違いも確認できます。</p>
@@ -102,12 +110,14 @@ function guide() {
   <p>02　和集合が常に非凸とは限りません。一方がもう一方に含まれるなら和集合も凸です。今回の2円板は、反例を作れる配置です。</p>
   <p>03　理想の合計は 1.4 kg。超過分 0.4 kg を半分ずつ減らし (0.6, 0.4) が正解。二乗誤差は 0.08 です。Y 上限 0.30 kg では (0.7, 0.3)、誤差 0.10。「予測を混ぜる」で Y の上限を元に戻すと、重み (0.6, 0.4, 0) で 17 ℃、20 ℃。平均二乗誤差は 1 ℃² です。線形の得点が同じ重みなら、使い切る辺上のすべてが最適です。</p>
   <p>04〜05　初期条件を固定して比較します。5点中、大域最小点の近くに着く数はこの例で順に 5、3、2。制約のみ非凸なら A の直後は使用不可、評価のみ非凸なら直後に悪化します。非凸な問題にも解けるものはあります。</p>
+  <p>06　A との差は 150 → 75 → 37.5 → 18.75 → 9.375 g。10 g 未満なら4回、1 g 未満なら8回です。75 g 未満ならちょうど75 g は含まず2回。比べる対象は毎回 A です。中点をとるのは、仮定した B から矛盾を導くためです。最適点を探す反復法とは目的が違います。</p>
   <p>計算コスト　Y ≤ 2/3 kg のまま、100 g 刻みでは56回と4回、10 g では4,556回と10回、1 g では445,556回と17回です。なぜ捨てた側にもっと良い答えがないのかを聞いてみましょう。</p>
   <p>凸だからといって、どんな反復法でも速く収束するとは限りません。連続量のモデルを整数個の材料に変えたり、実物の評価が仮定した式と違ったりすれば、この結論はそのまま使えません。</p></details>
   <h3 id="movieidx">元動画のどこを見る？</h3>
-  <p><b>Steve Brunton · Convex Sets</b>　University of Washington<br>動画の章と英語字幕をもとに構成。01 は動画後半の図、02 は前半の題材に和集合の比較を追加しています。03〜05 の配合・予測・得点・探索は、講義を発展させた架空の例です。</p>
+  <p><b>Steve Brunton · Convex Sets</b>　University of Washington<br>動画の章と英語字幕をもとに構成。01 は動画後半の図、02 は前半の題材に和集合の比較を追加しています。03〜06 は勉強会用の応用例です。06 では、線分の比率を半々にする操作を繰り返して、局所最小の定理を証明します。</p>
   <div class="sources">${[
     [0, '00:00', '目的関数と制約。2点を結ぶ線分による定義'],
+    [104, '01:44', '2点の混ぜ方を表す α。半々なら中点'],
     [222, '03:42', '内部を含む円板と円周の違い'],
     [447, '07:27', '元の集合を含む最小の凸集合、凸包'],
     [497, '08:17', '半平面、円板、不等式と実行可能領域'],
@@ -129,11 +139,12 @@ function stop() {
   cancelAnimationFrame(animation);
   running = false;
 }
-function draw() {
+function draw(animate = false) {
   if (document.body.dataset.extra) return;
+  if (page === 5) return MidpointLab.draw(animate);
   [draw1, draw2, draw3, draw4, draw5][page]();
 }
-const anchors = ['conditions', 'shapes', 'blend', 'starts', 'proof'];
+const anchors = ['conditions', 'shapes', 'blend', 'starts', 'proof', 'midpoint'];
 function selectObjective(id) {
   const state = states[2];
   state.ml = id === 'ensemble';
@@ -168,6 +179,7 @@ function navigate(i, scroll = true) {
   page = i;
   s = states[i];
   document.body.dataset.lab = i;
+  $('midReason').hidden = i !== 5;
   document.querySelectorAll('[data-page]').forEach((n) => {
     if (+n.dataset.page === page) n.setAttribute('aria-current', 'step');
     else n.removeAttribute('aria-current');
@@ -182,10 +194,11 @@ function navigate(i, scroll = true) {
       '',
       key('評価値', lav) + key('大域最小点', mint, 'diamond') + key('局所最小の例', red, 'diamond'),
       key('実際の評価値', mint) + key('両端の加重平均', gold, 'dash') + key('移動先', white, 'diamond'),
+      '',
     ][i]
   );
   $('prev').disabled = i === 0;
-  setText('next', i === 4 ? 'まとめ →' : '次へ →');
+  setText('next', i === anchors.length - 1 ? 'まとめ →' : '次へ →');
   svg.dataset.drag = page === 0 || page === 2 ? 'yes' : 'no';
   if (page === 0 || page === 2) {
     svg.setAttribute('tabindex', '0');
@@ -225,7 +238,7 @@ function ready() {
     }
   };
   $('prev').onclick = () => navigate(Math.max(0, page - 1));
-  $('next').onclick = () => (page === 4 ? showGuide(false, true) : navigate(page + 1));
+  $('next').onclick = () => (page === anchors.length - 1 ? showGuide(false, true) : navigate(page + 1));
   $('basic').onclick = () => {
     expert = false;
     reading();
@@ -266,6 +279,7 @@ function ready() {
       s.show = false;
     }
     if (el.id === 'cap') setLimit(v);
+    if (el.id === 'midStep') s.n = v;
     if (el.id === 'step') {
       stop();
       s.k = v;
@@ -288,6 +302,11 @@ function ready() {
         $('alt').value = Math.round(100 * s.h);
       }
       if (page === 3) s.k = 0;
+    }
+    if (page === 5) {
+      MidpointLab.select(b);
+      draw(b.id === 'midHalf');
+      return;
     }
     if (d.type !== undefined) {
       selectObjective(['blend', 'linear', 'ensemble'][+d.type]);

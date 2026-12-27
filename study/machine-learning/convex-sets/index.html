@@ -6,7 +6,7 @@
     <title>凸だと、何がうれしい？｜機械学習 04 · 家族のまなび帳</title>
     <meta
       name="description"
-      content="凸集合の共通部分と最適化を、材料や予測の混ぜ方で体験。5つの初期値と1%の一歩で、局所最小と大域最小を比べます。"
+      content="凸集合の共通部分と最適化を、材料や予測の混ぜ方で体験。5つの初期値と中点の実験で、局所最小が大域最小になる理由を探ります。"
     />
     <link rel="icon" href="../../../assets/icon.svg" />
     <link rel="stylesheet" href="../../../assets/family/navigation.css" />
@@ -17,6 +17,7 @@
     <script defer src="../../../assets/convex-sets/words.js"></script>
     <script defer src="../../../assets/convex-sets/cost.js"></script>
     <script defer src="../../../assets/convex-sets/extra.js"></script>
+    <script defer src="../../../assets/convex-sets/midpoint.js"></script>
     <script defer src="../../../assets/convex-sets/lesson.js"></script>
     <noscript
       ><style>
@@ -80,6 +81,7 @@
             <span class="n">04</span><span>初期値<span class="long">と局所解</span></span>
           </button>
           <button data-page="4"><span class="n">05</span><span>1%の一歩</span></button>
+          <button data-page="5"><span class="n">06</span><span>中点<span class="long">を重ねる</span></span></button>
         </nav>
       </div>
     </header>
@@ -113,6 +115,7 @@
             <button id="prev" title="前の実験">← 戻る</button><button id="next" class="primary"></button>
           </div>
         </div>
+        <div id="midReason" hidden></div>
         <div id="read"></div>
       </section>
       <section class="related">
@@ -127,7 +130,7 @@
           <a href="https://www.youtube.com/watch?v=eUhnyZ--kGY" target="_blank" rel="noopener noreferrer"
             >Convex Sets</a
           >
-          <span class="long">をもとに作成　｜　03〜05 は勉強会用の応用例</span></span
+          <span class="long">をもとに作成　｜　03〜06 は勉強会用の応用例</span></span
         ><button id="references" class="quiet">講義の目次・参考資料 ↗</button>
       </footer>
       <noscript>
@@ -158,6 +161,11 @@
           <p>Convex（凸）。Convex set（凸集合）は2点の間もすべて使える集合。Convex function（凸関数）は途中の関数値が両端の加重平均以下になる関数です。Intersection は共通部分、convex hull は元の点を含む最小の凸集合、凸包です。</p>
           <h2>何回の採点が必要か</h2>
           <p>上記の二乗誤差を1 g刻み、Y ≤ 2/3 kg で比較します。Y が j g の行には 1001−j 案あります。j = 0 から 666 まで合計445,556案。各行で X を800 gに最も近づけると、行ごとの最小誤差は谷が1つになります。隣の行と比べて範囲を半分ずつ減らすと、結果の再利用込みで17回の採点で同じ (600 g, 400 g) が得られます。回数は実行時間の倍率を表しません。</p>
+          <h2>06　中点を重ねる</h2>
+          <p>材料 X と Y で 1 kg の配合を作ります。X の量が A は 450 g、B は 600 g。B を出発点にして、毎回 A との中点をとります。X の差が 10 g 未満になるのは何回目でしょう。</p>
+          <details><summary>中点を追ってみる</summary>
+            <p>差は 150 → 75 → 37.5 → 18.75 → 9.375 g。4回目に入ります。制約も評価も凸なら、中点は合格のまま。元の2点の評価が 0.125 と 0.080 なら最初の中点の評価は平均の 0.1025 以下で、毎回 A より良いままです。</p>
+          </details>
           <h2>近くにもっと良い点がなければ？</h2>
           <p>
             実行可能領域 C が凸で目的関数 f も凸なら、局所最小点は大域最小点です。仮に f(B) &lt; f(A) なら、0 &lt;

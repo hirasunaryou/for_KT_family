@@ -61,6 +61,20 @@ const ConvexWords = (() => {
     'straight line endpoints alpha α アルファ 直線'
   );
   add(
+    'midpoint',
+    'Midpoint',
+    '中点（ちゅうてん）',
+    null,
+    'The midpoint is halfway between two points. Each endpoint has weight one half.',
+    'A と B を半々に混ぜた点です。次に A とその中点を混ぜると、B の割合は 1/4。A からの距離も初めの 1/4 です。',
+    'M₀ = B、Mₙ₊₁ = (A + Mₙ)/2 とおくと Mₙ = A + 2⁻ⁿ(B−A)。凸集合ならどの中点も含まれ、凸関数ならその点での値は両端の値の平均以下です。',
+    '固定した予測モデルの混合比を A と B の平均にすると、二乗誤差は両者の二乗誤差の平均以下。ニューラルネットの内部パラメータを平均する場合には、一般に同じ保証はありません。',
+    'midpoint',
+    'combination function local',
+    'mid-point ちゅうてん 半分 中点凸性',
+    '動画の middle region は集合が重なる領域。midpoint は線分の真ん中の一点です。中点を繰り返す実験は、凸結合の説明を発展させたものです。'
+  );
+  add(
     'combination',
     'Convex combination',
     '凸結合',
@@ -489,7 +503,7 @@ const ConvexWords = (() => {
     '局所最小点 A には、ある r > 0 が存在し、z ∈ C かつ ‖z−A‖ < r なら f(A) ≤ f(z)。大域最小では距離の条件が要りません。',
     '初期値ごとに違う点に止まっても、値が同じなら両方とも最適な可能性があります。単なる反復の停止は局所最小の証明にもなりません。',
     'starts',
-    'optimization gradient function',
+    'optimization gradient function midpoint',
     'local minima global minima 局所解 大域解 最適解 初期値'
   );
   add(
