@@ -1,4 +1,4 @@
-// 5つの実験の状態を保持して行き来できる、用語集と計算量の比較。
+// 実験の状態を保持して行き来できる、用語集と計算量の比較。
 const LabExtra = (() => {
   const byKey = new Map(ConvexWords.map((w) => [w.id, w]));
   const names = {
@@ -9,6 +9,7 @@ const LabExtra = (() => {
     ensemble: '03　予測を混ぜる',
     starts: '04　初期値と局所解',
     proof: '05　1%の一歩',
+    midpoint: '06　中点を重ねる',
     cost: '計算コスト',
   };
   const wordHash = (id) => (id === 'convex' ? 'glossary' : 'term-' + id);
@@ -183,14 +184,23 @@ const LabExtra = (() => {
     const disc = ['disk', 'ball', 'boundary', 'norm'].includes(id);
     const hull = ['hull', 'nonconvex', 'union'].includes(id);
     const convex = ['convex', 'set', 'function', 'segment', 'combination', 'concave'].includes(id);
-    if (!disc && !hull && !convex) return '';
+    if (!disc && !hull && !convex && id !== 'midpoint') return '';
     const pair = (x, y, u, v, breaks = false) =>
       seg(x, y, u, v, gold, 2.6, breaks ? '5 4' : '') + circ(x, y, 4, gold) + circ(u, v, 4, gold);
     const panel = (shape, label) =>
       `<div><svg viewBox="0 0 210 78" aria-hidden="true">${shape}</svg><b>${label}</b></div>`;
     const circle = (x, fill) => circ(x, 39, 32, fill, lav, 1.6);
     let left, right;
-    if (disc) {
+    if (id === 'midpoint') {
+      const base =
+        seg(25, 38, 185, 38, pale, 2) + circ(25, 38, 5, lav) + circ(185, 38, 5, white) +
+        text(25, 16, 'A', lav) + text(185, 16, 'B', white);
+      left = panel(base + diamond(105, 38, 7, gold) + text(105, 60, 'M₁', gold), 'A と B の中点');
+      right = panel(
+        base + circ(105, 38, 4, pale) + text(105, 16, 'M₁', pale) +
+        diamond(65, 38, 7, gold) + text(65, 60, 'M₂', gold), 'A と M₁ の中点'
+      );
+    } else if (disc) {
       left = panel(
         circle(105, '#48427c') + pair(73, 39, 137, 39) + circ(105, 39, 4, mint),
         '円板　中心も使える'

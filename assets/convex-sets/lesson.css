@@ -1296,3 +1296,201 @@ summary {
     touch-action: none;
   }
 }
+
+/* 06　中点を重ねる */
+body[data-lab='5'] .plot {
+  min-height: 324px;
+}
+body[data-lab='5'] .panel {
+  gap: 12px;
+}
+body[data-lab='5'] .modes,
+.midRow,
+.midRadius {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+body[data-lab='5'] .modes button:last-child {
+  grid-column: auto;
+}
+body[data-lab='5'] .modes button,
+.midRadius button,
+.midRow button {
+  padding: 8px 2px;
+  font-size: 13px;
+}
+.midActions {
+  display: grid;
+  gap: 10px;
+}
+.midActions .block {
+  gap: 3px;
+}
+.midRow {
+  grid-template-columns: 1fr 1fr 1.75fr;
+}
+.midRow button {
+  font-size: 14px;
+  min-height: 42px;
+}
+#midHalf {
+  font-size: 16px;
+}
+.midRadius {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#midResults .minirow {
+  display: grid;
+  grid-template-columns: 5.5em 1fr auto;
+}
+#midAllowed {
+  grid-column: 3;
+}
+#midResults .nums {
+  font-size: 15px;
+}
+#midResults .minirow + .minirow {
+  border-top: 1px solid #eceef5;
+}
+@media (max-width: 880px) {
+  body[data-lab='5'] .plot {
+    min-height: 292px;
+  }
+  body[data-lab='5'] .panel {
+    gap: 14px;
+  }
+  .tabs .long {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 5px;
+  }
+  .tabs button {
+    flex-direction: row;
+    min-height: 35px;
+    gap: 5px;
+    padding: 5px 0;
+  }
+  body[data-lab='5'] .modes button,
+  .midRadius button {
+    font-size: 12px;
+  }
+  .midRadius {
+    gap: 4px;
+  }
+  #midResults .minirow {
+    grid-template-columns: 5.1em 1fr auto;
+    gap: 3px;
+  }
+  #midResults .nums {
+    font-size: 13px;
+  }
+}
+@media print {
+  body[data-lab='5'] figure {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .midRow, #midStep,
+  body[data-lab='5'] #panel button[aria-pressed='false'] {
+    display: none;
+  }
+  body[data-lab='5'] #panel button[aria-pressed='true'] {
+    grid-column: 1 / -1;
+    min-height: 25px;
+    padding: 2px 4px;
+  }
+}
+
+.midEnds {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.35em;
+}
+body[data-lab='5'] #caption b {
+  white-space: nowrap;
+}
+#midReason {
+  margin-top: 13px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #f4f4fd;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.midChain {
+  display: grid;
+  grid-template-columns: 1fr auto 1.25fr auto 1fr;
+  gap: 5px;
+  align-items: center;
+  max-width: 750px;
+  text-align: center;
+  margin: 2px auto 6px;
+}
+.midChain em {
+  font-style: normal;
+}
+.midChain b {
+  display: block;
+  font: bold 18px var(--mono);
+  color: var(--pop);
+  padding-top: 4px;
+}
+.midChain i {
+  font: 500 22px var(--mono);
+}
+.midMean {
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  border-bottom: 1px solid #dcdff2;
+  padding: 3px 0 6px;
+  margin-bottom: 7px;
+}
+@media (min-width: 881px) {
+  body[data-lab='5'] .note {
+    min-height: 8.7em;
+  }
+  body[data-lab='5'] .plot {
+    flex: none;
+    height: clamp(375px, 46vh, 530px);
+  }
+  body[data-lab='5'] #caption {
+    margin-top: auto;
+  }
+}
+@media (max-width: 550px) {
+  body[data-lab='5'] #caption {
+    min-height: calc(4.35em + 12px);
+  }
+  #midReason {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .midChain {
+    grid-template-columns: 1fr auto 1fr auto auto;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .midChain i {
+    font-size: 16px;
+  }
+  .midChain em {
+    display: none;
+  }
+  .midChain b {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+}
+@media (max-width: 390px) {
+  .midEnds {
+    font-size: 11px;
+    column-gap: 5px;
+    justify-content: space-between;
+  }
+}

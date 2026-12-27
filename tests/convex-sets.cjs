@@ -109,6 +109,35 @@ function mathTests() {
     assert.equal(d.value < d.fa, mode !== 2);
     close(d.fa, 0.125);
     close(d.fb, 0.08);
+    for (const radius of [75, 10, 1, 0.1]) {
+      let prior = m.midpoint(mode, 0, radius);
+      assert.equal(prior.previous, null);
+      assert.ok(!prior.inside && prior.improves);
+      for (let n = 1; n <= m.midpointSteps; n++) {
+        const z = m.midpoint(mode, n, radius);
+        close(z.x, (prior.a + prior.x) / 2);
+        close(z.previous.value, prior.value);
+        assert.equal(z.distance, prior.distance / 2);
+        assert.equal(z.inside, z.distance < radius);
+        assert.equal(z.ok, mode !== 1);
+        assert.equal(z.improves, mode === 0);
+        if (mode === 0) {
+          close(z.average, (prior.fa + prior.value) / 2);
+          assert.ok(z.value <= z.average && z.value > prior.value);
+          assert.ok(z.value <= z.bound && z.bound < z.fa);
+          assert.equal(z.witness, n >= ({ 75: 2, 10: 4, 1: 8, 0.1: 11 })[radius]);
+        } else {
+          assert.equal(z.witness, false);
+          if (mode === 1) assert.equal(z.average, null);
+          if (mode === 2) {
+            assert.ok(z.value > z.fa);
+            if (n === 1) assert.ok(z.value > z.average);
+          }
+        }
+        prior = z;
+      }
+      assert.ok(prior.inside);
+    }
   }
   for (let k = 1; k <= 1000; k++) {
     const d = m.proof(0, k / 1000);
@@ -217,6 +246,62 @@ function mathTests() {
       }
       await click('#pro');
       assert.match(await text('#read'), /背理法/);
+      await click('#next');
+      assert.match(page.url(), /#midpoint$/);
+      assert.match(await text('#read'), /Mₙ₊₁/);
+      await click('#basic');
+      assert.match(await text('#read'), /毎回、比べる相手は A/);
+      assert.equal(await text('#midDistance'), '150 g');
+      assert.ok(await $('.midChain').isHidden());
+      assert.ok(await $('#midBack').isDisabled());
+      await capture('midpoint-start-' + width);
+      for (const dist of ['75 g', '37.5 g', '18.75 g', '9.375 g']) {
+        await $('#midHalf').press('Enter');
+        assert.equal(await text('#midDistance'), dist);
+        assert.match(await text('#midComparison'), /良い/);
+        assert.match(await text('#midZone'), dist === '9.375 g' ? /近所の中/ : /近所の外/);
+        if (dist === '75 g') {
+          assert.deepEqual(await $('.midChain b').allTextContents(), ['0.09125', '0.1025', '0.125']);
+          assert.deepEqual(await $('.midChain i').allTextContents(), ['≤', '<']);
+        }
+      }
+      assert.match(await text('#note'), /合格案があった/);
+      await capture('midpoint-inside-' + width);
+      await click('#midBack');
+      assert.doesNotMatch(await text('#note'), /合格案があった/);
+      await click('[data-radius="75"]');
+      assert.equal(await text('#midDistance'), '150 g');
+      assert.ok(await $('.midChain').isHidden());
+      await click('#midHalf');
+      assert.match(await text('#midZone'), /境界/);
+      await click('[data-radius="1"]');
+      await $('#midStep').press('End');
+      assert.ok(await $('#midHalf').isDisabled());
+      assert.match(await text('#midZone'), /近所の中/);
+      await click('#midFirst');
+      assert.equal(await $('#midStep').inputValue(), '0');
+      for (const id of [1,2]) {
+        await click('[data-mode="' + id + '"]');
+        assert.equal(await $('#midStep').inputValue(), '0');
+        await click('#midHalf');
+        assert.match(await text('#midComparison'), id === 1 ? /判定外/ : /悪い/);
+        if (id === 1) assert.ok(await $('.midChain').isHidden());
+        else assert.deepEqual(await $('.midChain i').allTextContents(), ['>', '<']);
+        await $('#midStep').press('End');
+        assert.match(await text('#midZone'), /近所の中/);
+        assert.match(await text('#midComparison'), id === 1 ? /判定外/ : /悪い/);
+        assert.notEqual(await text('#midValue'), '0.125');
+        await capture('midpoint-' + id + '-' + width);
+      }
+      await click('#next');
+      assert.ok(await $('#guide').isVisible());
+      await click('#closeGuide');
+      await click('#reset');
+      assert.equal(await $('#midStep').inputValue(), '0');
+      assert.equal(await $('[data-radius="10"]').getAttribute('aria-pressed'), 'true');
+      await click('#prev');
+      assert.match(page.url(), /#proof$/);
+      assert.ok(await $('#midReason').isHidden());
       await click('#basic');
       await click('#guideBtn');
       assert.ok(await $('#guide').isVisible());
@@ -298,16 +383,24 @@ function mathTests() {
     await page.goto(url + '#term-hull');
     await page.reload();
     assert.match(await text('#wordCard'), /Convex hull/);
+    await page.goto(url + '#term-midpoint');
+    await page.reload();
+    assert.match(await text('#wordCard'), /Midpoint/);
+    await click('#wordCard a.toLab');
+    await $('#midHalf').waitFor();
+    await page.reload();
+    assert.match(await text('#midDistance'), /150 g/);
     await page.goto(url + '#cost');
     await page.reload();
     assert.ok(await $('#advanceCost').isVisible());
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     await fallback.goto(url);
     assert.match(await fallback.locator('body').innerText(), /局所最小点/);
+    assert.match(await fallback.locator('body').innerText(), /中点を重ねる/);
     assert.equal(await fallback.locator('.site-return-nav a').count(), 2);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS convex sets: projections, regression, local minima, 1% proof, bilingual terms, 212 grid comparisons, responsive UI and offline fallback'
+      'PASS convex sets: projections, regression, local minima, 1% proof, 144 midpoint cases, bilingual terms, 212 grid comparisons, responsive UI and offline fallback'
     );
   } finally {
     await browser.close();

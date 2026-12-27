@@ -39,7 +39,7 @@ const $ = (s) => document.getElementById(s),
       .forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset[data] === value))),
   modeBtns = () =>
     `<div class="modes" role="group" aria-label="比較条件">${choice(0, '両方とも凸')}${choice(1, '制約だけ非凸')}${choice(2, '評価だけ非凸')}</div>`,
-  states = [0, 1, 2, 3, 4].map(init),
+  states = [0, 1, 2, 3, 4, 5].map(init),
   svg = $('svg');
 let page = 0,
   s = states[0],
@@ -78,6 +78,12 @@ const lead = [
     '候補 A より評価値の小さい B を用意しました。A から B に近づくと、制約と評価値はどう変わるでしょう。',
     null,
     '応用  ·  局所最小が大域最小になる理由',
+  ],
+  [
+    'A のすぐ近くに、もっと良い案を作れる？',
+    'X と Y で合計 1 kg。遠くの良い案 B から出発し、毎回 A との中点をとって、A に近づけます。',
+    null,
+    '応用  ·  中点と局所最小',
   ],
 ];
 function head(a, b, c, d) {

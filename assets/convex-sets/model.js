@@ -110,6 +110,19 @@ function proof(m, t) {
     fb = loss(b, m);
   return { a, b, x, fa, fb, value: loss(x, m), bound: fa + t * (fb - fa), ok: feasibleX(x, m) };
 }
+// M₀ = B, Mₙ₊₁ = (A + Mₙ)/2。05 と同じ配合を使い、距離は X の量の差を g で表す。
+const midpointSteps = 12;
+function midpoint(m, n, radius) {
+  const t = 2 ** -n;
+  const current = proof(m, t);
+  const previous = n ? proof(m, 2 * t) : null;
+  // 両端は整数 g。開区間の境界を正確に扱うため kg の差を先に取らない。
+  const distance = Math.abs(Math.round(current.b * 1000) - Math.round(current.a * 1000)) * t;
+  const inside = distance < radius;
+  const improves = current.ok && current.value < current.fa;
+  const average = previous?.ok && current.ok ? (current.fa + previous.value) / 2 : null;
+  return { ...current, t, previous, average, distance, inside, improves, witness: inside && improves };
+}
 function shapeData(m, h) {
   // 半径1の円板。左右の中心間隔は1.2。2円の重なりの最高点は0.8。
   const spread = 0.6,
@@ -135,6 +148,7 @@ function init(i) {
     { h: 2 / 3, k: 1.5, ml: false, lp: false, p: [0.5, 0.35], show: false },
     { m: 0, k: 0 },
     { m: 0, t: 0.01 },
+    { m: 0, n: 0, radius: 10 },
   ][i];
 }
 
@@ -163,6 +177,8 @@ if (typeof module !== 'undefined' && module.exports)
     shapeData,
     solve,
     proof,
+    midpoint,
+    midpointSteps,
     paths,
     stepX,
     loss,
