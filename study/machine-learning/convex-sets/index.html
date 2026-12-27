@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>凸だと、何がうれしい？｜機械学習 04 · 家族のまなび帳</title>
+    <meta
+      name="description"
+      content="凸集合の共通部分と最適化を、材料や予測の混ぜ方で体験。5つの初期値と1%の一歩で、局所最小と大域最小を比べます。"
+    />
+    <link rel="icon" href="../../../assets/icon.svg" />
+    <link rel="stylesheet" href="../../../assets/family/navigation.css" />
+    <link rel="stylesheet" href="../../../assets/convex-sets/lesson.css" />
+    <script defer src="../../../assets/convex-sets/model.js"></script>
+    <script defer src="../../../assets/convex-sets/view.js"></script>
+    <script defer src="../../../assets/convex-sets/lesson.js"></script>
+    <noscript
+      ><style>
+        .topact,
+        .tabs,
+        .lead,
+        .main,
+        .reading,
+        footer button {
+          display: none !important;
+        }
+      </style></noscript
+    >
+  </head>
+  <body class="has-site-navigation">
+    <a class="skip" href="#main">本文へスキップ</a>
+    <nav class="site-return-nav" aria-label="サイト内の移動">
+      <span class="wordmark"><b>f.</b> 家族のまなび帳</span>
+      <a class="site-home-link" href="../../../index.html">サイトのトップ</a
+      ><a href="../index.html">機械学習の一覧</a>
+    </nav>
+    <header>
+      <div class="wrap">
+        <div class="top">
+          <div class="brand">
+            <svg class="logo" viewBox="0 0 44 40" aria-hidden="true">
+              <circle cx="16" cy="20" r="14" fill="#7b66e9" />
+              <circle cx="28" cy="20" r="14" fill="#32bdac" />
+              <path d="M22 7.35A14 14 0 0 1 22 32.65A14 14 0 0 1 22 7.35" fill="#312278" />
+              <path d="M22 14L22 26" stroke="white" stroke-width="2" />
+              <circle cx="22" cy="14" r="2.5" fill="white" />
+              <circle cx="22" cy="26" r="2.5" fill="white" /></svg
+            >凸集合の実験室<span>機械学習 04　·　最適化</span>
+          </div>
+          <div class="topact">
+            <button id="guideBtn">
+              <svg class="ic" viewBox="0 0 24 24">
+                <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" /></svg
+              >進め方<span class="wideonly">・元動画</span></button
+            ><button id="reset" class="quiet" title="この実験を最初に戻す">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" /></svg>リセット</button
+            ><button id="full" class="quiet" aria-label="全画面で表示" title="全画面で表示">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M9 3H3V9M15 3H21V9M21 15V21H15M9 21H3V15" /></svg>
+            </button>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="実験を選択">
+          <button data-page="0">
+            <span class="n">01</span><span>条件<span class="long">を重ねる</span></span>
+          </button>
+          <button data-page="1"><span class="n">02</span><span>凸と非凸</span></button>
+          <button data-page="2">
+            <span class="n">03</span><span>配合<span class="long">の</span>最適化</span>
+          </button>
+          <button data-page="3">
+            <span class="n">04</span><span>初期値<span class="long">と局所解</span></span>
+          </button>
+          <button data-page="4"><span class="n">05</span><span>1%の一歩</span></button>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section class="lead">
+        <div>
+          <h1 id="title">凸だと、何がうれしい？</h1>
+          <p id="sub"></p>
+        </div>
+        <div id="source"></div>
+      </section>
+      <section class="main">
+        <figure>
+          <div class="legend" id="legend"></div>
+          <div class="plot">
+            <svg xmlns="http://www.w3.org/2000/svg" id="svg" role="img" aria-label="実験の図"></svg>
+          </div>
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <aside class="panel" id="panel" aria-label="実験の操作と結果"></aside>
+      </section>
+      <section class="reading" aria-label="解説">
+        <div class="readbar">
+          <div class="readtoggle" role="group" aria-label="解説レベル">
+            <button id="basic" class="on">初級<span class="long">　直感でつかむ</span></button>
+            <button id="pro">上級<span class="long">　数式で確認</span></button>
+          </div>
+          <div class="navs">
+            <button id="prev" title="前の実験">← 戻る</button><button id="next" class="primary"></button>
+          </div>
+        </div>
+        <div id="read"></div>
+      </section>
+      <section class="related">
+        <b>前のトピックとつなげる</b>　<a href="../norms/index.html">二乗距離と L2 ノルム</a>　<a
+          href="../loss-landscape/index.html#descent"
+          >ニューラルネットの谷と初期値</a
+        >
+      </section>
+      <footer>
+        <span
+          >Steve Brunton ·
+          <a href="https://www.youtube.com/watch?v=eUhnyZ--kGY" target="_blank" rel="noopener noreferrer"
+            >Convex Sets</a
+          >
+          <span class="long">をもとに作成　｜　03〜05 は勉強会用の応用例</span></span
+        ><button id="references" class="quiet">講義の目次・参考資料 ↗</button>
+      </footer>
+      <noscript>
+        <section class="fallback">
+          <h1>凸だと、何がうれしい？</h1>
+          <p>
+            動画の4条件は x ≥ 0、y ≥ 0、y ≤ 2/3、x + y ≤
+            1。すべてを満たす点を集めると、(0,0)、(1,0)、(1/3,2/3)、(0,2/3) が頂点の四角形になります。
+          </p>
+          <h2>2つの合格案を混ぜる</h2>
+          <p>
+            A = (0.80, 0.10) と B = (0.20, 0.60) はどちらも合格。半々に混ぜると (0.50, 0.35)。合計は 0.85
+            で合格です。B を 1% だけ使ったらどうでしょう。
+          </p>
+          <details>
+            <summary>答えと理由</summary>
+            <p>
+              0.99 A + 0.01 B = (0.794,
+              0.105)。各不等式の左辺は2案の加重平均なので上限を超えません。どの2案の間の線分も選べる集合を凸集合と呼びます。各集合が凸なら、その共通部分も凸です。
+            </p>
+          </details>
+          <h2>材料の配合を選ぶ</h2>
+          <p>
+            合計 1 kg 以内で (0.8, 0.6) との二乗距離を最小にする配合は (0.6, 0.4)。余分な 0.4 kg
+            を半分ずつ減らします。Y を 0.3 kg 以下に制限すると (0.7, 0.3) に変わります。
+          </p>
+          <h2>近くにもっと良い点がなければ？</h2>
+          <p>
+            実行可能領域 C が凸で目的関数 f も凸なら、局所最小点は大域最小点です。仮に f(B) &lt; f(A) なら、0 &lt;
+            t ≤ 1 で z = (1−t)A + tB は C にあり、f(z) ≤ (1−t)f(A) + tf(B) &lt; f(A)。いくらでも近くで改善でき、A
+            は局所最小になりません。
+          </p>
+          <p>
+            上の計算を動かすには JavaScript を有効にしてください。<a
+              href="https://www.youtube.com/watch?v=eUhnyZ--kGY&amp;t=633s"
+              >元動画の共通部分の章</a
+            >
+          </p>
+        </section></noscript
+      >
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="dhead">
+        <h2 id="guideTitle">勉強会の進め方</h2>
+        <button id="closeGuide" class="small">閉じる ×</button>
+      </div>
+      <div class="guidebody" id="guidebody"></div>
+    </dialog>
+  </body>
+</html>
