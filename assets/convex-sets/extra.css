@@ -1,0 +1,737 @@
+/* 5つの実験の外からも参照できる用語と計算コスト。 */
+.morelab {
+  display: flex;
+  margin-left: auto;
+  gap: 7px;
+}
+.morelab button,
+.costInvite,
+.toLab {
+  color: var(--pop);
+  font-weight: 700;
+}
+.morelab button {
+  border-color: #dcd6f7;
+  background: #f8f7ff;
+}
+.costInvite,
+.toLab {
+  font-size: 14px;
+  text-decoration: none;
+  background: var(--tint);
+  padding: 8px 12px;
+  display: inline-block;
+  border-radius: 9px;
+}
+.costInvite:hover,
+.toLab:hover {
+  text-decoration: underline;
+}
+body[data-extra] .main,
+body[data-extra] .lead,
+body[data-extra] .reading {
+  display: none;
+}
+.extra {
+  padding-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+.extraHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+.extraHead h1 {
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+}
+.extraHead p,
+.costHint,
+.figHint {
+  font-size: 14px;
+  color: var(--sub);
+  margin-top: 6px;
+}
+.extraHead > *:last-child {
+  flex-shrink: 0;
+}
+.book {
+  display: grid;
+  grid-template-columns: minmax(272px, 27%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.wordIndex,
+#wordCard,
+.countCard,
+.costTop,
+.costReading,
+.sourcesMore {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--soft);
+  min-width: 0;
+}
+.wordIndex {
+  overflow: hidden;
+  position: sticky;
+  top: 55px; /* 共通ナビの下に検索欄を残す */
+}
+.filterWord {
+  padding: 14px 14px 12px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--soft);
+}
+#wordFind,
+#wordGroup {
+  min-width: 0;
+  background: #f7f8fc;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cdd3e3;
+  font-size: 15px;
+}
+#wordFind {
+  width: 100%;
+}
+#wordGroup {
+  flex: 1;
+  padding: 7px 4px;
+  background: white;
+  font-size: 14px;
+}
+.wordLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+#listWord {
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: clamp(238px, 59vh, 655px);
+  padding: 6px;
+}
+#listWord button {
+  padding: 10px 12px;
+  display: grid;
+  justify-content: start;
+  gap: 3px;
+  text-align: left;
+  border-color: transparent;
+  font-size: 14px;
+}
+#listWord button span:first-child {
+  font-size: 15px;
+  font-weight: 750;
+}
+#listWord button span + span {
+  font-size: 13px;
+  color: var(--sub);
+}
+#listWord button[aria-pressed='true'] {
+  border-color: #c6bbff;
+  box-shadow: inset 3px 0 var(--pop);
+}
+#listWord button:focus-visible {
+  outline-offset: -3px;
+}
+#allWord {
+  border-radius: 0;
+  border-top: 1px solid var(--soft);
+  width: 100%;
+  font-size: 13px;
+}
+.noWord {
+  padding: 14px;
+}
+.shortWords,
+.wordLinks,
+.wordLinks > div,
+.walkButtons,
+.unitRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shortWords {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 0 0 11px;
+}
+.shortWords b {
+  margin: 0 5px;
+}
+.shortWords button {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 30px;
+}
+#wordCard {
+  overflow: hidden;
+  scroll-margin-top: 8px;
+}
+#wordCard > h2,
+#wordCard > p {
+  margin: 18px;
+}
+.wordTitle {
+  padding: 17px 25px 20px;
+  background: linear-gradient(115deg, #19264a, #151c37);
+  color: white;
+}
+.wordTitle .wordLine {
+  color: #ced6fc;
+  font-weight: 600;
+}
+.wordTitle a {
+  color: var(--mint);
+}
+.wordTitle h2 {
+  margin: 8px 0 5px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 15px;
+  line-height: 1.3;
+  font-size: clamp(23px, 2.4vw, 31px);
+}
+.wordTitle h2 span + span {
+  font-size: 18px;
+  color: var(--sand);
+}
+.wordTitle p {
+  font-size: 17px;
+  line-height: 1.45;
+  color: #f4f5ff;
+}
+.wordBody {
+  display: grid;
+  gap: 15px;
+  padding: 20px 24px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wordVisual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #3b4869;
+}
+.wordVisual div {
+  background: #192545;
+  color: white;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 8px 0 10px;
+  text-align: center;
+  font-size: 13px;
+}
+.wordVisual svg {
+  display: block;
+  width: min(235px, 100%);
+  height: auto;
+}
+.watchWord {
+  padding: 10px 14px;
+  background: #fff7e8;
+  color: #674508;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.watchWord b {
+  margin-right: 6px;
+}
+.wordEx {
+  border-left: 4px solid #8069dc;
+  padding-left: 15px;
+  line-height: 1.65;
+}
+.wordEx h3 {
+  color: #5641b7;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.aiEx {
+  border-left-color: #0fae96;
+}
+.aiEx h3 {
+  color: #036854;
+}
+.wordLinks {
+  border-top: 1px solid var(--soft);
+  padding-top: 14px;
+  justify-content: space-between;
+}
+.wordLinks a {
+  font-size: 14px;
+}
+.sourcesMore,
+.costReading {
+  font-size: 15px;
+  line-height: 1.8;
+  padding: 15px 20px;
+  margin: 16px 0 0;
+}
+.sourcesMore p,
+.costReading details p {
+  margin-top: 10px;
+}
+.costTop {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px 17px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.limitBox {
+  display: grid;
+  flex: 1;
+  min-width: 168px;
+  gap: 8px;
+}
+#costLimit {
+  font-weight: 750;
+  color: var(--pop);
+}
+.unitRow {
+  margin-top: 5px;
+  gap: 3px;
+}
+.unitRow button,
+.walkButtons button {
+  font-size: 14px;
+  padding: 7px 10px;
+  min-height: 34px;
+}
+.walkButtons {
+  gap: 5px;
+  margin-left: auto;
+}
+.costHint {
+  margin: 10px 4px;
+}
+.costGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.countCard {
+  padding: 14px 17px 12px;
+}
+.counter,
+.resultBar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.counter h2,
+.costReading h2 {
+  font-size: 19px;
+}
+.counter strong {
+  font-size: clamp(21px, 2.1vw, 29px);
+  color: #5841c2;
+  line-height: 1.2;
+}
+.rangeCard .counter strong {
+  color: #007961;
+}
+.resultBar {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 6px 0 10px;
+  line-height: 1.5;
+}
+#allChart,
+#fewChart {
+  background: #172340;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.costGrid svg {
+  display: block;
+  width: 100%;
+  height: clamp(215px, 30vh, 294px);
+}
+.figHint {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.compare {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 15px;
+  flex-wrap: wrap;
+  border: 1px solid #b2e7d9;
+  color: #005d51;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-top: 14px;
+  background: #e4f7f1;
+  font-size: 15px;
+}
+.compare b {
+  font-size: 17px;
+}
+.threeReasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 12px 0 18px;
+}
+.threeReasons h3 {
+  color: var(--pop);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.costReading details {
+  border-top: 1px solid var(--soft);
+  padding: 11px 0;
+}
+.footNote {
+  color: var(--sub);
+  font-size: 13px;
+  border-top: 1px solid var(--soft);
+  padding-top: 12px;
+}
+.trace {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.trace th,
+.trace td {
+  padding: 5px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--soft);
+}
+.trace tr:last-child td {
+  background: var(--tint);
+  font-weight: 700;
+}
+.cert {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.cert span {
+  font: 13px/1.7 var(--mono);
+  text-align: center;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px;
+}
+.cert b {
+  display: block;
+  color: var(--good);
+}
+@media (max-width: 1130px) {
+  .brand span {
+    display: none;
+  }
+  .walkButtons {
+    margin-left: 0;
+    justify-content: center;
+  }
+  .top {
+    gap: 8px;
+  }
+  .morelab button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 914px) {
+  .topact .wideonly,
+  .morelab .ic {
+    display: none;
+  }
+  .morelab button {
+    font-size: 13px;
+  }
+  .wordBody {
+    padding: 16px;
+    font-size: 15px;
+  }
+  .book {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .counter h2 {
+    font-size: 17px;
+  }
+  .counter strong {
+    font-size: 21px;
+  }
+  .threeReasons {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .cert {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .top {
+    display: grid;
+    grid-template-columns: auto auto;
+    padding: 7px 0 3px;
+    gap: 4px;
+  }
+  .topact {
+    justify-content: end;
+  }
+  .morelab {
+    order: 3;
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 1px 0 2px;
+  }
+  .morelab .ic {
+    display: inline;
+    height: 15px;
+    width: 15px;
+  }
+  .morelab button {
+    min-height: 29px;
+    padding: 5px 6px;
+  }
+  .extraHead {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+    margin: 13px 0;
+  }
+  .book,
+  .costGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wordIndex {
+    position: static;
+  }
+  .filterWord {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  #wordFind {
+    font-size: 14px;
+    padding: 6px 7px;
+  }
+  #wordGroup {
+    width: 100%;
+    font-size: 13px;
+  }
+  #countWord {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #listWord {
+    max-height: 119px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+  }
+  #listWord button {
+    padding: 6px 8px;
+    align-content: start;
+  }
+  #listWord button span:first-child,
+  #listWord button span + span {
+    font-size: 12px;
+  }
+  #allWord {
+    font-size: 12px;
+    min-height: 28px;
+    padding: 4px;
+  }
+  .shortWords b {
+    display: none;
+  }
+  .shortWords {
+    gap: 4px;
+  }
+  .shortWords button {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  .wordTitle {
+    padding: 13px 15px;
+  }
+  .wordTitle h2 span + span {
+    font-size: 17px;
+  }
+  .wordTitle p {
+    font-size: 16px;
+  }
+  .wordBody {
+    padding: 14px;
+    gap: 13px;
+  }
+  .wordVisual div {
+    font-size: 11px;
+  }
+  .costTop {
+    padding: 12px;
+    gap: 10px;
+  }
+  .costTop > div:first-child {
+    width: 100%;
+  }
+  .walkButtons,
+  .unitRow {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    width: 100%;
+  }
+  .walkButtons {
+    gap: 4px;
+  }
+  .unitRow button,
+  .walkButtons button {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+  .countCard {
+    padding: 12px;
+  }
+  .costGrid svg {
+    height: auto;
+    max-height: 260px;
+  }
+  .resultBar {
+    font-size: 13px;
+  }
+  .sourcesMore,
+  .costReading,
+  .compare {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .costReading summary {
+    line-height: 1.6;
+  }
+  .trace {
+    font-size: 12px;
+  }
+  .costInvite {
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 400px) {
+  .filterWord {
+    grid-template-columns: 1fr;
+  }
+  #listWord {
+    max-height: 107px;
+  }
+  .wordTitle h2 {
+    font-size: 21px;
+  }
+  .topact .ic:not(#full .ic) {
+    display: none;
+  }
+  .topact button {
+    padding: 6px 4px;
+  }
+  .brand {
+    white-space: nowrap;
+  }
+  .limitBox {
+    min-width: 118px;
+  }
+  .walkButtons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cert {
+    grid-template-columns: 1fr;
+  }
+  .wordLine {
+    font-size: 12px;
+  }
+}
+@media print {
+  .morelab,
+  .wordIndex,
+  .shortWords,
+  .wordLinks,
+  .sourcesMore,
+  .extraHead > *:last-child,
+  .costTop,
+  .costInvite,
+  body[data-extra] .tabs {
+    display: none;
+  }
+  .book {
+    display: block;
+  }
+  .wordTitle,
+  .wordVisual div,
+  .countCard,
+  .compare {
+    print-color-adjust: exact;
+  }
+  .costGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .costReading details,
+  .countCard,
+  .wordEx,
+  .threeReasons > div {
+    break-inside: avoid;
+  }
+  .wordTitle,
+  .wordBody,
+  .costReading {
+    padding: 12px;
+  }
+  .wordBody,
+  .costReading {
+    font-size: 11pt;
+  }
+}
+#valley {
+  margin: 16px 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 42%) 1fr;
+  gap: 20px;
+  align-items: center;
+}
+#valley svg {
+  display: block;
+  width: 100%;
+  border-radius: 11px;
+  background: #172340;
+}
+#valley p {
+  margin-top: 6px;
+}
+#valley h3 {
+  font-size: 16px;
+  color: var(--pop);
+}
+@media (max-width: 740px) {
+  #valley {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
