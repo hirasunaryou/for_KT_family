@@ -98,7 +98,7 @@ function guide() {
   <details><summary>進行役用の答えと、よくある誤解</summary>
   <p>01　初期の中点は (0.50, 0.35)。1% なら (0.794, 0.105)。全ての線形不等式が混合後も成立します。条件を追加すると元の候補が失格になる場合もあるので、新しい条件を両端が満たすことを確かめます。</p>
   <p>02　和集合が常に非凸とは限りません。一方がもう一方に含まれるなら和集合も凸です。今回の2円板は、反例を作れる配置です。</p>
-  <p>03　理想の合計は 1.4 kg。超過分 0.4 kg を半分ずつ減らし (0.6, 0.4) が正解。二乗誤差は 0.08 です。Y 上限 0.30 kg では (0.7, 0.3)、誤差 0.10。「予測を混ぜる」では同じ重みで 17 ℃、20 ℃。平均二乗誤差は 1 ℃² です。線形の得点が同じ重みなら、使い切る辺上のすべてが最適です。</p>
+  <p>03　理想の合計は 1.4 kg。超過分 0.4 kg を半分ずつ減らし (0.6, 0.4) が正解。二乗誤差は 0.08 です。Y 上限 0.30 kg では (0.7, 0.3)、誤差 0.10。「予測を混ぜる」で Y の上限を元に戻すと、重み (0.6, 0.4, 0) で 17 ℃、20 ℃。平均二乗誤差は 1 ℃² です。線形の得点が同じ重みなら、使い切る辺上のすべてが最適です。</p>
   <p>04〜05　初期条件を固定して比較します。5点中、大域最小点の近くに着く数はこの例で順に 5、3、2。制約のみ非凸なら A の直後は使用不可、評価のみ非凸なら直後に悪化します。非凸な問題にも解けるものはあります。</p>
   <p>凸だからといって、どんな反復法でも速く収束するとは限りません。連続量のモデルを整数個の材料に変えたり、実物の評価が仮定した式と違ったりすれば、この結論はそのまま使えません。</p></details>
   <h3 id="movieidx">元動画のどこを見る？</h3>
@@ -130,6 +130,18 @@ function draw() {
   [draw1, draw2, draw3, draw4, draw5][page]();
 }
 const anchors = ['conditions', 'shapes', 'blend', 'starts', 'proof'];
+function selectObjective(id) {
+  const state = states[2];
+  state.ml = id === 'ensemble';
+  state.lp = id === 'linear';
+  state.show = false;
+}
+function setLimit(value) {
+  s.h = value === 67 ? 2 / 3 : value / 100;
+  $('cap').value = value;
+  s.p = project(s.p, s.h);
+  s.show = false;
+}
 function setHash() {
   const hash = page === 2 && s.ml ? 'ensemble' : page === 2 && s.lp ? 'linear' : anchors[page];
   if (location.hash.slice(1) !== hash)
@@ -140,8 +152,7 @@ function setHash() {
 function route() {
   const id = location.hash.slice(1);
   if (['ensemble', 'blend', 'linear'].includes(id)) {
-    states[2].ml = id === 'ensemble';
-    states[2].lp = id === 'linear';
+    selectObjective(id);
     navigate(2, false);
   } else navigate(Math.max(0, anchors.indexOf(id)), false);
 }
@@ -242,11 +253,11 @@ function ready() {
     if (el.dataset.cond !== undefined) s.mask[+el.dataset.cond] = el.checked;
     if (el.id === 'share' || el.id === 'mix2' || el.id === 'delta') s.t = v / 100;
     if (el.id === 'alt') s.h = v / 100;
-    if (el.id === 'price') s.k = v;
-    if (el.id === 'cap') {
-      s.h = v === 67 ? 2 / 3 : v / 100;
-      s.p = project(s.p, s.h);
+    if (el.id === 'price') {
+      s.k = v;
+      s.show = false;
     }
+    if (el.id === 'cap') setLimit(v);
     if (el.id === 'step') {
       stop();
       s.k = v;
@@ -271,9 +282,7 @@ function ready() {
       if (page === 3) s.k = 0;
     }
     if (d.type !== undefined) {
-      s.lp = +d.type === 1;
-      s.ml = +d.type === 2;
-      s.show = false;
+      selectObjective(['blend', 'linear', 'ensemble'][+d.type]);
       setHash();
       reading();
     }
@@ -303,9 +312,7 @@ function ready() {
         $('alt').value = s.h * 100;
         break;
       case 'lim':
-        s.h = s.h < 2 / 3 - eps ? 2 / 3 : 0.3;
-        $('cap').value = s.h === 2 / 3 ? 67 : 30;
-        s.p = project(s.p, s.h);
+        setLimit(s.h < 2 / 3 - eps ? 67 : 30);
         break;
       case 'answerbtn':
         s.show = !s.show;
