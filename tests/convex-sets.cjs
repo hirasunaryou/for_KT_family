@@ -4,10 +4,51 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const m = require('../assets/convex-sets/model.js');
+const words = require('../assets/convex-sets/words.js');
+const cost = require('../assets/convex-sets/cost.js');
 const root = path.resolve(__dirname, '..');
 const url = pathToFileURL(path.join(root, 'study/machine-learning/convex-sets/index.html')).href;
 const close = (v, expected) => assert.ok(Math.abs(v - expected) < 1e-8, v + ' vs ' + expected);
 function mathTests() {
+  const ids = new Set(words.map((w) => w.id));
+  assert.equal(words.length, ids.size);
+  for (const word of words) {
+    assert.ok(word.group && word.en && word.ja && word.english && word.simple && word.math && word.ai);
+    assert.ok(word.related.every((k) => ids.has(k)));
+    assert.ok(word.time === null || (word.time >= 0 && word.time < 865));
+  }
+  for (let hInt = 15; hInt <= 67; hInt++) {
+    const h = hInt === 67 ? 2 / 3 : hInt / 100;
+    for (const unit of cost.units) {
+      const g = cost.lattice(unit, h);
+      const all = cost.full(g),
+        few = cost.halve(g);
+      assert.equal(all.calls, g.count);
+      assert.equal(all.minima.length, g.m + 1);
+      for (let j = 0; j <= g.m; j++) {
+        assert.equal(all.minima[j], g.score(g.nearest(j), j));
+        if (j > 1) assert.ok(all.minima[j] + all.minima[j - 2] > 2 * all.minima[j - 1]);
+      }
+      assert.deepEqual([few.x, few.y, few.best], [all.x, all.y, all.best]);
+      assert.ok(few.steps.length <= Math.ceil(Math.log2(g.m + 1)));
+      const seen = new Set();
+      for (const row of few.steps) {
+        assert.ok(row.lo <= all.y && all.y <= row.hi);
+        seen.add(row.mid);
+        seen.add(row.mid + 1);
+        assert.equal(seen.size, row.calls);
+      }
+      const z = [all.x / g.n, all.y / g.n];
+      assert.ok(m.okay(z, m.bounds(h)));
+      close(m.solve({ ...m.init(2), p: z, h }).score, all.best / g.denom);
+      if (hInt === 67) {
+        assert.deepEqual(
+          [all.calls, few.calls],
+          { 125: [39, 4], 100: [56, 4], 10: [4556, 10], 1: [445556, 17] }[unit]
+        );
+      }
+    }
+  }
   const {
     ps: [a, b],
   } = m.init(0);
@@ -182,6 +223,60 @@ function mathTests() {
       await click('#closeGuide');
       await click('#prev');
       assert.equal(await $('[aria-current="step"]').getAttribute('data-page'), '3');
+      await click('#wordBtn');
+      assert.match(await text('#wordCard'), /Convex/);
+      assert.equal(await $('#listWord button').count(), words.length);
+      assert.doesNotMatch(await text('#lexicon'), /undefined/);
+      await capture('word-' + width);
+      await $('#wordGroup').selectOption({ label: '制約と集合の操作' });
+      assert.equal(
+        await $('#listWord button').count(),
+        words.filter((w) => w.group === '制約と集合の操作').length
+      );
+      await click('#allWord');
+      await $('#wordFind').fill('convex hole');
+      assert.match(await text('#wordCard'), /Convex hull/);
+      assert.match(await $('#wordCard a').first().getAttribute('href'), /t=454s/);
+      await $('#wordFind').fill('該当なし');
+      assert.equal(await $('#listWord button').count(), 0);
+      await click('#allWord');
+      await $('#wordFind').fill('最小二乗');
+      assert.match(await text('#wordCard'), /Least squares/);
+      await click('[data-return]');
+      assert.ok(await $('#run').isVisible());
+      await click('[data-page="2"]');
+      await click('#reset');
+      await click('#lim');
+      await click('.costInvite');
+      await $('#costPreset').waitFor();
+      assert.equal(await text('#costLimit'), '300 g');
+      await click('#costPreset');
+      await click('[data-unit="1"]');
+      assert.match(await text('#fewCalls'), /？/);
+      await click('#advanceCost');
+      assert.match(await text('#fewCalls'), /^2 回/);
+      await click('#backCost');
+      assert.match(await text('#allCalls'), /？/);
+      await click('#finishCost');
+      assert.equal(await text('#allCalls'), '445,556 回');
+      assert.equal(await text('#fewCalls'), '17 回');
+      assert.equal(await text('#fewBest'), await text('#allBest'));
+      assert.ok(await $('#valley svg').isVisible());
+      assert.match(await text('#valley'), /667 行/);
+      await capture('cost-' + width);
+      await click('#workload details:has(#continuous) > summary');
+      assert.equal(await $('#certificate .cert span').count(), 4);
+      await click('[data-unit="125"]');
+      assert.ok(await $('#valley').isHidden());
+      assert.match(await text('#fewCalls'), /？/);
+      assert.equal(await text('#certificate'), '');
+      await click('#finishCost');
+      assert.match(await text('#continuous'), /0.001250/);
+      await click('#costPreset');
+      assert.match(await text('#fewCalls'), /？/);
+      await click('[data-page="2"]');
+      assert.equal(await $('#cap').inputValue(), '30');
+      await click('#reset');
     }
     await page.goto(url + '#ensemble');
     await page.reload();
@@ -189,13 +284,19 @@ function mathTests() {
     await page.goto(url + '#starts');
     await page.reload();
     assert.ok(await $('#run').isVisible());
+    await page.goto(url + '#term-hull');
+    await page.reload();
+    assert.match(await text('#wordCard'), /Convex hull/);
+    await page.goto(url + '#cost');
+    await page.reload();
+    assert.ok(await $('#advanceCost').isVisible());
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     await fallback.goto(url);
     assert.match(await fallback.locator('body').innerText(), /局所最小点/);
     assert.equal(await fallback.locator('.site-return-nav a').count(), 2);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS convex sets: intersections, projections, regression weights, local minima, 1% proof, responsive UI, links and offline fallback'
+      'PASS convex sets: projections, regression, local minima, 1% proof, bilingual terms, 212 grid comparisons, responsive UI and offline fallback'
     );
   } finally {
     await browser.close();

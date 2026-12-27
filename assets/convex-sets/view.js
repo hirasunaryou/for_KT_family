@@ -551,6 +551,7 @@ function draw3() {
     );
   else if (lp) head('同じ材料で、性能スコアを一番高くするには？', lead[2][1], null, lead[2][3]);
   else head(...lead[2]);
+  if (!lp) put('source', '<a class="costInvite" href="#cost">計算コストを比べる →</a>');
   setText('priceVal', fmt(k, 1) + ' 点/kg');
   setText('capVal', fCap(h) + ' kg');
   setText('obj', lp ? `最大化　x + ${fmt(k, 1)} y` : '最小化　(x − 0.8)² + (y − 0.6)²');

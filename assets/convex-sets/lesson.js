@@ -95,11 +95,14 @@ function guide() {
     'guidebody',
     `<h3>8分で試す、5つの実験</h3><p>最初は「初級」で図を眺め、理由を議論するときに「上級」を開いてください。各実験の状態は、ページを切り替えても残ります。リセットは今の実験だけに効きます。</p>
   <div class="script">${demos.map(([n, t, d], i) => `<button data-go="${i}">${n} →</button><p><b>${t}</b><br>${d}</p>`).join('')}</div>
+  <h3>あと3分あれば</h3>
+  <p>「計算コスト」で100 g → 10 g → 1 g と細かくし、採点回数を予想してから「最後まで比較」を押します。「最初へ」で戻し、「1手進む」で左右のどちらを捨てられるか説明し、125 g では連続解との違いも調べます。「英日用語集」は英語・日本語で検索でき、字幕の読み違いも確認できます。</p>
   <details><summary>進行役用の答えと、よくある誤解</summary>
   <p>01　初期の中点は (0.50, 0.35)。1% なら (0.794, 0.105)。全ての線形不等式が混合後も成立します。条件を追加すると元の候補が失格になる場合もあるので、新しい条件を両端が満たすことを確かめます。</p>
   <p>02　和集合が常に非凸とは限りません。一方がもう一方に含まれるなら和集合も凸です。今回の2円板は、反例を作れる配置です。</p>
   <p>03　理想の合計は 1.4 kg。超過分 0.4 kg を半分ずつ減らし (0.6, 0.4) が正解。二乗誤差は 0.08 です。Y 上限 0.30 kg では (0.7, 0.3)、誤差 0.10。「予測を混ぜる」で Y の上限を元に戻すと、重み (0.6, 0.4, 0) で 17 ℃、20 ℃。平均二乗誤差は 1 ℃² です。線形の得点が同じ重みなら、使い切る辺上のすべてが最適です。</p>
   <p>04〜05　初期条件を固定して比較します。5点中、大域最小点の近くに着く数はこの例で順に 5、3、2。制約のみ非凸なら A の直後は使用不可、評価のみ非凸なら直後に悪化します。非凸な問題にも解けるものはあります。</p>
+  <p>計算コスト　Y ≤ 2/3 kg のまま、100 g 刻みでは56回と4回、10 g では4,556回と10回、1 g では445,556回と17回です。なぜ捨てた側にもっと良い答えがないのかを聞いてみましょう。</p>
   <p>凸だからといって、どんな反復法でも速く収束するとは限りません。連続量のモデルを整数個の材料に変えたり、実物の評価が仮定した式と違ったりすれば、この結論はそのまま使えません。</p></details>
   <h3 id="movieidx">元動画のどこを見る？</h3>
   <p><b>Steve Brunton · Convex Sets</b>　University of Washington<br>動画の章と英語字幕をもとに構成。01 は動画後半の図、02 は前半の題材に和集合の比較を追加しています。03〜05 の配合・予測・得点・探索は、講義を発展させた架空の例です。</p>
@@ -127,6 +130,7 @@ function stop() {
   running = false;
 }
 function draw() {
+  if (document.body.dataset.extra) return;
   [draw1, draw2, draw3, draw4, draw5][page]();
 }
 const anchors = ['conditions', 'shapes', 'blend', 'starts', 'proof'];
@@ -151,6 +155,7 @@ function setHash() {
 }
 function route() {
   const id = location.hash.slice(1);
+  if (LabExtra.open(id)) return;
   if (['ensemble', 'blend', 'linear'].includes(id)) {
     selectObjective(id);
     navigate(2, false);
@@ -158,6 +163,7 @@ function route() {
 }
 function navigate(i, scroll = true) {
   stop();
+  LabExtra.close();
   drag = null;
   page = i;
   s = states[i];
@@ -207,6 +213,7 @@ function ready() {
     else dl.scrollTop = 0;
   };
   guide();
+  LabExtra.init();
   $('guideBtn').onclick = () => showGuide();
   $('references').onclick = () => showGuide(true);
   $('closeGuide').onclick = () => $('guide').close();
@@ -229,6 +236,7 @@ function ready() {
   };
   document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => navigate(+b.dataset.page)));
   $('reset').onclick = () => {
+    if (LabExtra.reset()) return;
     states[page] = init(page);
     navigate(page, false);
     setHash();

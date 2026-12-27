@@ -11,12 +11,17 @@
     <link rel="icon" href="../../../assets/icon.svg" />
     <link rel="stylesheet" href="../../../assets/family/navigation.css" />
     <link rel="stylesheet" href="../../../assets/convex-sets/lesson.css" />
+    <link rel="stylesheet" href="../../../assets/convex-sets/extra.css" />
     <script defer src="../../../assets/convex-sets/model.js"></script>
     <script defer src="../../../assets/convex-sets/view.js"></script>
+    <script defer src="../../../assets/convex-sets/words.js"></script>
+    <script defer src="../../../assets/convex-sets/cost.js"></script>
+    <script defer src="../../../assets/convex-sets/extra.js"></script>
     <script defer src="../../../assets/convex-sets/lesson.js"></script>
     <noscript
       ><style>
         .topact,
+        .morelab,
         .tabs,
         .lead,
         .main,
@@ -47,6 +52,10 @@
               <circle cx="22" cy="26" r="2.5" fill="white" /></svg
             >凸集合の実験室<span>機械学習 04　·　最適化</span>
           </div>
+          <nav class="morelab" aria-label="用語と計算">
+            <button id="wordBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6q0-3 3-3Zm-3 15q0-3 3-3h14M8 7h8m-8 4h5"/></svg>英日用語集</button>
+            <button id="costBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15v-4m5 4V5m5 10V8" stroke-width="2.3"/></svg>計算コスト</button>
+          </nav>
           <div class="topact">
             <button id="guideBtn">
               <svg class="ic" viewBox="0 0 24 24">
@@ -75,6 +84,8 @@
       </div>
     </header>
     <main id="main" class="wrap">
+      <section id="lexicon" class="extra" aria-label="英日用語集" hidden></section>
+      <section id="workload" class="extra" aria-label="計算コストを比べる" hidden></section>
       <section class="lead">
         <div>
           <h1 id="title">凸だと、何がうれしい？</h1>
@@ -143,6 +154,10 @@
             合計 1 kg 以内で (0.8, 0.6) との二乗距離を最小にする配合は (0.6, 0.4)。余分な 0.4 kg
             を半分ずつ減らします。Y を 0.3 kg 以下に制限すると (0.7, 0.3) に変わります。
           </p>
+          <h2>英日用語集の要点</h2>
+          <p>Convex（凸）。Convex set（凸集合）は2点の間もすべて使える集合。Convex function（凸関数）は途中の関数値が両端の加重平均以下になる関数です。Intersection は共通部分、convex hull は元の点を含む最小の凸集合、凸包です。</p>
+          <h2>何回の採点が必要か</h2>
+          <p>上記の二乗誤差を1 g刻み、Y ≤ 2/3 kg で比較します。Y が j g の行には 1001−j 案あります。j = 0 から 666 まで合計445,556案。各行で X を800 gに最も近づけると、行ごとの最小誤差は谷が1つになります。隣の行と比べて範囲を半分ずつ減らすと、結果の再利用込みで17回の採点で同じ (600 g, 400 g) が得られます。回数は実行時間の倍率を表しません。</p>
           <h2>近くにもっと良い点がなければ？</h2>
           <p>
             実行可能領域 C が凸で目的関数 f も凸なら、局所最小点は大域最小点です。仮に f(B) &lt; f(A) なら、0 &lt;
