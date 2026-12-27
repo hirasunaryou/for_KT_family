@@ -120,7 +120,8 @@ const LabExtra = (() => {
       const id = pick.dataset.word;
       if (!filtered().some((w) => w.id === id)) resetFilter();
       chooseWord(id);
-      if (matchMedia('(max-width:740px)').matches && e.detail > 0)
+      const compact = matchMedia('(max-width:740px)').matches;
+      if ((compact && e.detail > 0) || $('wordCard').getBoundingClientRect().top < 45)
         $('wordCard').scrollIntoView({ block: 'start' });
     });
   }

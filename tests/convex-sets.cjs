@@ -228,6 +228,17 @@ function mathTests() {
       assert.equal(await $('#listWord button').count(), words.length);
       assert.doesNotMatch(await text('#lexicon'), /undefined/);
       await capture('word-' + width);
+      if (width > 900) {
+        await page.evaluate(() => window.scrollTo(0, 260));
+        const unobscured = await page.evaluate(
+          () =>
+            document.querySelector('#wordFind').getBoundingClientRect().top >=
+            document.querySelector('.site-return-nav').getBoundingClientRect().bottom
+        );
+        assert.ok(unobscured, 'The site navigation must not cover the glossary search');
+        await click('#listWord [data-word="set"]');
+        assert.ok((await $('#wordCard').boundingBox()).y >= 45);
+      }
       await $('#wordGroup').selectOption({ label: '制約と集合の操作' });
       assert.equal(
         await $('#listWord button').count(),

@@ -78,7 +78,7 @@ body[data-extra] .reading {
 .wordIndex {
   overflow: hidden;
   position: sticky;
-  top: 10px;
+  top: 55px; /* 共通ナビの下に検索欄を残す */
 }
 .filterWord {
   padding: 14px 14px 12px;
